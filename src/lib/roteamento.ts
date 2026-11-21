@@ -48,7 +48,32 @@ const REGRAS: Regra[] = [
     intencao: "sistemas",
     setor: "CSTI",
     prioridade: "media",
-    termos: ["sistema", "sigpas", "travou", "senha", "login", "acesso negado"],
+    termos: [
+      "sistema",
+      "sigpas",
+      "travou",
+      "senha",
+      "login",
+      "acesso negado",
+      // Sistemas que o público externo usa.
+      "sisflora",
+      "simlam",
+      "siga licenciamento",
+      "siga hidrico",
+      "siga fiscalizacao",
+      "siga responsabilizacao",
+      "siga arrecadacao",
+      // "siga" sozinho também é verbo ("siga os passos"): só conta com contexto de sistema.
+      "no siga",
+      "o siga",
+      "do siga",
+      "ao siga",
+      "sistema siga",
+      "siga sema",
+      "nao consigo entrar",
+      "nao consigo acessar",
+      "nao consigo logar",
+    ],
   },
 ];
 
@@ -78,7 +103,8 @@ function contemTermo(textoNormalizado: string, termo: string): boolean {
 }
 
 export function classificar(texto: string): Classificacao {
-  const t = normalizar(texto);
+  // "SIGA-Licenciamento", "SIGA/Hídrico" e espaços repetidos viram a mesma forma de "siga licenciamento".
+  const t = normalizar(texto).replace(/[-_/]+/g, " ").replace(/\s+/g, " ");
   for (const regra of REGRAS) {
     const termo = regra.termos.find((x) => contemTermo(t, x));
     if (termo) return { intencao: regra.intencao, setor: regra.setor, prioridade: regra.prioridade, termo };

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { sessaoDaApi } from "@/lib/auth";
 import { criarChamado } from "@/lib/chamados";
 import { ipDaRequisicao, permitir } from "@/lib/limite";
-import { RP_REGEX, aceitaRPNaAbertura, chamadoInterno } from "@/lib/permissoes";
+import { MENSAGEM_RP_OBRIGATORIO, RP_REGEX, aceitaRPNaAbertura, chamadoInterno, exigeRPNaAbertura } from "@/lib/permissoes";
 import { classificar, rotearIntencao } from "@/lib/roteamento";
 import type { Prioridade } from "@/types/chamado";
 
@@ -18,6 +18,9 @@ const Entrada = z.object({
   descricao: z.string().trim().min(10).max(4000),
   categoria: z.enum(["CSTI", "GATI", "INFRA"]).optional(),
   rp: z.string().trim().regex(RP_REGEX, "Use só números.").optional(),
+  /** Chamado aberto pelo chat (depois de pedir o RP): guarda a origem e quem classificou. */
+  origem: z.enum(["manual", "chat"]).optional(),
+  classificadoPor: z.enum(["ia", "regras"]).optional(),
 });
 
 /** Abertura manual (formulário) ou pedido de analista vindo do chat. Os prints vão depois, em /api/chamados/[id]/anexos. */
@@ -30,7 +33,7 @@ export async function POST(req: Request) {
   if (!entrada.success) {
     return Response.json({ erro: "Dados inválidos.", campos: entrada.error.flatten().fieldErrors }, { status: 400 });
   }
-  const { assunto, descricao, categoria, rp } = entrada.data;
+  const { assunto, descricao, categoria, rp, origem, classificadoPor } = entrada.data;
 
   // Categoria escolhida pelo usuário prevalece; senão, as regras de SLA classificam.
   const auto = classificar(`${assunto} ${descricao}`);
@@ -45,14 +48,17 @@ export async function POST(req: Request) {
     if (rp && !aceitaRPNaAbertura(perfil, setor)) {
       return Response.json({ erro: "O RP do equipamento vale só para chamados de hardware de usuários internos." }, { status: 400 });
     }
+    if (!rp && exigeRPNaAbertura(perfil, setor)) {
+      return Response.json({ erro: MENSAGEM_RP_OBRIGATORIO, campos: { rp: [MENSAGEM_RP_OBRIGATORIO] } }, { status: 400 });
+    }
 
     const chamado = await criarChamado({
       assunto,
       descricao,
       setor,
       prioridade,
-      origem: "manual",
-      classificadoPor: categoria ? "usuario" : "regras",
+      origem: origem ?? "manual",
+      classificadoPor: origem === "chat" && classificadoPor ? classificadoPor : categoria ? "usuario" : "regras",
       interno: chamadoInterno(perfil),
       rpEquipamento: rp,
       solicitante: usuario?.nome,

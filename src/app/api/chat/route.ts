@@ -3,7 +3,7 @@ import { obterUsuario } from "@/lib/auth";
 import { criarChamado } from "@/lib/chamados";
 import { analisarMensagem } from "@/lib/ia";
 import { ipDaRequisicao, permitir } from "@/lib/limite";
-import { chamadoInterno } from "@/lib/permissoes";
+import { chamadoInterno, exigeRPNaAbertura } from "@/lib/permissoes";
 
 const Entrada = z.object({ mensagem: z.string().trim().min(1).max(1000) });
 
@@ -14,6 +14,9 @@ export interface RespostaChat {
   resposta: string | null;
   fonte: "ia" | "regras";
   protocolo: string | null;
+  /** Hardware de usuário interno/STI: o chamado só abre com o RP. O chat pede e abre por /api/chamados. */
+  precisaRP: boolean;
+  assunto: string;
 }
 
 export async function POST(req: Request) {
@@ -30,8 +33,10 @@ export async function POST(req: Request) {
     const analise = await analisarMensagem(mensagem);
 
     // CAR tem POP de autoatendimento: o chamado só nasce se o usuário pedir um analista.
+    // Hardware de usuário interno/STI: o chamado só nasce depois que o usuário informar o RP.
+    const precisaRP = analise.setor === "GATI" && exigeRPNaAbertura(usuario?.perfil ?? null, "GATI");
     const chamado =
-      analise.intencao === "pop_car"
+      analise.intencao === "pop_car" || precisaRP
         ? null
         : await criarChamado({
             assunto: analise.assunto,
@@ -52,6 +57,8 @@ export async function POST(req: Request) {
       resposta: analise.resposta,
       fonte: analise.fonte,
       protocolo: chamado?.id ?? null,
+      precisaRP,
+      assunto: analise.assunto,
     };
     return Response.json(corpo);
   } catch (e) {

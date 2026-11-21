@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Cabecalho } from "@/components/ui/Cabecalho";
 import { obterIndicadores } from "@/lib/chamados";
+import { PRAZO_SLA_HORAS } from "@/lib/sla";
 import { SETORES } from "@/lib/setores";
 
 export const metadata: Metadata = { title: "Visão Geral" };
@@ -9,11 +10,12 @@ export const metadata: Metadata = { title: "Visão Geral" };
 export default async function VisaoGeral() {
   await connection(); // dados sempre atuais do banco, sem pré-render
   const ind = await obterIndicadores();
+  const prazos = `urgente ${PRAZO_SLA_HORAS.urgente}h · alta ${PRAZO_SLA_HORAS.alta}h · média ${PRAZO_SLA_HORAS.media}h · baixa ${PRAZO_SLA_HORAS.baixa}h`;
   const cards = [
-    { rotulo: "Chamados abertos", valor: ind.abertos, borda: "border-l-blue-500" },
-    { rotulo: "Resolvidos (hoje)", valor: ind.resolvidosHoje, borda: "border-l-green-500" },
-    { rotulo: "Aguardando terceiros", valor: ind.aguardandoTerceiros, borda: "border-l-yellow-500" },
-    { rotulo: "SLA violado", valor: ind.slaViolado, borda: "border-l-red-500" },
+    { rotulo: "Chamados abertos", valor: ind.abertos, borda: "border-l-blue-500", legenda: "Ainda não resolvidos (inclui em análise e aguardando terceiros)." },
+    { rotulo: "Resolvidos (hoje)", valor: ind.resolvidosHoje, borda: "border-l-green-500", legenda: "Concluídos desde 0h, horário de Cuiabá." },
+    { rotulo: "Aguardando terceiros", valor: ind.aguardandoTerceiros, borda: "border-l-yellow-500", legenda: "Parados à espera de fornecedor ou de outro órgão." },
+    { rotulo: "SLA violado", valor: ind.slaViolado, borda: "border-l-red-500", legenda: `Chamados atrasados: não resolvidos e já passaram do prazo (${prazos}).` },
   ];
 
   return (
@@ -25,6 +27,7 @@ export default async function VisaoGeral() {
           <div key={c.rotulo} className={`rounded-xl border border-l-4 border-gray-100 bg-white p-4 shadow-sm sm:p-6 ${c.borda}`}>
             <p className="text-xs font-semibold uppercase text-gray-500 sm:text-sm">{c.rotulo}</p>
             <p className="mt-2 text-2xl font-bold text-gray-800 sm:text-3xl">{c.valor}</p>
+            <p className="mt-2 text-xs leading-snug text-gray-500">{c.legenda}</p>
           </div>
         ))}
       </div>

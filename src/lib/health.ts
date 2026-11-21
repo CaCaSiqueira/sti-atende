@@ -75,10 +75,11 @@ function assistenteIA(): Verificacao {
 function integracaoSema(): Verificacao {
   return {
     id: "sema",
-    nome: "Integração SEMA (SIGPAS/CAR)",
+    // Integrações previstas: CAR e SIGA (não há integração com o SIGPAS).
+    nome: "Integração SEMA (CAR e SIGA)",
     status: "nao_configurado",
     latenciaMs: null,
-    detalhe: "Sem adaptador (depende da rede interna da SEMA): pedidos de sincronização do CAR são só registrados, como simulação",
+    detalhe: "Ainda não integrado (depende da rede interna da SEMA): pedidos de sincronização do CAR são só registrados, como simulação",
   };
 }
 

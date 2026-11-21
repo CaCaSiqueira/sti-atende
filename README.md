@@ -86,13 +86,14 @@ O perfil fica em `app_metadata` (só o servidor altera), com os valores `externo
 | Colunas da lista | Nº, assunto, solicitante, status | Nº, assunto, solicitante, status | + setor, responsável e RP |
 | Status | Aberto / Em análise / Resolvido | Aberto / Em análise / Resolvido | Todos, incluindo "Aguardando terceiros" |
 | Anexar print do erro (até 3) | Enquanto não resolvido | Enquanto não resolvido | Sempre |
-| Informar o RP do equipamento | Não | No próprio chamado de hardware | Sempre |
+| Informar o RP do equipamento | Nunca (equipamento não é da SEMA) | **Obrigatório** para abrir chamado de hardware (chat e formulário) | **Obrigatório** ao abrir chamado de hardware; corrige em qualquer chamado |
 | Assumir chamado e mudar status | Não | Não | Sim (ao mudar ou concluir, pode incluir RP e print) |
 | Concluir | Não | Não | Só com a **nota de solução** (mín. 10 caracteres), que o solicitante lê |
 | Histórico do chamado | Linha do tempo de status, sem nomes da equipe | Linha do tempo de status, sem nomes da equipe | Completo: quem fez o quê e quando (abertura, assumir, status, RP, prints) |
 | Filtros da lista | Busca | Busca | Busca + status, setor e "atribuídos a mim" |
 
-- **RP** é o número de patrimônio do equipamento: só números, opcional.
+- **RP** é o número de patrimônio do equipamento: só números. Sem ele, chamado de hardware de usuário interno ou da STI não abre (o chat pede antes de abrir; o formulário e a API recusam).
+- **Sugestões do chat por perfil:** o usuário externo vê os sistemas que usa (SISFLORA, SIGA, CAR); o interno e a STI, os problemas de servidor (computador, internet, SIGPAS, CAR).
 - **Reabrir** um chamado resolvido apaga a nota atual; o histórico guarda a anterior.
 - **Chamado interno** é o aberto por servidor da SEMA ou pela STI; aparece marcado para a STI.
 - As regras ficam em `src/lib/permissoes.ts` e valem nas telas e nas APIs. Chamado de outra pessoa responde "não encontrado".
@@ -117,7 +118,7 @@ O perfil fica em `app_metadata` (só o servidor altera), com os valores `externo
 | Erro no CAR | POP de sincronização (1x a cada 24h) ou CSTI | Média |
 | Rede / internet / VPN | Coordenação de Infraestrutura | Urgente |
 | Hardware / impressora / monitor | GATI | Média |
-| Sistemas / SIGPAS / senha | CSTI | Média |
+| Sistemas (SIGA: Responsabilização, Licenciamento, Hídrico, Fiscalização, Arrecadação; SIMLAM; SISFLORA; SIGPAS) / senha / "não consigo entrar" | CSTI | Média |
 | Não identificado | Triagem N1 | Baixa |
 
 As regras ficam em `src/lib/roteamento.ts` e casam palavras inteiras sem acento ("carregar" não dispara o CAR).
@@ -182,6 +183,7 @@ src/types/       tipos compartilhados
 | 7 | Limites de requisição no banco, sistema bloqueado sem configuração completa | 1.3.0 | ✅ |
 | 8 | Verificação automática no GitHub e testes do banco (migrações e funções) | 1.4.0 | ✅ |
 | 9 | CAR: regra de 24h atômica, estados da sincronização e aviso de simulação | 1.5.0 | ✅ |
+| 10 | Ajustes do teste: sugestões por perfil, sistemas do público, RP obrigatório em hardware, legendas | 1.6.0 | ✅ |
 
 A versão **1.0.0** é a primeira estável: plano de entrega concluído e sistema no ar.
 

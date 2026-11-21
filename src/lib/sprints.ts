@@ -69,4 +69,10 @@ export const SPRINTS: Sprint[] = [
     entrega: "Regra de 24h atômica no banco, estados solicitada/em processamento/concluída e aviso de simulação sem a integração real.",
     status: "concluida",
   },
+  {
+    numero: 10,
+    titulo: "Ajustes do teste com usuários",
+    entrega: "Sugestões do chat por perfil, sistemas do público (SIGA, SIMLAM, SISFLORA) na CSTI, RP obrigatório em hardware e legendas da Visão Geral.",
+    status: "concluida",
+  },
 ];

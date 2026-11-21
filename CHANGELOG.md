@@ -7,6 +7,22 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Sprint 10: ajustes do teste com usuários. Sem migração.
+
+### Adicionado
+
+- Sugestões do chat por perfil: o usuário externo vê "SISFLORA não funciona", "Não consigo entrar no SIGA" e "Erro no CAR".
+- Sistemas do público reconhecidos e enviados à CSTI: SIGA (Responsabilização, Licenciamento, Hídrico, Fiscalização,
+  Arrecadação), SIMLAM e SISFLORA, além de "não consigo entrar/acessar/logar". "Siga" como verbo não conta.
+- Chat com link "Ver chamado #…" e "Meus Chamados" para usuários.
+- Legenda em cada card da Visão Geral (ex.: o que é "SLA violado" e os prazos por prioridade).
+
+### Alterado
+
+- RP obrigatório para abrir chamado de hardware de usuário interno e da STI: o chat pede o RP antes de abrir; o
+  formulário e a API recusam sem ele. O usuário externo nunca informa RP.
+- Saúde do Sistema: "Integração SEMA (CAR e SIGA)", as integrações previstas (não há integração com o SIGPAS).
+
 ## [1.5.0] - 2026-11-21
 
 Sprint 9: sincronização do CAR confiável e transparente. Exige a migração `supabase/migrations/20261122000000_sprint9.sql`.

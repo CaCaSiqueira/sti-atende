@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   aceitaRPNaAbertura,
   chamadoInterno,
+  exigeRPNaAbertura,
   podeAnexar,
   podeGerenciar,
   podeInformarRP,
@@ -63,6 +64,13 @@ test("campo de RP na abertura: hardware e quem não é externo", () => {
   assert.equal(aceitaRPNaAbertura("sti", "GATI"), true);
   assert.equal(aceitaRPNaAbertura("servidor", "CSTI"), false);
   assert.equal(aceitaRPNaAbertura("externo", "GATI"), false);
+});
+
+test("RP obrigatório para abrir chamado de hardware de usuário interno e da STI; nunca para o externo", () => {
+  assert.equal(exigeRPNaAbertura("servidor", "GATI"), true);
+  assert.equal(exigeRPNaAbertura("sti", "GATI"), true);
+  assert.equal(exigeRPNaAbertura("externo", "GATI"), false);
+  assert.equal(exigeRPNaAbertura("servidor", "CSTI"), false, "só hardware");
 });
 
 test("RP aceita só números", () => {

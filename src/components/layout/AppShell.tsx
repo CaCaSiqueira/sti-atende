@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { Leaf, LogOut, Menu, User, X } from "lucide-react";
 import { PERFIS, type Perfil, type Usuario } from "@/lib/perfil";
 import { NAV_ADMIN, NAV_PRINCIPAL, estaAtivo, itensVisiveis, rotuloPara, type ItemNavegacao } from "./navegacao";
+import { UsuarioContexto, type EstadoUsuario } from "./usuario";
 
 const TODOS = [...NAV_PRINCIPAL, ...NAV_ADMIN];
 
@@ -39,8 +40,6 @@ function Marca({ versao }: { versao: string }) {
   );
 }
 
-/** undefined = carregando; null = sem login configurado (dev local). */
-type EstadoUsuario = Usuario | null | undefined;
 
 type PerfilNav = Perfil | null | undefined;
 
@@ -165,7 +164,9 @@ export function AppShell({ children, versao, demonstracao }: { children: ReactNo
             <strong>Modo demonstração:</strong> dados de exemplo em memória. Nada é salvo e não há login.
           </p>
         )}
-        <main className="flex-1 overflow-y-auto bg-gray-50">{children}</main>
+        <main className="flex-1 overflow-y-auto bg-gray-50">
+          <UsuarioContexto.Provider value={usuario}>{children}</UsuarioContexto.Provider>
+        </main>
       </div>
     </div>
   );

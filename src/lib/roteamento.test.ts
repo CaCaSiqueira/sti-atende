@@ -42,3 +42,25 @@ test("desconhecido vai para triagem N1", () => {
   assert.equal(c.intencao, "desconhecido");
   assert.equal(c.setor, "TRIAGEM");
 });
+
+test("sistemas do público externo vão para a CSTI (exemplos do teste da Sprint 10)", () => {
+  for (const frase of [
+    "SISFLORA não funciona",
+    "Não consigo entrar no SIGA",
+    "O SIMLAM está fora do ar",
+    "erro no SIGA-Licenciamento",
+    "SIGA Hídrico não abre",
+    "falha no siga fiscalização",
+    "SIGA/Responsabilização dá erro",
+    "não gera boleto no SIGA Arrecadação",
+    "não consigo acessar minha conta",
+  ]) {
+    assert.equal(classificar(frase).setor, "CSTI", frase);
+  }
+  assert.equal(classificar("Erro no CAR").intencao, "pop_car", "CAR continua com o POP");
+});
+
+test("'siga' como verbo não vira chamado de sistema", () => {
+  assert.equal(classificar("siga os passos abaixo, por favor").setor, "TRIAGEM");
+  assert.equal(classificar("preciso de uma cadeira nova, siga a solicitação").setor, "TRIAGEM");
+});

@@ -34,7 +34,7 @@ export function FormNovoChamado({ perfil }: { perfil: Perfil | null }) {
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState<Enviado | null>(null);
 
-  // Mesmas regras do servidor: o campo de RP aparece quando o chamado é (ou parece ser) de hardware.
+  // Mesmas regras do servidor: o campo de RP aparece (e é obrigatório) quando o chamado é, ou parece ser, de hardware.
   const setorPrevisto: Setor = categoria || classificar(`${assunto} ${descricao}`).setor;
   const mostraRP = aceitaRPNaAbertura(perfil, setorPrevisto);
 
@@ -43,7 +43,8 @@ export function FormNovoChamado({ perfil }: { perfil: Perfil | null }) {
     const novosErros: typeof erros = {};
     if (!assunto.trim()) novosErros.assunto = "Informe o assunto.";
     if (descricao.trim().length < MIN_DESCRICAO) novosErros.descricao = `Descreva com pelo menos ${MIN_DESCRICAO} caracteres.`;
-    if (mostraRP && rp.trim() && !rpValido(rp.trim())) novosErros.rp = "Use só números.";
+    if (mostraRP && !rp.trim()) novosErros.rp = "Informe o RP do equipamento: sem ele, o chamado de hardware não é aberto.";
+    else if (mostraRP && !rpValido(rp.trim())) novosErros.rp = "Use só números.";
     setErros(novosErros);
     if (Object.keys(novosErros).length) return;
 
@@ -61,7 +62,9 @@ export function FormNovoChamado({ perfil }: { perfil: Perfil | null }) {
       });
       const dados = await res.json().catch(() => ({}));
       if (res.status !== 201) {
-        setErros({ geral: dados.erro ?? "Não foi possível abrir o chamado agora. Tente novamente." });
+        // O servidor confere as mesmas regras: se recusou pelo RP, o aviso aparece no próprio campo.
+        if (dados.campos?.rp?.[0]) setErros({ rp: dados.campos.rp[0] });
+        else setErros({ geral: dados.erro ?? "Não foi possível abrir o chamado agora. Tente novamente." });
         return;
       }
       // O chamado já existe: se algum print falhar, dá para anexar depois na página dele.
@@ -171,7 +174,7 @@ export function FormNovoChamado({ perfil }: { perfil: Perfil | null }) {
       {mostraRP && (
         <div>
           <label htmlFor="rp" className="mb-1 block text-sm font-medium text-gray-700">
-            RP do equipamento <span className="font-normal text-gray-500">(nº de patrimônio, opcional)</span>
+            RP do equipamento <span className="font-normal text-gray-500">(nº de patrimônio, obrigatório)</span>
           </label>
           <input
             id="rp"
@@ -189,7 +192,7 @@ export function FormNovoChamado({ perfil }: { perfil: Perfil | null }) {
             className={`${campo} font-mono sm:w-60 ${erros.rp ? "border-red-400" : "border-gray-300"}`}
           />
           <p id="ajuda-rp" className={`mt-1 text-sm ${erros.rp ? "text-red-600" : "text-gray-500"}`}>
-            {erros.rp ?? "Só números, como na etiqueta de patrimônio do equipamento."}
+            {erros.rp ?? "Só números. Fica na etiqueta de patrimônio, geralmente atrás ou embaixo do equipamento."}
           </p>
         </div>
       )}

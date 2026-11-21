@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { Bot, Paperclip, RefreshCw, Send, Sparkles, TriangleExclamationPoint, User, Workflow } from "lucide-react";
+import { useUsuario } from "@/components/layout/usuario";
 import type { EstadoSync } from "@/lib/integracao-car";
+import { rpValido } from "@/lib/permissoes";
 import type { Intencao } from "@/lib/roteamento";
 import { SETORES } from "@/lib/setores";
 import type { RespostaChat } from "@/app/api/chat/route";
@@ -11,7 +14,18 @@ import type { RespostaChat } from "@/app/api/chat/route";
 
 type RespostaBot =
   | { tipo: "saudacao" }
-  | { tipo: "analise"; intencao: Intencao; texto: string | null; protocolo: string | null; fonte: "ia" | "regras" }
+  | {
+      tipo: "analise";
+      intencao: Intencao;
+      texto: string | null;
+      protocolo: string | null;
+      fonte: "ia" | "regras";
+      /** Hardware de usuário interno/STI: o chamado só abre depois que o usuário informar o RP. */
+      precisaRP: boolean;
+      assunto: string;
+      relato: string;
+    }
+  | { tipo: "chamado_aberto"; protocolo: string; rp: string }
   | { tipo: "sync_registrada"; status: EstadoSync; simulacao: boolean; protocolo: string | null; liberaEm: number }
   | { tipo: "sync_bloqueada"; liberaEm: number }
   | { tipo: "encaminhado_analista"; protocolo: string }
@@ -21,7 +35,9 @@ type Mensagem =
   | { id: number; autor: "usuario"; texto: string }
   | { id: number; autor: "bot"; resposta: RespostaBot };
 
-const SUGESTOES = ["Erro no CAR", "Meu computador não liga", "Sem internet no setor", "O SIGPAS travou"];
+/** Sugestões por perfil: o público externo usa os sistemas da SEMA, não o equipamento nem a rede dela. */
+const SUGESTOES_INTERNAS = ["Erro no CAR", "Meu computador não liga", "Sem internet no setor", "O SIGPAS travou"];
+const SUGESTOES_EXTERNAS = ["SISFLORA não funciona", "Não consigo entrar no SIGA", "Erro no CAR"];
 const ERRO_PADRAO = "Não consegui processar agora. Tente de novo em instantes ou use “Novo Chamado Manual”.";
 
 async function postJson<T>(url: string, corpo: unknown): Promise<{ status: number; dados: T & { erro?: string } }> {
@@ -57,6 +73,70 @@ function Balao({ autor, children }: { autor: "usuario" | "bot"; children: ReactN
 
 function Protocolo({ numero }: { numero: string }) {
   return <p className="mt-3 inline-block rounded bg-gray-100 p-2 font-mono text-sm">Protocolo gerado: #{numero}</p>;
+}
+
+/** Link para o chamado e onde acompanhar: "Meus Chamados" para usuários, "Consultar Chamados" para a STI. */
+function Acompanhar({ protocolo }: { protocolo: string }) {
+  const usuario = useUsuario();
+  const lista = usuario?.perfil === "sti" || usuario === null ? "Consultar Chamados" : "Meus Chamados";
+  return (
+    <p className="mt-2 text-sm text-gray-500">
+      <Link href={`/chamados/${protocolo}`} className="font-semibold text-brand-primary hover:underline">
+        Ver chamado #{protocolo}
+      </Link>{" "}
+      ou acompanhe em “{lista}”.
+    </p>
+  );
+}
+
+/** Pede o RP antes de abrir o chamado de hardware (obrigatório para equipamento da SEMA). */
+function PedidoRP({ ocupado, aoAbrir }: { ocupado: boolean; aoAbrir: (rp: string) => Promise<string | null> }) {
+  const [rp, setRp] = useState("");
+  const [erro, setErro] = useState<string | null>(null);
+  const [aberto, setAberto] = useState(false);
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    const limpo = rp.trim();
+    if (!rpValido(limpo)) {
+      setErro(limpo ? "Use só números, como na etiqueta de patrimônio." : "Informe o RP para abrir o chamado.");
+      return;
+    }
+    setErro(null);
+    const falha = await aoAbrir(limpo);
+    if (falha) setErro(falha);
+    else setAberto(true);
+  }
+
+  return (
+    <form onSubmit={enviar} noValidate className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
+      <label htmlFor="rp-chat" className="mb-1 block text-sm font-medium text-gray-700">RP do equipamento (nº de patrimônio)</label>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <input
+          id="rp-chat"
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={15}
+          value={rp}
+          onChange={(e) => {
+            setRp(e.target.value);
+            setErro(null);
+          }}
+          disabled={aberto}
+          aria-invalid={Boolean(erro)}
+          aria-describedby="ajuda-rp-chat"
+          placeholder="Ex.: 245871"
+          className={`w-full rounded-lg border bg-white p-2 font-mono focus:outline-none focus:ring-2 focus:ring-brand-primary sm:w-48 ${erro ? "border-red-400" : "border-gray-300"}`}
+        />
+        <button type="submit" disabled={ocupado || aberto} className="rounded bg-blue-600 px-4 py-2 font-medium text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50">
+          {aberto ? "Chamado aberto" : "Abrir chamado"}
+        </button>
+      </div>
+      <p id="ajuda-rp-chat" className={`mt-1 text-xs ${erro ? "text-red-600" : "text-gray-500"}`} role={erro ? "alert" : undefined}>
+        {erro ?? "Fica na etiqueta de patrimônio, geralmente atrás ou embaixo do equipamento. Sem o RP, o chamado de equipamento não é aberto."}
+      </p>
+    </form>
+  );
 }
 
 function Fonte({ fonte }: { fonte: "ia" | "regras" }) {
@@ -111,7 +191,19 @@ function ResultadoSync({ r }: { r: Extract<RespostaBot, { tipo: "sync_registrada
   return <p>O serviço do CAR não confirmou a sincronização. Posso encaminhar para um analista da CSTI.</p>;
 }
 
-function ConteudoBot({ r, ocupado, aoSincronizar, aoChamarAnalista }: { r: RespostaBot; ocupado: boolean; aoSincronizar: () => void; aoChamarAnalista: () => void }) {
+function ConteudoBot({
+  r,
+  ocupado,
+  aoSincronizar,
+  aoChamarAnalista,
+  aoAbrirComRP,
+}: {
+  r: RespostaBot;
+  ocupado: boolean;
+  aoSincronizar: () => void;
+  aoChamarAnalista: () => void;
+  aoAbrirComRP: (analise: Extract<RespostaBot, { tipo: "analise" }>, rp: string) => Promise<string | null>;
+}) {
   switch (r.tipo) {
     case "saudacao":
       return (
@@ -136,9 +228,32 @@ function ConteudoBot({ r, ocupado, aoSincronizar, aoChamarAnalista }: { r: Respo
         <>
           <p>Pronto. Encaminhei seu caso para um analista da <strong>CSTI</strong>.</p>
           <Protocolo numero={r.protocolo} />
+          <Acompanhar protocolo={r.protocolo} />
+        </>
+      );
+    case "chamado_aberto":
+      return (
+        <>
+          <p>
+            Chamado aberto para a <strong>{SETORES.GATI.sigla}</strong> com o RP <strong className="font-mono">{r.rp}</strong>.
+          </p>
+          <Protocolo numero={r.protocolo} />
+          <Acompanhar protocolo={r.protocolo} />
         </>
       );
     case "analise":
+      if (r.precisaRP) {
+        return (
+          <>
+            <p>
+              Isso parece ser um problema em <strong>equipamento da SEMA</strong>. Para abrir o chamado para a{" "}
+              <strong>{SETORES.GATI.sigla}</strong>, preciso do <strong>RP</strong> (número de patrimônio) do equipamento.
+            </p>
+            <PedidoRP ocupado={ocupado} aoAbrir={(rp) => aoAbrirComRP(r, rp)} />
+            <Fonte fonte={r.fonte} />
+          </>
+        );
+      }
       return (
         <>
           {r.texto ? <p className="whitespace-pre-line">{r.texto}</p> : TEXTO_REGRAS[r.intencao]}
@@ -167,7 +282,7 @@ function ConteudoBot({ r, ocupado, aoSincronizar, aoChamarAnalista }: { r: Respo
             <p className="mt-2 text-sm">Prioridade de SLA: <strong className="text-red-700">Urgente</strong>.</p>
           )}
           {r.protocolo && <Protocolo numero={r.protocolo} />}
-          {r.protocolo && <p className="mt-2 text-sm text-gray-500">Acompanhe em “Consultar Chamados”.</p>}
+          {r.protocolo && <Acompanhar protocolo={r.protocolo} />}
           <Fonte fonte={r.fonte} />
         </>
       );
@@ -180,6 +295,9 @@ export function Chat() {
   const [ocupado, setOcupado] = useState(false);
   const proximoId = useRef(1);
   const ultimaMensagemCar = useRef("");
+  const usuario = useUsuario();
+  // Enquanto o perfil carrega, nenhuma sugestão (para não mostrar as do perfil errado).
+  const sugestoes = usuario === undefined ? [] : usuario?.perfil === "externo" ? SUGESTOES_EXTERNAS : SUGESTOES_INTERNAS;
   const fimRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -208,8 +326,41 @@ export function Chat() {
       const { status, dados } = await postJson<RespostaChat>("/api/chat", { mensagem: limpo });
       if (status !== 200) return { tipo: "erro", texto: dados.erro ?? ERRO_PADRAO };
       if (dados.intencao === "pop_car") ultimaMensagemCar.current = limpo;
-      return { tipo: "analise", intencao: dados.intencao as Intencao, texto: dados.resposta, protocolo: dados.protocolo, fonte: dados.fonte };
+      return {
+        tipo: "analise",
+        intencao: dados.intencao as Intencao,
+        texto: dados.resposta,
+        protocolo: dados.protocolo,
+        fonte: dados.fonte,
+        precisaRP: dados.precisaRP === true,
+        assunto: dados.assunto,
+        relato: limpo,
+      };
     });
+  }
+
+  /** Abre o chamado de hardware com o RP. Devolve a mensagem de erro, ou null se abriu. */
+  async function abrirComRP(analise: Extract<RespostaBot, { tipo: "analise" }>, rp: string): Promise<string | null> {
+    setOcupado(true);
+    try {
+      const { status, dados } = await postJson<{ protocolo?: string; campos?: { rp?: string[] } }>("/api/chamados", {
+        assunto: analise.assunto,
+        descricao: `Pedido feito pelo Assistente IA. Relato do usuário: ${analise.relato}`,
+        categoria: "GATI",
+        rp,
+        origem: "chat",
+        classificadoPor: analise.fonte,
+      });
+      if (status === 201 && dados.protocolo) {
+        responder({ tipo: "chamado_aberto", protocolo: dados.protocolo, rp });
+        return null;
+      }
+      return dados.campos?.rp?.[0] ?? dados.erro ?? ERRO_PADRAO;
+    } catch {
+      return "Sem conexão com o servidor. Tente novamente.";
+    } finally {
+      setOcupado(false);
+    }
   }
 
   function sincronizarCar() {
@@ -276,14 +427,14 @@ export function Chat() {
             </Balao>
           ) : (
             <Balao key={m.id} autor="bot">
-              <ConteudoBot r={m.resposta} ocupado={ocupado} aoSincronizar={sincronizarCar} aoChamarAnalista={chamarAnalista} />
+              <ConteudoBot r={m.resposta} ocupado={ocupado} aoSincronizar={sincronizarCar} aoChamarAnalista={chamarAnalista} aoAbrirComRP={abrirComRP} />
             </Balao>
           ),
         )}
 
         {mensagens.length === 1 && (
           <div className="flex flex-wrap gap-2 sm:pl-13">
-            {SUGESTOES.map((s) => (
+            {sugestoes.map((s) => (
               <button
                 key={s}
                 onClick={() => enviar(s)}

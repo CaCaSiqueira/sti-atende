@@ -55,6 +55,17 @@ export function aceitaRPNaAbertura(perfil: Perfil | null, setor: Setor): boolean
   return perfil !== "externo" && setor === "GATI";
 }
 
+/**
+ * Chamado de hardware de usuário interno ou da STI só abre COM o RP (equipamento da SEMA tem patrimônio).
+ * O usuário externo nunca informa RP: o equipamento dele não é da SEMA.
+ */
+export function exigeRPNaAbertura(perfil: Perfil | null, setor: Setor): boolean {
+  return aceitaRPNaAbertura(perfil, setor);
+}
+
+export const MENSAGEM_RP_OBRIGATORIO =
+  "Informe o RP (número de patrimônio) do equipamento para abrir um chamado de hardware. Ele fica na etiqueta de patrimônio, geralmente atrás ou embaixo do equipamento.";
+
 /** Chamado interno: aberto por servidor da SEMA ou pela STI. */
 export function chamadoInterno(perfil: Perfil | null | undefined): boolean {
   return perfil === "servidor" || perfil === "sti";

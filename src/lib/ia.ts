@@ -41,7 +41,8 @@ Classifique a mensagem do usuário em UMA intenção:
 - pop_car: erro, falha ou dúvida de sincronização no CAR / SICAR (Cadastro Ambiental Rural).
 - infraestrutura: internet, rede, Wi-Fi, VPN, sem conexão.
 - hardware: equipamento de informática com defeito ou necessidade técnica (computador, notebook, monitor, impressora, teclado, mouse).
-- sistemas: SIGPAS e outros sistemas, senha, login, acesso, sistema travando.
+- sistemas: sistemas da SEMA (SIGA: Responsabilização, Licenciamento, Hídrico, Fiscalização e Arrecadação; SIMLAM;
+  SISFLORA; SIGPAS), senha, login, não conseguir entrar ou acessar, sistema travando. Erro no CAR é pop_car.
 - desconhecido: qualquer outra coisa, ou quando não houver certeza. Pedidos fora de TI (móveis, cadeiras, material de
   escritório, ar-condicionado, limpeza, assuntos de RH) são SEMPRE "desconhecido", para a triagem encaminhar ao setor certo.
 
