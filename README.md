@@ -43,7 +43,7 @@ Todo envio de código e todo pull request passam pela [verificação do GitHub](
 | Etapa | O que comprova |
 |---|---|
 | Testes, tipos, lint e build | Regras de negócio (`npm test`), checagem de tipos, ESLint e build de produção |
-| Banco de teste (PostgreSQL 17) | Todas as migrações aplicam em ordem num banco vazio; RLS ligado em todas as tabelas; o navegador não lê nem grava nada; bucket dos prints privado; limite de requisições com 20 chamadas simultâneas (passam exatamente as permitidas) e sem acesso pelo navegador |
+| Banco de teste (PostgreSQL 17) | Todas as migrações aplicam em ordem num banco vazio; RLS ligado em todas as tabelas; o navegador não lê nem grava nada; bucket dos prints privado; limite de requisições com 20 chamadas simultâneas (passam exatamente as permitidas); regra de 24h do CAR com 10 pedidos simultâneos (só 1 aceito, os 9 com a mesma próxima liberação); "concluída" só com protocolo do serviço; funções sem acesso pelo navegador |
 
 O banco de teste imita o que o Supabase já traz pronto (papéis `anon`, `authenticated` e `service_role` com as permissões padrão, `auth.users` e `storage.buckets`) e é apagado no fim. Nada toca o banco de produção. Para rodar no seu computador, com um PostgreSQL local:
 
@@ -138,6 +138,19 @@ O sistema **nunca** cai para a memória em produção: se o banco configurado fi
 
 Login, chat, abertura e atualização de chamados, prints e sincronização do CAR têm limite por IP e por minuto. A contagem fica no Supabase (função `permitir_requisicao`, migração da Sprint 7): vale para todas as instâncias da Vercel e não zera quando uma reinicia. Se a checagem no banco falhar, a instância usa um limite em memória como reserva, em vez de liberar tudo. O limite em memória puro só é usado no modo demonstração.
 
+## Sincronização do CAR
+
+O assistente oferece o POP de sincronização quando reconhece erro no CAR. A regra "1 pedido a cada 24h por solicitante" é decidida de forma atômica no banco (função `solicitar_sincronizacao_car`, com trava por solicitante): pedidos simultâneos não passam juntos, e os recusados recebem a mesma próxima liberação.
+
+| Estado | Quando |
+|---|---|
+| Solicitada (simulação) | Hoje, sempre: **não há integração real** (depende da rede interna da SEMA). O pedido só é registrado e o chat mostra o selo "Simulação" e avisa que nenhum dado do CAR foi atualizado |
+| Em processamento | Com o adaptador real, quando o serviço do CAR aceita o pedido e devolve protocolo |
+| Concluída | Só com protocolo devolvido pelo serviço (regra também no banco) |
+| Falhou | Serviço com erro, ou resposta sem protocolo (não rastreável) |
+
+Para ligar a integração, implemente `AdaptadorCar` (`src/lib/integracao-car.ts`) e devolva-o em `obterAdaptadorCar` (`src/lib/sync-car.ts`). O pedido simulado também conta para a regra de 24h.
+
 ## Saúde do sistema
 
 `GET /api/health` devolve o status da aplicação, do banco e da IA, com latência, versão, commit e ambiente. Responde 503 quando algum serviço configurado falha.
@@ -168,7 +181,7 @@ src/types/       tipos compartilhados
 | 6 | Histórico do chamado, nota de solução, filtros da STI, banco sempre ativo | 1.2.0 | ✅ |
 | 7 | Limites de requisição no banco, sistema bloqueado sem configuração completa | 1.3.0 | ✅ |
 | 8 | Verificação automática no GitHub e testes do banco (migrações e funções) | 1.4.0 | ✅ |
-| 9 | CAR: regra de 24h atômica, estados da sincronização e aviso de simulação | 1.5.0 | Planejada |
+| 9 | CAR: regra de 24h atômica, estados da sincronização e aviso de simulação | 1.5.0 | ✅ |
 
 A versão **1.0.0** é a primeira estável: plano de entrega concluído e sistema no ar.
 

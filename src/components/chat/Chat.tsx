@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Bot, Paperclip, RefreshCw, Send, Sparkles, TriangleExclamationPoint, User, Workflow } from "lucide-react";
+import type { EstadoSync } from "@/lib/integracao-car";
 import type { Intencao } from "@/lib/roteamento";
 import { SETORES } from "@/lib/setores";
 import type { RespostaChat } from "@/app/api/chat/route";
@@ -11,7 +12,7 @@ import type { RespostaChat } from "@/app/api/chat/route";
 type RespostaBot =
   | { tipo: "saudacao" }
   | { tipo: "analise"; intencao: Intencao; texto: string | null; protocolo: string | null; fonte: "ia" | "regras" }
-  | { tipo: "sync_ok" }
+  | { tipo: "sync_registrada"; status: EstadoSync; simulacao: boolean; protocolo: string | null; liberaEm: number }
   | { tipo: "sync_bloqueada"; liberaEm: number }
   | { tipo: "encaminhado_analista"; protocolo: string }
   | { tipo: "erro"; texto: string };
@@ -68,12 +69,47 @@ function Fonte({ fonte }: { fonte: "ia" | "regras" }) {
 
 /** Texto usado quando a IA não respondeu e as regras assumiram. */
 const TEXTO_REGRAS: Record<Intencao, ReactNode> = {
-  pop_car: <p>Identifiquei um erro no sistema <strong>CAR</strong>. Temos um procedimento operacional padrão (POP) para isso. Deseja sincronizar a base agora?</p>,
+  pop_car: <p>Identifiquei um erro no sistema <strong>CAR</strong>. Temos um procedimento operacional padrão (POP) para isso. Deseja solicitar a sincronização da base agora?</p>,
   hardware: <p>Isso parece ser um <strong>problema de equipamento</strong>. Registrei sua solicitação para a <strong>{SETORES.GATI.sigla} ({SETORES.GATI.nome})</strong>.</p>,
   sistemas: <p>Identifiquei um problema de <strong>sistemas</strong>. Encaminhei para um analista da <strong>{SETORES.CSTI.sigla}</strong>.</p>,
   infraestrutura: <p>Isso indica uma falha de <strong>rede ou infraestrutura</strong>. O alerta foi enviado para a <strong>{SETORES.INFRA.nome}</strong>.</p>,
   desconhecido: <p>Entendi. Não há um procedimento automatizado para isso, então registrei um chamado para a <strong>triagem de nível 1</strong>, que vai repassar à equipe correta.</p>,
 };
+
+/** Resultado do pedido de sincronização: diz exatamente o que aconteceu, sem prometer o que não foi feito. */
+function ResultadoSync({ r }: { r: Extract<RespostaBot, { tipo: "sync_registrada" }> }) {
+  if (r.simulacao) {
+    return (
+      <>
+        <span className="mb-2 inline-block rounded bg-amber-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-amber-800">Simulação</span>
+        <p>
+          Pedido de sincronização <strong>registrado</strong>. A integração com o CAR ainda não está ativa neste sistema:{" "}
+          <strong>nenhum dado do CAR foi atualizado</strong>.
+        </p>
+        <p className="mt-2 text-sm text-gray-600">
+          O próximo pedido fica liberado em {formatarDataHora(r.liberaEm)}. Se o erro continuar, posso encaminhar para um analista da CSTI.
+        </p>
+      </>
+    );
+  }
+  if (r.status === "concluida") {
+    return (
+      <>
+        <p>Sincronização <strong>concluída</strong> pelo serviço do CAR.</p>
+        {r.protocolo && <Protocolo numero={r.protocolo} />}
+      </>
+    );
+  }
+  if (r.status === "em_processamento") {
+    return (
+      <>
+        <p>Pedido enviado ao CAR e <strong>em processamento</strong>. Os dados aparecem atualizados quando o CAR concluir.</p>
+        {r.protocolo && <Protocolo numero={r.protocolo} />}
+      </>
+    );
+  }
+  return <p>O serviço do CAR não confirmou a sincronização. Posso encaminhar para um analista da CSTI.</p>;
+}
 
 function ConteudoBot({ r, ocupado, aoSincronizar, aoChamarAnalista }: { r: RespostaBot; ocupado: boolean; aoSincronizar: () => void; aoChamarAnalista: () => void }) {
   switch (r.tipo) {
@@ -86,13 +122,13 @@ function ConteudoBot({ r, ocupado, aoSincronizar, aoChamarAnalista }: { r: Respo
       );
     case "erro":
       return <p className="text-red-700">{r.texto}</p>;
-    case "sync_ok":
-      return <p>Sincronização do CAR iniciada com sucesso. Em alguns minutos os dados devem aparecer atualizados.</p>;
+    case "sync_registrada":
+      return <ResultadoSync r={r} />;
     case "sync_bloqueada":
       return (
         <p>
-          A sincronização já foi feita nas últimas 24 horas. A próxima fica liberada em <strong>{formatarDataHora(r.liberaEm)}</strong>. Se o
-          erro continuar, posso encaminhar para um analista da CSTI.
+          Já existe um pedido de sincronização nas últimas 24 horas. O próximo fica liberado em <strong>{formatarDataHora(r.liberaEm)}</strong>.
+          Se o erro continuar, posso encaminhar para um analista da CSTI.
         </p>
       );
     case "encaminhado_analista":
@@ -118,7 +154,7 @@ function ConteudoBot({ r, ocupado, aoSincronizar, aoChamarAnalista }: { r: Respo
               </div>
               <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                 <button disabled={ocupado} onClick={aoSincronizar} className="flex items-center justify-center gap-2 rounded bg-blue-600 px-4 py-2 font-medium text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50">
-                  <RefreshCw className="size-4" aria-hidden /> Sincronizar CAR
+                  <RefreshCw className="size-4" aria-hidden /> Solicitar sincronização
                 </button>
                 <button disabled={ocupado} onClick={aoChamarAnalista} className="rounded bg-gray-200 px-4 py-2 font-medium text-gray-800 transition hover:bg-gray-300 disabled:opacity-50">
                   Falar com analista (CSTI)
@@ -178,8 +214,19 @@ export function Chat() {
 
   function sincronizarCar() {
     executar(async () => {
-      const { status, dados } = await postJson<{ ok?: boolean; liberaEm?: string }>("/api/car/sync", {});
-      if (status === 200) return { tipo: "sync_ok" };
+      const { status, dados } = await postJson<{ ok?: boolean; status?: EstadoSync; simulacao?: boolean; protocolo?: string | null; liberaEm?: string }>(
+        "/api/car/sync",
+        {},
+      );
+      if (status === 200 && dados.status && dados.liberaEm) {
+        return {
+          tipo: "sync_registrada",
+          status: dados.status,
+          simulacao: dados.simulacao !== false,
+          protocolo: dados.protocolo ?? null,
+          liberaEm: Date.parse(dados.liberaEm),
+        };
+      }
       if (status === 429 && dados.liberaEm) return { tipo: "sync_bloqueada", liberaEm: Date.parse(dados.liberaEm) };
       return { tipo: "erro", texto: dados.erro ?? ERRO_PADRAO };
     });

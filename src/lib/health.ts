@@ -78,7 +78,7 @@ function integracaoSema(): Verificacao {
     nome: "Integração SEMA (SIGPAS/CAR)",
     status: "nao_configurado",
     latenciaMs: null,
-    detalhe: "Depende de acesso à rede interna da SEMA",
+    detalhe: "Sem adaptador (depende da rede interna da SEMA): pedidos de sincronização do CAR são só registrados, como simulação",
   };
 }
 

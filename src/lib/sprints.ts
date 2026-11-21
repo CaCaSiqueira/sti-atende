@@ -67,6 +67,6 @@ export const SPRINTS: Sprint[] = [
     numero: 9,
     titulo: "Sincronização do CAR confiável",
     entrega: "Regra de 24h atômica no banco, estados solicitada/em processamento/concluída e aviso de simulação sem a integração real.",
-    status: "pendente",
+    status: "concluida",
   },
 ];

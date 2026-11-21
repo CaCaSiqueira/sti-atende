@@ -7,6 +7,23 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Sprint 9: sincronização do CAR confiável e transparente. Exige a migração `supabase/migrations/20261122000000_sprint9.sql`.
+
+### Corrigido
+
+- Regra de 24h do CAR sujeita a corrida: consulta e registro eram chamadas separadas, e pedidos simultâneos podiam passar
+  juntos (reproduzido no banco de teste: de 5 a 10 de 10 aceitos). Agora a função `solicitar_sincronizacao_car` decide
+  com trava por solicitante: só 1 é aceito, e os demais recebem a mesma próxima liberação.
+- O chat dizia "Sincronização do CAR iniciada com sucesso" sem que nada fosse enviado ao CAR. Agora mostra o selo
+  "Simulação" e avisa que nenhum dado foi atualizado. A recusa diz "já existe um pedido", e não "já foi feita".
+
+### Adicionado
+
+- Estados do pedido de sincronização (solicitada, em processamento, concluída, falhou), marca de simulação e protocolo do
+  serviço; "concluída" só com protocolo e fora de simulação (regra também no banco).
+- Ponto de encaixe do adaptador da integração real (`AdaptadorCar`), com testes da máquina de estados.
+- Testes do banco para a regra de 24h com 10 pedidos simultâneos.
+
 ## [1.4.0] - 2026-11-21
 
 Sprint 8: prova de execução dos testes. Sem migração nova.
