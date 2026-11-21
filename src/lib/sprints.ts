@@ -75,4 +75,10 @@ export const SPRINTS: Sprint[] = [
     entrega: "Sugestões do chat por perfil, sistemas do público (SIGA, SIMLAM, SISFLORA) na CSTI, RP obrigatório em hardware e legendas da Visão Geral.",
     status: "concluida",
   },
+  {
+    numero: 11,
+    titulo: "Agentes e orquestração",
+    entrega: "Agentes com estado ao vivo, diagrama do fluxo e 'Testar a orquestração' na Saúde do Sistema, com a mesma decisão do chat.",
+    status: "concluida",
+  },
 ];

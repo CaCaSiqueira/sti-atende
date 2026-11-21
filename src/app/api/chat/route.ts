@@ -3,7 +3,8 @@ import { obterUsuario } from "@/lib/auth";
 import { criarChamado } from "@/lib/chamados";
 import { analisarMensagem } from "@/lib/ia";
 import { ipDaRequisicao, permitir } from "@/lib/limite";
-import { chamadoInterno, exigeRPNaAbertura } from "@/lib/permissoes";
+import { decidirAcao } from "@/lib/orquestracao";
+import { chamadoInterno } from "@/lib/permissoes";
 
 const Entrada = z.object({ mensagem: z.string().trim().min(1).max(1000) });
 
@@ -32,11 +33,13 @@ export async function POST(req: Request) {
     const usuario = await obterUsuario();
     const analise = await analisarMensagem(mensagem);
 
-    // CAR tem POP de autoatendimento: o chamado só nasce se o usuário pedir um analista.
-    // Hardware de usuário interno/STI: o chamado só nasce depois que o usuário informar o RP.
-    const precisaRP = analise.setor === "GATI" && exigeRPNaAbertura(usuario?.perfil ?? null, "GATI");
+    // A decisão é a mesma do "Testar a orquestração" (lib/orquestracao.ts):
+    // CAR oferece o POP (o chamado só nasce se o usuário pedir um analista);
+    // hardware de usuário interno/STI só abre depois que o usuário informar o RP.
+    const acao = decidirAcao(analise, usuario?.perfil ?? null);
+    const precisaRP = acao.tipo === "pedir_rp";
     const chamado =
-      analise.intencao === "pop_car" || precisaRP
+      acao.tipo !== "abrir_chamado"
         ? null
         : await criarChamado({
             assunto: analise.assunto,

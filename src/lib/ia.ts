@@ -10,7 +10,9 @@ import { classificar, INTENCOES, rotearIntencao, type Classificacao, type Intenc
  */
 
 export const MODELO_PADRAO = "gemini-3.5-flash-lite";
-const TIMEOUT_MS = 8000;
+/** Quanto a IA tem para responder antes de as regras locais assumirem. */
+export const TEMPO_LIMITE_IA_MS = 8000;
+const TIMEOUT_MS = TEMPO_LIMITE_IA_MS;
 
 export interface Analise extends Classificacao {
   assunto: string;

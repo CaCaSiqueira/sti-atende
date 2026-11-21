@@ -152,6 +152,24 @@ O assistente oferece o POP de sincronização quando reconhece erro no CAR. A re
 
 Para ligar a integração, implemente `AdaptadorCar` (`src/lib/integracao-car.ts`) e devolva-o em `obterAdaptadorCar` (`src/lib/sync-car.ts`). O pedido simulado também conta para a regra de 24h.
 
+## Agentes e orquestração
+
+Em Configurações (só STI), a seção "Agentes e orquestração" mostra como uma mensagem do Assistente IA vira atendimento:
+
+| Agente | Papel |
+|---|---|
+| Assistente IA (Gemini) | Interpreta a mensagem e escreve a resposta (até 8 s) |
+| Regras locais | Reserva: assumem se a IA falhar, demorar ou estiver sem chave |
+| Roteador de SLA | Decide setor e prioridade (o código, nunca a IA) |
+| Abertura de chamados | Grava o chamado, exige RP em hardware de equipamento da SEMA, registra o histórico |
+| POP do CAR | Pedido de sincronização, 1 a cada 24h (simulação, sem integração) |
+| Proteções | Limite de tentativas e permissões por perfil |
+
+- **Estado ao vivo** de cada agente (`GET /api/orquestracao`), com a atividade do chat nos últimos 7 dias (quantos a IA interpretou, quantos ficaram com as regras, por setor).
+- **Diagrama** do fluxo, com o caminho do último teste destacado.
+- **Testar a orquestração** (`POST /api/orquestracao/simular`): passa a mensagem pela IA de verdade e pelo mesmo caminho do chat, simulando o perfil escolhido, mas **não cria chamado**. Limite de 10 testes por minuto.
+- A decisão final (POP do CAR, pedir RP ou abrir chamado) fica em `src/lib/orquestracao.ts` e é a mesma usada pelo chat: a demonstração não diverge do sistema.
+
 ## Saúde do sistema
 
 `GET /api/health` devolve o status da aplicação, do banco e da IA, com latência, versão, commit e ambiente. Responde 503 quando algum serviço configurado falha.
@@ -184,6 +202,7 @@ src/types/       tipos compartilhados
 | 8 | Verificação automática no GitHub e testes do banco (migrações e funções) | 1.4.0 | ✅ |
 | 9 | CAR: regra de 24h atômica, estados da sincronização e aviso de simulação | 1.5.0 | ✅ |
 | 10 | Ajustes do teste: sugestões por perfil, sistemas do público, RP obrigatório em hardware, legendas | 1.6.0 | ✅ |
+| 11 | Agentes e orquestração na Saúde do Sistema (estado ao vivo, diagrama e teste) | 1.7.0 | ✅ |
 
 A versão **1.0.0** é a primeira estável: plano de entrega concluído e sistema no ar.
 

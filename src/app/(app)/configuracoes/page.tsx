@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PainelSaude } from "@/components/saude/PainelSaude";
+import { Orquestracao } from "@/components/saude/Orquestracao";
 import { PlanoEntrega } from "@/components/saude/PlanoEntrega";
 import { Cabecalho } from "@/components/ui/Cabecalho";
 
@@ -17,7 +18,7 @@ export default function Configuracoes() {
     <div className="p-4 sm:p-6 lg:p-8">
       <Cabecalho
         titulo="Configurações do Sistema"
-        descricao="Saúde do sistema em tempo real e andamento do projeto"
+        descricao="Saúde do sistema em tempo real, andamento do projeto e como os agentes trabalham"
         acao={
           <a
             href="/api/health"
@@ -50,6 +51,7 @@ export default function Configuracoes() {
         </div>
         <PlanoEntrega />
       </div>
+      <Orquestracao />
     </div>
   );
 }

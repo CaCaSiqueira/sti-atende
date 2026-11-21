@@ -89,7 +89,7 @@ interface LinhaEvento {
 const COLUNAS =
   "id, assunto, descricao, solicitante, solicitante_id, setor, responsavel, responsavel_id, status, prioridade, aberto_em, resolvido_em, rp_equipamento, interno, solucao, chamado_anexos(count)";
 
-type Registro = Omit<ChamadoDetalhe, "anexos" | "eventos">;
+type Registro = Omit<ChamadoDetalhe, "anexos" | "eventos"> & { origem?: "chat" | "manual"; classificadoPor?: "ia" | "regras" | "usuario" };
 type NovoEvento = Pick<EventoChamado, "tipo"> & Partial<Pick<EventoChamado, "status" | "detalhe">>;
 
 const mapear = (l: LinhaChamado): Registro => ({
@@ -304,6 +304,8 @@ export async function criarChamado(novo: NovoChamado): Promise<Chamado> {
       interno: novo.interno,
       solucao: null,
       totalAnexos: 0,
+      origem: novo.origem,
+      classificadoPor: novo.classificadoPor,
     };
     EXEMPLO.push(c);
     await registrarEventos(c.id, abertura, autor);
@@ -416,6 +418,41 @@ export async function lerAnexo(id: string): Promise<{ chamadoId: string; tipo: s
   const arquivo = await db.storage.from(BUCKET).download(data.caminho);
   if (arquivo.error) throw new Error(`Falha ao baixar o print: ${arquivo.error.message}`);
   return { chamadoId: data.chamado_id, tipo: data.tipo, bytes: new Uint8Array(await arquivo.data.arrayBuffer()) };
+}
+
+export interface AtividadeChat {
+  dias: number;
+  total: number;
+  /** Quem interpretou a mensagem: a IA ou as regras locais (reserva). */
+  porFonte: { ia: number; regras: number };
+  porSetor: Partial<Record<Setor, number>>;
+}
+
+/** Chamados abertos pelo chat nos últimos dias: quantos a IA interpretou, quantos ficaram com as regras e para onde foram. */
+export async function resumirAtividadeChat(dias = 7): Promise<AtividadeChat> {
+  const desde = Date.now() - dias * 24 * 3_600_000;
+  let linhas: { setor: Setor; classificado_por: string | null }[];
+  const db = obterSupabase();
+  if (!db) {
+    linhas = EXEMPLO.filter((c) => c.origem === "chat" && Date.parse(c.abertoEm) >= desde).map((c) => ({ setor: c.setor, classificado_por: c.classificadoPor ?? null }));
+  } else {
+    const { data, error } = await db
+      .from("chamados")
+      .select("setor, classificado_por")
+      .eq("origem", "chat")
+      .gte("aberto_em", new Date(desde).toISOString())
+      .limit(5000);
+    if (error) throw new Error(`Falha ao resumir a atividade do chat: ${error.message}`);
+    linhas = data as typeof linhas;
+  }
+  const porSetor: Partial<Record<Setor, number>> = {};
+  for (const l of linhas) porSetor[l.setor] = (porSetor[l.setor] ?? 0) + 1;
+  return {
+    dias,
+    total: linhas.length,
+    porFonte: { ia: linhas.filter((l) => l.classificado_por === "ia").length, regras: linhas.filter((l) => l.classificado_por === "regras").length },
+    porSetor,
+  };
 }
 
 /** Mede a latência de uma consulta real ao banco (usado pela Saúde do Sistema e pelo cron diário). */

@@ -18,6 +18,8 @@ test("nome antigo 'interno' (equipe de TI até a v1.0.0) continua sendo STI", ()
 test("Visão Geral e Configurações são exclusivas da STI", () => {
   assert.equal(exigeSti("/visao-geral"), true);
   assert.equal(exigeSti("/configuracoes"), true);
+  assert.equal(exigeSti("/api/orquestracao"), true);
+  assert.equal(exigeSti("/api/orquestracao/simular"), true);
   assert.equal(exigeSti("/chamados"), false);
   assert.equal(exigeSti("/chamados/INC-0500"), false);
   assert.equal(exigeSti("/assistente"), false);

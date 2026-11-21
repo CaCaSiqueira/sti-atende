@@ -7,6 +7,20 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Sprint 11: agentes e orquestração na Saúde do Sistema. Sem migração.
+
+### Adicionado
+
+- Seção "Agentes e orquestração" em Configurações (só STI): os 6 agentes com estado ao vivo, diagrama do fluxo e
+  atividade do chat nos últimos 7 dias.
+- "Testar a orquestração": a mensagem passa pela IA de verdade e pelo mesmo caminho do chat, simulando o perfil
+  escolhido, com o passo a passo e o caminho destacado no diagrama. Não cria chamado; limite de 10 testes por minuto.
+
+### Alterado
+
+- A decisão final do chat (POP do CAR, pedir RP ou abrir chamado) passou para `lib/orquestracao.ts`, compartilhada com
+  o teste da orquestração.
+
 ## [1.6.0] - 2026-11-21
 
 Sprint 10: ajustes do teste com usuários. Sem migração.
