@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [1.5.0] - 2026-11-21
+
 Sprint 9: sincronização do CAR confiável e transparente. Exige a migração `supabase/migrations/20261122000000_sprint9.sql`.
 
 ### Corrigido
