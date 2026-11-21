@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [1.6.0] - 2026-11-21
+
 Sprint 10: ajustes do teste com usuários. Sem migração.
 
 ### Adicionado
