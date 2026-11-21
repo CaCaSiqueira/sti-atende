@@ -3,6 +3,7 @@ import { sessaoDaApi } from "@/lib/auth";
 import { criarChamado } from "@/lib/chamados";
 import { ipDaRequisicao, permitir } from "@/lib/limite";
 import { MENSAGEM_RP_OBRIGATORIO, RP_REGEX, aceitaRPNaAbertura, chamadoInterno, exigeRPNaAbertura } from "@/lib/permissoes";
+import { ehProblemaDoCidadao, orientacaoExterno } from "@/lib/orquestracao";
 import { classificar, rotearIntencao } from "@/lib/roteamento";
 import type { Prioridade } from "@/types/chamado";
 
@@ -45,6 +46,10 @@ export async function POST(req: Request) {
     if ("negado" in sessao) return sessao.negado;
     const { usuario } = sessao;
     const perfil = usuario?.perfil ?? null;
+    // Equipamento e internet do cidadão não são atendidos pela SEMA: orienta, sem chamado.
+    if (ehProblemaDoCidadao(perfil, setor)) {
+      return Response.json({ erro: orientacaoExterno(setor), orientacao: true }, { status: 400 });
+    }
     if (rp && !aceitaRPNaAbertura(perfil, setor)) {
       return Response.json({ erro: "O RP do equipamento vale só para chamados de hardware de usuários internos." }, { status: 400 });
     }

@@ -11,7 +11,24 @@ import { PRAZO_SLA_HORAS } from "./sla.ts";
  * (/api/chat) e pelo "Testar a orquestração" da Saúde do Sistema: a demonstração nunca diverge do sistema.
  */
 
-export type TipoAcao = "pop_car" | "pedir_rp" | "abrir_chamado";
+export type TipoAcao = "pop_car" | "orientar_externo" | "pedir_rp" | "abrir_chamado";
+
+/**
+ * Equipamento e internet do cidadão (usuário externo) não são da SEMA: não viram chamado.
+ * Texto fixo, em linguagem simples, que não depende da IA (ela não pode prometer atendimento).
+ */
+export function orientacaoExterno(setor: Setor): string {
+  const motivo =
+    setor === "INFRA"
+      ? "Problemas na sua internet não são atendidos pela SEMA. Fale com a sua operadora (a empresa que fornece a sua internet)."
+      : "Problemas no seu computador, impressora ou outro equipamento pessoal não são atendidos pela SEMA. Procure um técnico de sua confiança ou a assistência do fabricante.";
+  return `${motivo} Se o problema for em um sistema da SEMA (SIGA, SIMLAM, SISFLORA ou CAR), me diga qual é que eu ajudo.`;
+}
+
+/** Equipamento (GATI) ou internet (Infraestrutura) do usuário externo: orienta e não abre chamado. */
+export function ehProblemaDoCidadao(perfil: Perfil | null, setor: Setor): boolean {
+  return perfil === "externo" && (setor === "GATI" || setor === "INFRA");
+}
 
 export interface Acao {
   tipo: TipoAcao;
@@ -28,6 +45,13 @@ export function decidirAcao(c: { intencao: Intencao; setor: Setor; prioridade: P
       ...base,
       tipo: "pop_car",
       descricao: "Oferece o POP do CAR: pedido de sincronização (1 a cada 24h; hoje é simulação) ou um analista da CSTI. Não abre chamado sozinho.",
+    };
+  }
+  if (ehProblemaDoCidadao(perfil, c.setor)) {
+    return {
+      ...base,
+      tipo: "orientar_externo",
+      descricao: "Não abre chamado: equipamento e internet do cidadão não são atendidos pela SEMA. Orienta em linguagem simples.",
     };
   }
   if (exigeRPNaAbertura(perfil, c.setor)) {

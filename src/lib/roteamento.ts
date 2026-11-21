@@ -24,13 +24,36 @@ interface Regra {
 }
 
 // A ordem importa: a primeira regra que casar vence.
-// Infra vem antes de hardware para "computador sem internet" ir para Infraestrutura.
+// - O NOME de um sistema da SEMA vem antes de rede e hardware: "meu computador não abre o SIGA" é problema no SIGA.
+// - Infra vem antes de hardware para "computador sem internet" ir para Infraestrutura.
 const REGRAS: Regra[] = [
   {
     intencao: "pop_car",
     setor: "CSTI",
     prioridade: "media",
     termos: ["car", "cadastro ambiental rural", "sicar"],
+  },
+  {
+    intencao: "sistemas",
+    setor: "CSTI",
+    prioridade: "media",
+    termos: [
+      "sigpas",
+      "sisflora",
+      "simlam",
+      "siga licenciamento",
+      "siga hidrico",
+      "siga fiscalizacao",
+      "siga responsabilizacao",
+      "siga arrecadacao",
+      // "siga" sozinho também é verbo ("siga os passos"): só conta com contexto de sistema.
+      "no siga",
+      "o siga",
+      "do siga",
+      "ao siga",
+      "sistema siga",
+      "siga sema",
+    ],
   },
   {
     intencao: "infraestrutura",
@@ -48,32 +71,8 @@ const REGRAS: Regra[] = [
     intencao: "sistemas",
     setor: "CSTI",
     prioridade: "media",
-    termos: [
-      "sistema",
-      "sigpas",
-      "travou",
-      "senha",
-      "login",
-      "acesso negado",
-      // Sistemas que o público externo usa.
-      "sisflora",
-      "simlam",
-      "siga licenciamento",
-      "siga hidrico",
-      "siga fiscalizacao",
-      "siga responsabilizacao",
-      "siga arrecadacao",
-      // "siga" sozinho também é verbo ("siga os passos"): só conta com contexto de sistema.
-      "no siga",
-      "o siga",
-      "do siga",
-      "ao siga",
-      "sistema siga",
-      "siga sema",
-      "nao consigo entrar",
-      "nao consigo acessar",
-      "nao consigo logar",
-    ],
+    // Termos genéricos de sistema (depois de rede e hardware: "não consigo acessar a internet" é rede).
+    termos: ["sistema", "travou", "senha", "login", "acesso negado", "nao consigo entrar", "nao consigo acessar", "nao consigo logar"],
   },
 ];
 

@@ -81,4 +81,10 @@ export const SPRINTS: Sprint[] = [
     entrega: "Agentes com estado ao vivo, diagrama do fluxo e 'Testar a orquestração' na Saúde do Sistema, com a mesma decisão do chat.",
     status: "concluida",
   },
+  {
+    numero: 12,
+    titulo: "Equipamento do cidadão",
+    entrega: "Equipamento e internet do usuário externo não viram chamado: o sistema orienta em linguagem simples.",
+    status: "concluida",
+  },
 ];

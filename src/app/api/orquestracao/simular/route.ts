@@ -2,7 +2,7 @@ import { z } from "zod";
 import { sessaoDaApi } from "@/lib/auth";
 import { analisarMensagem, iaConfigurada, modeloIA, TEMPO_LIMITE_IA_MS } from "@/lib/ia";
 import { ipDaRequisicao, permitir } from "@/lib/limite";
-import { decidirAcao } from "@/lib/orquestracao";
+import { decidirAcao, orientacaoExterno } from "@/lib/orquestracao";
 import { ehSti } from "@/lib/permissoes";
 import { PRIORIDADES, SETORES } from "@/lib/setores";
 
@@ -84,8 +84,8 @@ export async function POST(req: Request) {
       acao: acao.tipo,
       setor: analise.setor,
       intencao: analise.intencao,
-      // Texto da IA; quando as regras respondem, o chat usa o texto padrão do setor.
-      resposta: analise.resposta,
+      // O que o usuário veria: a orientação fixa (cidadão) ou o texto da IA; com as regras, o texto padrão do setor.
+      resposta: acao.tipo === "orientar_externo" ? orientacaoExterno(analise.setor) : analise.resposta,
       ms,
     });
   } catch (e) {

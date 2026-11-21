@@ -60,6 +60,14 @@ test("sistemas do público externo vão para a CSTI (exemplos do teste da Sprint
   assert.equal(classificar("Erro no CAR").intencao, "pop_car", "CAR continua com o POP");
 });
 
+test("nome de sistema da SEMA vence palavras de hardware e de rede", () => {
+  assert.equal(classificar("meu computador não abre o SIGA").setor, "CSTI");
+  assert.equal(classificar("o SIGPAS travou no meu notebook").setor, "CSTI");
+  assert.equal(classificar("minha internet está ok mas o SISFLORA não carrega").setor, "CSTI");
+  assert.equal(classificar("Meu computador não liga").setor, "GATI", "sem sistema citado, continua hardware");
+  assert.equal(classificar("não consigo acessar a internet").setor, "INFRA", "rede vem antes dos termos genéricos");
+});
+
 test("'siga' como verbo não vira chamado de sistema", () => {
   assert.equal(classificar("siga os passos abaixo, por favor").setor, "TRIAGEM");
   assert.equal(classificar("preciso de uma cadeira nova, siga a solicitação").setor, "TRIAGEM");

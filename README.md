@@ -96,6 +96,7 @@ O perfil fica em `app_metadata` (só o servidor altera), com os valores `externo
 - **Sugestões do chat por perfil:** o usuário externo vê os sistemas que usa (SISFLORA, SIGA, CAR); o interno e a STI, os problemas de servidor (computador, internet, SIGPAS, CAR).
 - **Reabrir** um chamado resolvido apaga a nota atual; o histórico guarda a anterior.
 - **Chamado interno** é o aberto por servidor da SEMA ou pela STI; aparece marcado para a STI.
+- **Equipamento e internet do cidadão** (usuário externo) não viram chamado: o chat, o formulário e a API orientam em linguagem simples (técnico de confiança ou operadora) e oferecem atalhos para os sistemas da SEMA. Se a mensagem citar um sistema (ex.: "meu computador não abre o SIGA"), vale o sistema: chamado na CSTI.
 - As regras ficam em `src/lib/permissoes.ts` e valem nas telas e nas APIs. Chamado de outra pessoa responde "não encontrado".
 - **Prints:** PNG, JPG ou WebP, conferidos pelos bytes do arquivo (não pela extensão). Imagens grandes são reduzidas no navegador antes do envio. Ficam em bucket privado e só abrem por `/api/anexos/[id]`, para quem pode ver o chamado.
 
@@ -168,7 +169,7 @@ Em Configurações (só STI), a seção "Agentes e orquestração" mostra como u
 - **Estado ao vivo** de cada agente (`GET /api/orquestracao`), com a atividade do chat nos últimos 7 dias (quantos a IA interpretou, quantos ficaram com as regras, por setor).
 - **Diagrama** do fluxo, com o caminho do último teste destacado.
 - **Testar a orquestração** (`POST /api/orquestracao/simular`): passa a mensagem pela IA de verdade e pelo mesmo caminho do chat, simulando o perfil escolhido, mas **não cria chamado**. Limite de 10 testes por minuto.
-- A decisão final (POP do CAR, pedir RP ou abrir chamado) fica em `src/lib/orquestracao.ts` e é a mesma usada pelo chat: a demonstração não diverge do sistema.
+- A decisão final (POP do CAR, orientar o cidadão sem chamado, pedir RP ou abrir chamado) fica em `src/lib/orquestracao.ts` e é a mesma usada pelo chat: a demonstração não diverge do sistema.
 
 ## Saúde do sistema
 
@@ -203,6 +204,7 @@ src/types/       tipos compartilhados
 | 9 | CAR: regra de 24h atômica, estados da sincronização e aviso de simulação | 1.5.0 | ✅ |
 | 10 | Ajustes do teste: sugestões por perfil, sistemas do público, RP obrigatório em hardware, legendas | 1.6.0 | ✅ |
 | 11 | Agentes e orquestração na Saúde do Sistema (estado ao vivo, diagrama e teste) | 1.7.0 | ✅ |
+| 12 | Equipamento e internet do cidadão: orientação em linguagem simples, sem chamado | 1.8.0 | ✅ |
 
 A versão **1.0.0** é a primeira estável: plano de entrega concluído e sistema no ar.
 

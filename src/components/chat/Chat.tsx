@@ -24,6 +24,8 @@ type RespostaBot =
       precisaRP: boolean;
       assunto: string;
       relato: string;
+      /** Equipamento/internet do cidadão: orientação, sem chamado. */
+      orientacao: string | null;
     }
   | { tipo: "chamado_aberto"; protocolo: string; rp: string }
   | { tipo: "sync_registrada"; status: EstadoSync; simulacao: boolean; protocolo: string | null; liberaEm: number }
@@ -38,6 +40,8 @@ type Mensagem =
 /** Sugestões por perfil: o público externo usa os sistemas da SEMA, não o equipamento nem a rede dela. */
 const SUGESTOES_INTERNAS = ["Erro no CAR", "Meu computador não liga", "Sem internet no setor", "O SIGPAS travou"];
 const SUGESTOES_EXTERNAS = ["SISFLORA não funciona", "Não consigo entrar no SIGA", "Erro no CAR"];
+/** Atalhos depois da orientação ao cidadão: os sistemas da SEMA que ele usa. */
+const ATALHOS_SISTEMAS = ["Problema no SIGA", "Problema no SISFLORA", "Problema no SIMLAM", "Erro no CAR"];
 const ERRO_PADRAO = "Não consegui processar agora. Tente de novo em instantes ou use “Novo Chamado Manual”.";
 
 async function postJson<T>(url: string, corpo: unknown): Promise<{ status: number; dados: T & { erro?: string } }> {
@@ -197,11 +201,13 @@ function ConteudoBot({
   aoSincronizar,
   aoChamarAnalista,
   aoAbrirComRP,
+  aoEnviar,
 }: {
   r: RespostaBot;
   ocupado: boolean;
   aoSincronizar: () => void;
   aoChamarAnalista: () => void;
+  aoEnviar: (mensagem: string) => void;
   aoAbrirComRP: (analise: Extract<RespostaBot, { tipo: "analise" }>, rp: string) => Promise<string | null>;
 }) {
   switch (r.tipo) {
@@ -242,6 +248,27 @@ function ConteudoBot({
         </>
       );
     case "analise":
+      if (r.orientacao) {
+        return (
+          <>
+            <p>{r.orientacao}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {ATALHOS_SISTEMAS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  disabled={ocupado}
+                  onClick={() => aoEnviar(s)}
+                  className="rounded-full border border-brand-primary/30 bg-white px-3 py-1 text-sm text-brand-primary transition hover:bg-brand-light disabled:opacity-60"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+            <Fonte fonte={r.fonte} />
+          </>
+        );
+      }
       if (r.precisaRP) {
         return (
           <>
@@ -335,6 +362,7 @@ export function Chat() {
         precisaRP: dados.precisaRP === true,
         assunto: dados.assunto,
         relato: limpo,
+        orientacao: dados.orientacao ?? null,
       };
     });
   }
@@ -427,7 +455,7 @@ export function Chat() {
             </Balao>
           ) : (
             <Balao key={m.id} autor="bot">
-              <ConteudoBot r={m.resposta} ocupado={ocupado} aoSincronizar={sincronizarCar} aoChamarAnalista={chamarAnalista} aoAbrirComRP={abrirComRP} />
+              <ConteudoBot r={m.resposta} ocupado={ocupado} aoSincronizar={sincronizarCar} aoChamarAnalista={chamarAnalista} aoAbrirComRP={abrirComRP} aoEnviar={enviar} />
             </Balao>
           ),
         )}
@@ -470,7 +498,7 @@ export function Chat() {
             onChange={(e) => setTexto(e.target.value)}
             autoComplete="off"
             maxLength={1000}
-            placeholder="Ex.: “Erro no CAR”, “Meu computador não liga”..."
+            placeholder={usuario?.perfil === "externo" ? "Ex.: “SISFLORA não funciona”, “Erro no CAR”..." : "Ex.: “Erro no CAR”, “Meu computador não liga”..."}
             className="min-w-0 flex-1 rounded-full border border-transparent bg-gray-100 px-4 py-3 focus:border-brand-primary focus:bg-white focus:outline-none sm:px-6"
           />
           <button

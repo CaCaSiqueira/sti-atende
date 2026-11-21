@@ -7,6 +7,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Sprint 12: equipamento e internet do cidadão. Sem migração.
+
+### Alterado
+
+- Usuário externo com problema no próprio equipamento ou na própria internet não abre chamado: o sistema orienta em
+  linguagem simples (técnico de confiança ou operadora) e oferece atalhos para SIGA, SISFLORA, SIMLAM e CAR. Vale no
+  chat, no formulário (sem as categorias de hardware e rede para o externo) e na API.
+- O nome de um sistema da SEMA (SIGA, SIMLAM, SISFLORA, SIGPAS) vence palavras de hardware e de rede: "meu computador
+  não abre o SIGA" vai para a CSTI.
+- Orquestração: nova ação "Orientar, sem chamado" no diagrama e no teste; exemplo do campo do chat por perfil.
+
 ## [1.7.0] - 2026-11-21
 
 Sprint 11: agentes e orquestração na Saúde do Sistema. Sem migração.

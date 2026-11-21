@@ -7,6 +7,7 @@ import {
   CircleCheck,
   CircleMinus,
   CircleX,
+  Info,
   Network,
   Play,
   RefreshCw,
@@ -52,6 +53,7 @@ const PERFIS_TESTE: { valor: Perfil; rotulo: string }[] = [
 const EXEMPLOS: { mensagem: string; perfil: Perfil }[] = [
   { mensagem: "SISFLORA não funciona", perfil: "externo" },
   { mensagem: "Meu computador não liga", perfil: "servidor" },
+  { mensagem: "Meu computador não liga", perfil: "externo" },
   { mensagem: "Erro no CAR", perfil: "externo" },
   { mensagem: "Sem internet no setor", perfil: "servidor" },
 ];
@@ -59,7 +61,7 @@ const EXEMPLOS: { mensagem: string; perfil: Perfil }[] = [
 interface Resultado {
   passos: PassoOrquestracao[];
   fonte: "ia" | "regras";
-  acao: "pop_car" | "pedir_rp" | "abrir_chamado";
+  acao: "pop_car" | "orientar_externo" | "pedir_rp" | "abrir_chamado";
   setor: Setor;
   resposta: string | null;
   ms: number;
@@ -67,7 +69,7 @@ interface Resultado {
   perfil: Perfil;
 }
 
-type IdNo = "usuario" | "ia" | "regras" | "roteador" | "pop_car" | "pedir_rp" | "abrir_chamado";
+type IdNo = "usuario" | "ia" | "regras" | "roteador" | "pop_car" | "orientar_externo" | "pedir_rp" | "abrir_chamado";
 
 /** Caixa do diagrama. `destaque`: faz parte do caminho do último teste; `falhou`: a IA falhou e as regras assumiram. */
 function No({ icone: Icone, titulo, texto, destaque, falhou, apagado }: { icone: LucideIcon; titulo: string; texto: string; destaque: boolean; falhou?: boolean; apagado: boolean }) {
@@ -120,8 +122,9 @@ function Diagrama({ resultado }: { resultado: Resultado | null }) {
       </li>
       <li>
         <Seta />
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <No icone={RefreshCw} titulo="POP do CAR" texto="Pedido de sincronização (simulação) ou analista da CSTI." {...props("pop_car")} />
+          <No icone={Info} titulo="Orientar, sem chamado" texto="Equipamento ou internet do cidadão: não é atendido pela SEMA." {...props("orientar_externo")} />
           <No icone={Ticket} titulo="Pedir RP → GATI" texto="Hardware de usuário interno ou STI: só abre com o RP." {...props("pedir_rp")} />
           <No icone={Network} titulo="Abrir chamado" texto="CSTI, GATI, Infraestrutura ou Triagem N1." {...props("abrir_chamado")} />
         </div>
@@ -274,7 +277,7 @@ export function Orquestracao() {
             <div className="flex flex-wrap gap-2">
               {EXEMPLOS.map((ex) => (
                 <button
-                  key={ex.mensagem}
+                  key={`${ex.mensagem}-${ex.perfil}`}
                   type="button"
                   disabled={testando}
                   onClick={() => testar(undefined, ex)}

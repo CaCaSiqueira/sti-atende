@@ -31,6 +31,9 @@ export function FormNovoChamado({ perfil }: { perfil: Perfil | null }) {
   const [rp, setRp] = useState("");
   const [prints, setPrints] = useState<File[]>([]);
   const [erros, setErros] = useState<{ assunto?: string; descricao?: string; rp?: string; geral?: string }>({});
+  // Equipamento ou internet do cidadão: a API devolve uma orientação (não é erro, e nenhum chamado é aberto).
+  const [orientacao, setOrientacao] = useState<string | null>(null);
+  const externo = perfil === "externo";
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState<Enviado | null>(null);
 
@@ -48,6 +51,7 @@ export function FormNovoChamado({ perfil }: { perfil: Perfil | null }) {
     setErros(novosErros);
     if (Object.keys(novosErros).length) return;
 
+    setOrientacao(null);
     setEnviando(true);
     try {
       const res = await fetch("/api/chamados", {
@@ -63,7 +67,8 @@ export function FormNovoChamado({ perfil }: { perfil: Perfil | null }) {
       const dados = await res.json().catch(() => ({}));
       if (res.status !== 201) {
         // O servidor confere as mesmas regras: se recusou pelo RP, o aviso aparece no próprio campo.
-        if (dados.campos?.rp?.[0]) setErros({ rp: dados.campos.rp[0] });
+        if (dados.orientacao) setOrientacao(dados.erro);
+        else if (dados.campos?.rp?.[0]) setErros({ rp: dados.campos.rp[0] });
         else setErros({ geral: dados.erro ?? "Não foi possível abrir o chamado agora. Tente novamente." });
         return;
       }
@@ -152,8 +157,9 @@ export function FormNovoChamado({ perfil }: { perfil: Perfil | null }) {
         <select id="categoria" value={categoria} onChange={(e) => setCategoria(e.target.value as Categoria)} className={`${campo} border-gray-300 bg-white`}>
           <option value="">Deixar a IA classificar</option>
           <option value="CSTI">Sistemas (CSTI)</option>
-          <option value="GATI">Equipamentos / hardware (GATI)</option>
-          <option value="INFRA">Rede / infraestrutura</option>
+          {/* Equipamento e internet do cidadão não são atendidos pela SEMA. */}
+          {!externo && <option value="GATI">Equipamentos / hardware (GATI)</option>}
+          {!externo && <option value="INFRA">Rede / infraestrutura</option>}
         </select>
       </div>
 
@@ -204,6 +210,11 @@ export function FormNovoChamado({ perfil }: { perfil: Perfil | null }) {
         <SeletorPrints id="prints-novo" arquivos={prints} aoMudar={setPrints} max={MAX_ANEXOS} desabilitado={enviando} />
       </div>
 
+      {orientacao && (
+        <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          <strong>Nenhum chamado foi aberto.</strong> {orientacao}
+        </p>
+      )}
       {erros.geral && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{erros.geral}</p>}
       <button
         type="submit"
