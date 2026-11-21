@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [1.7.0] - 2026-11-21
+
 Sprint 11: agentes e orquestração na Saúde do Sistema. Sem migração.
 
 ### Adicionado
