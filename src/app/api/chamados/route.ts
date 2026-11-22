@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { sugerirAoCriar } from "@/lib/analise/classificar";
+import { textoParaClassificar } from "@/lib/analise/classificacao";
 import { sessaoDaApi } from "@/lib/auth";
 import { carregarCatalogo } from "@/lib/catalogo-repo";
 import { criarChamado } from "@/lib/chamados";
@@ -77,6 +79,7 @@ export async function POST(req: Request) {
       solicitanteId: usuario?.id,
       servicoId: doCatalogo?.id ?? null,
     });
+    await sugerirAoCriar({ id: chamado.id, texto: textoParaClassificar(assunto, descricao, null), servicoId: doCatalogo?.id ?? null });
     return Response.json({ protocolo: chamado.id, setor: chamado.setor, classificadoAutomaticamente: !categoria && !doCatalogo }, { status: 201 });
   } catch (e) {
     console.error("[api/chamados]", e);

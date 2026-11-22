@@ -127,7 +127,7 @@ export const SPRINTS: Sprint[] = [
     numero: 19,
     titulo: "Erros e recorrência",
     entrega: "Categorias técnicas validadas pela STI, classificação sugerida com correção humana, recorrência e chamados parecidos.",
-    status: "pendente",
+    status: "concluida",
   },
   {
     numero: 20,

@@ -26,6 +26,7 @@ export async function GET() {
         periodoPadrao: { inicio: hojeMT(agora - 29 * DIA_MS), fim: hojeMT(agora) },
         sistemas: nomes.sistemas,
         tipos: nomes.tipos,
+        categorias: nomes.categorias,
         setores: nomes.setores,
         status: Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [k, v.rotulo])),
         prioridades: Object.fromEntries(Object.entries(PRIORIDADES).map(([k, v]) => [k, v.rotulo])),

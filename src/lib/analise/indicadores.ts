@@ -9,7 +9,7 @@ import { PRAZO_SLA_HORAS } from "../sla.ts";
  * referência (supabase/testes/analise.test.ts). As regras estão descritas no README ("Regras dos indicadores").
  */
 
-export const VERSAO_REGRAS = "1 (Sprint 17)";
+export const VERSAO_REGRAS = "2 (Sprint 19)";
 
 const HORA_MS = 3_600_000;
 const DIA_MS = 24 * HORA_MS;
@@ -20,6 +20,8 @@ const FUSO_MS = -4 * HORA_MS;
 /** "Não informado": chamado sem sistema ou sem tipo de erro. Nunca é descartado nem distribuído entre os outros. */
 export const NAO_INFORMADO = "nao_informado";
 export const SEM_RESPONSAVEL = "sem_responsavel";
+/** Chamado sem categoria técnica (ou, com "só validadas", com categoria ainda só sugerida). */
+export const NAO_CLASSIFICADO = "nao_classificado";
 
 export type Origem = "chat" | "manual";
 export type Situacao = "aberto" | "em_andamento" | "resolvido";
@@ -41,6 +43,11 @@ export interface ChamadoAnalise {
   tipoProblema: TipoProblema | null;
   origem: Origem;
   reaberto: boolean;
+  /** Categoria técnica atual (uma por chamado) e se foi só sugerida ou validada pela STI. */
+  categoriaId: string | null;
+  categoriaSituacao: "sugerida" | "validada" | null;
+  /** Resolvido com nota de solução (solução documentada). */
+  temSolucao: boolean;
 }
 
 /** Um atendimento do agente (um assunto dentro de uma conversa) e o desfecho dele. */
@@ -68,6 +75,10 @@ export interface Filtros {
   origens: Origem[];
   /** Título, descrição ou mensagem de erro (sem acento, tolera erro de digitação). */
   texto: string;
+  /** Categorias técnicas ou "nao_classificado". Vazio = todas. */
+  categorias: string[];
+  /** Só conta a categoria validada pela STI; a só sugerida vira "não classificado". */
+  apenasValidadas: boolean;
 }
 
 export interface Parametros {
@@ -145,6 +156,10 @@ export function casaTexto(textoBusca: string, pesquisa: string): boolean {
 
 const vazioOuInclui = <T,>(lista: T[], valor: T) => lista.length === 0 || lista.includes(valor);
 
+/** A categoria que vale para a contagem: com "só validadas", a sugerida não conta. */
+export const categoriaEfetiva = (c: Pick<ChamadoAnalise, "categoriaId" | "categoriaSituacao">, apenasValidadas: boolean) =>
+  apenasValidadas && c.categoriaSituacao !== "validada" ? null : c.categoriaId;
+
 /** Aplica todos os filtros. O banco já pré-filtra o período e alguns campos; aqui vale a regra completa. */
 export function filtrarChamados(chamados: ChamadoAnalise[], f: Filtros): ChamadoAnalise[] {
   const { de, ate } = intervaloDoPeriodo(f.inicio, f.fim);
@@ -158,6 +173,7 @@ export function filtrarChamados(chamados: ChamadoAnalise[], f: Filtros): Chamado
     if (!vazioOuInclui(f.setores, c.setor)) return false;
     if (!vazioOuInclui(f.responsaveis, c.responsavelId ?? SEM_RESPONSAVEL)) return false;
     if (!vazioOuInclui(f.origens, c.origem)) return false;
+    if (!vazioOuInclui(f.categorias, categoriaEfetiva(c, f.apenasValidadas) ?? NAO_CLASSIFICADO)) return false;
     return !f.texto.trim() || casaTexto(c.textoBusca, f.texto);
   });
 }
@@ -176,41 +192,78 @@ export function filtrarAtendimentos(atendimentos: AtendimentoAnalise[], f: Filtr
 // ---------------------------------------------------------------------------------------------------------
 
 export interface Recorrencia {
-  servicoId: string;
-  tipoProblema: TipoProblema;
+  /** "cat:<categoria>" ou "tipo:<sistema>|<tipo>". */
+  chave: string;
+  /** Agrupado pela categoria técnica; sem ela, por sistema + tipo de erro. */
+  categoriaId: string | null;
+  /** Sistema do grupo (o mais frequente, num grupo por categoria). */
+  servicoId: string | null;
+  tipoProblema: TipoProblema | null;
   /** Chamados do grupo no período filtrado. */
   total: number;
   /** Maior quantidade dentro de uma janela de N dias. */
   maiorJanela: number;
   chamados: string[];
+  /** Setor que mais recebeu os chamados do grupo. */
+  setor: Setor;
+  resolvidos: number;
+  tempoMedioResolucaoHoras: number | null;
+  /** Resolvidos com nota de solução (solução documentada). */
+  comSolucao: number;
+  /** Chamados por período, nas mesmas colunas do gráfico de evolução. */
+  serie: number[];
 }
 
+const maisFrequente = <T extends string>(xs: T[]): T => {
+  const m = new Map<T, number>();
+  for (const x of xs) m.set(x, (m.get(x) ?? 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
+};
+
 /**
- * Problema recorrente (provisório até as categorias técnicas da Sprint 19): mesmo sistema e mesmo tipo de erro,
- * com `recorrenciaMinimo` chamados ou mais dentro de alguma janela de `recorrenciaDias` dias. Chamados sem sistema
- * ou sem tipo não formam grupo (não dá para dizer que são o mesmo problema).
+ * Problema recorrente: chamados do mesmo grupo com `recorrenciaMinimo` ou mais dentro de alguma janela de
+ * `recorrenciaDias` dias. Grupo = a categoria técnica (com "só validadas", só a validada); sem categoria, o mesmo
+ * sistema e o mesmo tipo de erro. Cada chamado cai em um grupo só (sem contar duas vezes). Sem categoria, sistema ou
+ * tipo, não forma grupo (não dá para dizer que é o mesmo problema).
  */
-export function recorrencias(chamados: ChamadoAnalise[], p: Parametros): Recorrencia[] {
+export function recorrencias(chamados: ChamadoAnalise[], p: Parametros, apenasValidadas = false, chavesSerie: { chaves: string[]; g: Granularidade } | null = null): Recorrencia[] {
   const grupos = new Map<string, ChamadoAnalise[]>();
   for (const c of chamados) {
-    if (!c.servicoId || !c.tipoProblema) continue;
-    const chave = `${c.servicoId}|${c.tipoProblema}`;
-    grupos.set(chave, [...(grupos.get(chave) ?? []), c]);
+    const cat = categoriaEfetiva(c, apenasValidadas);
+    const chave = cat ? `cat:${cat}` : c.servicoId && c.tipoProblema ? `tipo:${c.servicoId}|${c.tipoProblema}` : null;
+    if (chave) grupos.set(chave, [...(grupos.get(chave) ?? []), c]);
   }
   const janela = p.recorrenciaDias * DIA_MS;
   const saida: Recorrencia[] = [];
-  for (const lista of grupos.values()) {
+  for (const [chave, lista] of grupos) {
     const tempos = lista.map((c) => Date.parse(c.abertoEm)).sort((a, b) => a - b);
     let maior = 0;
     for (let i = 0, j = 0; j < tempos.length; j++) {
       while (tempos[j] - tempos[i] >= janela) i++;
       maior = Math.max(maior, j - i + 1);
     }
-    if (maior >= p.recorrenciaMinimo) {
-      saida.push({ servicoId: lista[0].servicoId!, tipoProblema: lista[0].tipoProblema!, total: lista.length, maiorJanela: maior, chamados: lista.map((c) => c.id) });
-    }
+    if (maior < p.recorrenciaMinimo) continue;
+    const porCategoria = chave.startsWith("cat:");
+    const servicos = lista.map((c) => c.servicoId).filter((x): x is string => x !== null);
+    const resolvidos = lista.filter((c) => c.status === "resolvido");
+    const tempos2 = resolvidos.map(tempoResolucaoHoras).filter((x): x is number => x !== null);
+    const porPeriodo = chavesSerie ? contar(lista, (c) => chaveDoPeriodo(c.abertoEm, chavesSerie.g)) : null;
+    saida.push({
+      chave,
+      categoriaId: porCategoria ? chave.slice(4) : null,
+      servicoId: porCategoria ? (servicos.length ? maisFrequente(servicos) : null) : lista[0].servicoId,
+      tipoProblema: porCategoria ? null : lista[0].tipoProblema,
+      total: lista.length,
+      maiorJanela: maior,
+      chamados: lista.map((c) => c.id),
+      setor: maisFrequente(lista.map((c) => c.setor)),
+      resolvidos: resolvidos.length,
+      tempoMedioResolucaoHoras: arred(media(tempos2)),
+      comSolucao: resolvidos.filter((c) => c.temSolucao).length,
+      serie: chavesSerie ? chavesSerie.chaves.map((k) => porPeriodo!.get(k) ?? 0) : [],
+    });
   }
-  return saida.sort((a, b) => b.total - a.total || a.servicoId.localeCompare(b.servicoId));
+  return saida.sort((a, b) => b.total - a.total || a.chave.localeCompare(b.chave));
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -280,6 +333,10 @@ export interface ResultadoAnalise {
   graficos: {
     porSistema: { chave: string; total: number }[];
     porTipo: { chave: string; total: number }[];
+    /** Por categoria técnica (com "só validadas", a sugerida conta como não classificado). */
+    porCategoria: { chave: string; total: number }[];
+    /** Quantos chamados têm categoria só sugerida e quantos validada (para a STI saber o que falta confirmar). */
+    classificacao: { validadas: number; sugeridas: number; naoClassificados: number };
     evolucao: { granularidade: Granularidade; pontos: { chave: string; total: number; resolvidos: number }[] };
     porSituacao: { aberto: number; em_analise: number; aguardando_terceiros: number; resolvido: number };
     porEquipe: { setor: Setor; total: number; resolvidos: number; tempoMedioResolucaoHoras: number | null; slaPercentual: number | null }[];
@@ -309,7 +366,8 @@ export function calcularAnalise(
   const porPeriodo = contar(filtrados, (c) => chaveDoPeriodo(c.abertoEm, g));
   const resolvidosPorPeriodo = contar(resolvidosLista, (c) => chaveDoPeriodo(c.abertoEm, g));
   const setores = [...new Set(filtrados.map((c) => c.setor))].sort();
-  const rec = recorrencias(filtrados, p);
+  const chaves = chavesDoPeriodo(f.inicio, f.fim, g);
+  const rec = recorrencias(filtrados, p, f.apenasValidadas, { chaves, g });
 
   return {
     versaoRegras: VERSAO_REGRAS,
@@ -340,9 +398,15 @@ export function calcularAnalise(
     graficos: {
       porSistema: ranking(contar(filtrados, (c) => c.servicoId ?? NAO_INFORMADO)),
       porTipo: ranking(contar(filtrados, (c) => c.tipoProblema ?? NAO_INFORMADO)),
+      porCategoria: ranking(contar(filtrados, (c) => categoriaEfetiva(c, f.apenasValidadas) ?? NAO_CLASSIFICADO)),
+      classificacao: {
+        validadas: filtrados.filter((c) => c.categoriaSituacao === "validada").length,
+        sugeridas: filtrados.filter((c) => c.categoriaSituacao === "sugerida").length,
+        naoClassificados: filtrados.filter((c) => !c.categoriaId).length,
+      },
       evolucao: {
         granularidade: g,
-        pontos: chavesDoPeriodo(f.inicio, f.fim, g).map((chave) => ({ chave, total: porPeriodo.get(chave) ?? 0, resolvidos: resolvidosPorPeriodo.get(chave) ?? 0 })),
+        pontos: chaves.map((chave) => ({ chave, total: porPeriodo.get(chave) ?? 0, resolvidos: resolvidosPorPeriodo.get(chave) ?? 0 })),
       },
       porSituacao: {
         aberto: status.get("aberto") ?? 0,
@@ -370,7 +434,7 @@ export function calcularAnalise(
 // Tabela detalhada
 // ---------------------------------------------------------------------------------------------------------
 
-export type ColunaOrdem = "id" | "abertoEm" | "servico" | "tipo" | "status" | "prioridade" | "setor" | "responsavel" | "tempoResolucao";
+export type ColunaOrdem = "id" | "abertoEm" | "servico" | "tipo" | "categoria" | "status" | "prioridade" | "setor" | "responsavel" | "tempoResolucao";
 
 export interface LinhaTabela {
   id: string;
@@ -384,6 +448,8 @@ export interface LinhaTabela {
   responsavel: string | null;
   tempoResolucaoHoras: number | null;
   reaberto: boolean;
+  categoriaId: string | null;
+  categoriaSituacao: "sugerida" | "validada" | null;
 }
 
 const PESO_PRIORIDADE: Record<Prioridade, number> = { baixa: 0, media: 1, alta: 2, urgente: 3 };
@@ -399,6 +465,8 @@ function valorOrdem(l: LinhaTabela, coluna: ColunaOrdem): string | number {
       return l.servicoId ?? "~";
     case "tipo":
       return l.tipoProblema ?? "~";
+    case "categoria":
+      return l.categoriaId ?? "~";
     case "status":
       return PESO_STATUS[l.status];
     case "prioridade":
@@ -431,6 +499,8 @@ export function montarTabela(
     responsavel: c.responsavel,
     tempoResolucaoHoras: arred(tempoResolucaoHoras(c)),
     reaberto: c.reaberto,
+    categoriaId: c.categoriaId,
+    categoriaSituacao: c.categoriaSituacao,
   }));
   const sinal = ordem.direcao === "asc" ? 1 : -1;
   linhas.sort((a, b) => {

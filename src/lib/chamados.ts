@@ -1,10 +1,11 @@
 import "server-only";
 import type { Anexo, Chamado, ChamadoDetalhe, EventoChamado, Indicadores, Prioridade, Setor, StatusChamado } from "../types/chamado";
+import { textoParaClassificar } from "./analise/classificacao";
 import { EXTENSAO, type TipoImagem } from "./imagem";
 import type { Usuario } from "./perfil";
 import { ehSti } from "./permissoes";
 import { calcularIndicadores } from "./sla";
-import { obterSupabase } from "./supabase";
+import { lerEmPaginas, obterSupabase } from "./supabase";
 
 /**
  * Camada de acesso a chamados.
@@ -76,6 +77,10 @@ interface LinhaChamado {
   servico_id: string | null;
   tipo_problema: string | null;
   mensagem_erro: string | null;
+  categoria_id: string | null;
+  categoria_situacao: "sugerida" | "validada" | null;
+  categoria_origem: "regras" | "pessoa" | null;
+  categoria_confianca: number | string | null;
   chamado_anexos: { count: number }[];
 }
 
@@ -97,7 +102,7 @@ interface LinhaEvento {
 }
 
 const COLUNAS =
-  "id, assunto, descricao, solicitante, solicitante_id, setor, responsavel, responsavel_id, status, prioridade, aberto_em, resolvido_em, rp_equipamento, interno, solucao, servico_id, tipo_problema, mensagem_erro, chamado_anexos(count)";
+  "id, assunto, descricao, solicitante, solicitante_id, setor, responsavel, responsavel_id, status, prioridade, aberto_em, resolvido_em, rp_equipamento, interno, solucao, servico_id, tipo_problema, mensagem_erro, categoria_id, categoria_situacao, categoria_origem, categoria_confianca, chamado_anexos(count)";
 
 type Registro = Omit<ChamadoDetalhe, "anexos" | "eventos"> & { origem?: "chat" | "manual"; classificadoPor?: "ia" | "regras" | "usuario" };
 type NovoEvento = Pick<EventoChamado, "tipo"> & Partial<Pick<EventoChamado, "status" | "detalhe">>;
@@ -121,6 +126,10 @@ const mapear = (l: LinhaChamado): Registro => ({
   servicoId: l.servico_id ?? null,
   tipoProblema: l.tipo_problema ?? null,
   mensagemErro: l.mensagem_erro ?? null,
+  categoriaId: l.categoria_id ?? null,
+  categoriaSituacao: l.categoria_situacao ?? null,
+  categoriaOrigem: l.categoria_origem ?? null,
+  categoriaConfianca: l.categoria_confianca === null || l.categoria_confianca === undefined ? null : Number(l.categoria_confianca),
   totalAnexos: l.chamado_anexos?.[0]?.count ?? 0,
 });
 
@@ -161,7 +170,10 @@ const paraLista = (c: Registro): Chamado => ({
 // ---------- Fallback em memória ----------
 const horasAtras = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 const exemplo = (
-  c: Omit<Registro, "descricao" | "solicitanteId" | "responsavelId" | "totalAnexos" | "solucao" | "servicoId" | "tipoProblema" | "mensagemErro"> & {
+  c: Omit<
+    Registro,
+    "descricao" | "solicitanteId" | "responsavelId" | "totalAnexos" | "solucao" | "servicoId" | "tipoProblema" | "mensagemErro" | "categoriaId" | "categoriaSituacao" | "categoriaOrigem" | "categoriaConfianca"
+  > & {
     solucao?: string;
     servicoId?: string;
     tipoProblema?: string;
@@ -175,6 +187,10 @@ const exemplo = (
   servicoId: null,
   tipoProblema: null,
   mensagemErro: null,
+  categoriaId: null,
+  categoriaSituacao: null,
+  categoriaOrigem: null,
+  categoriaConfianca: null,
   origem: "manual",
   ...c,
 });
@@ -330,6 +346,10 @@ export async function criarChamado(novo: NovoChamado): Promise<Chamado> {
       servicoId: novo.servicoId ?? null,
       tipoProblema: novo.tipoProblema ?? null,
       mensagemErro: novo.mensagemErro ?? null,
+      categoriaId: null,
+      categoriaSituacao: null,
+      categoriaOrigem: null,
+      categoriaConfianca: null,
       totalAnexos: 0,
       origem: novo.origem,
       classificadoPor: novo.classificadoPor,
@@ -513,6 +533,10 @@ export interface LinhaAnalitica {
   servicoId: string | null;
   tipoProblema: string | null;
   origem: "chat" | "manual";
+  categoriaId: string | null;
+  categoriaSituacao: "sugerida" | "validada" | null;
+  /** Resolvido com nota de solução. */
+  temSolucao: boolean;
 }
 
 export interface EventoStatus {
@@ -545,22 +569,30 @@ export async function listarParaAnalise(de: string, ate: string, limite: number)
         servicoId: c.servicoId,
         tipoProblema: c.tipoProblema,
         origem: c.origem ?? "manual",
+        categoriaId: c.categoriaId,
+        categoriaSituacao: c.categoriaSituacao,
+        temSolucao: Boolean(c.solucao),
       }),
     );
     const ids = new Set(linhas.map((l) => l.id));
     const eventos = EVENTOS_MEMORIA.filter((e) => e.tipo === "status" && ids.has(e.chamadoId)).map((e) => ({ chamadoId: e.chamadoId, status: e.status, criadoEm: e.criadoEm }));
     return { linhas, eventos, truncado: dentro.length > limite };
   }
-  const { data, error } = await db
-    .from("chamados")
-    .select("id, assunto, descricao, mensagem_erro, aberto_em, resolvido_em, status, prioridade, setor, responsavel, responsavel_id, servico_id, tipo_problema, origem")
-    .gte("aberto_em", de)
-    .lt("aberto_em", ate)
-    .order("aberto_em", { ascending: false })
-    .limit(limite + 1);
-  if (error) throw new Error(`Falha ao ler os chamados para a análise: ${error.message}`);
-  type Linha = { id: string; assunto: string; descricao: string | null; mensagem_erro: string | null; aberto_em: string; resolvido_em: string | null; status: StatusChamado; prioridade: Prioridade; setor: Setor; responsavel: string | null; responsavel_id: string | null; servico_id: string | null; tipo_problema: string | null; origem: "chat" | "manual" };
-  const brutas = data as Linha[];
+  type Linha = { id: string; assunto: string; descricao: string | null; mensagem_erro: string | null; aberto_em: string; resolvido_em: string | null; status: StatusChamado; prioridade: Prioridade; setor: Setor; responsavel: string | null; responsavel_id: string | null; servico_id: string | null; tipo_problema: string | null; origem: "chat" | "manual"; categoria_id: string | null; categoria_situacao: "sugerida" | "validada" | null; solucao: string | null };
+  const brutas = await lerEmPaginas<Linha>(
+    (i, f) =>
+      db
+        .from("chamados")
+        .select("id, assunto, descricao, mensagem_erro, aberto_em, resolvido_em, status, prioridade, setor, responsavel, responsavel_id, servico_id, tipo_problema, origem, categoria_id, categoria_situacao, solucao")
+        .gte("aberto_em", de)
+        .lt("aberto_em", ate)
+        .order("aberto_em", { ascending: false })
+        .order("id")
+        .range(i, f),
+    limite + 1,
+  ).catch((e: Error) => {
+    throw new Error(`Falha ao ler os chamados para a análise: ${e.message}`);
+  });
   const linhas = brutas.slice(0, limite).map(
     (l): LinhaAnalitica => ({
       id: l.id,
@@ -577,14 +609,148 @@ export async function listarParaAnalise(de: string, ate: string, limite: number)
       servicoId: l.servico_id,
       tipoProblema: l.tipo_problema,
       origem: l.origem,
+      categoriaId: l.categoria_id,
+      categoriaSituacao: l.categoria_situacao,
+      temSolucao: Boolean(l.solucao),
     }),
   );
   // Mudanças de status dos chamados do período: todas acontecem depois da abertura (>= de).
   const ids = new Set(linhas.map((l) => l.id));
-  const ev = await db.from("chamado_eventos").select("chamado_id, status, criado_em").eq("tipo", "status").gte("criado_em", de).limit(limite * 10);
-  if (ev.error) throw new Error(`Falha ao ler o histórico para a análise: ${ev.error.message}`);
-  const eventos = (ev.data as { chamado_id: string; status: StatusChamado | null; criado_em: string }[])
+  const ev = await lerEmPaginas<{ chamado_id: string; status: StatusChamado | null; criado_em: string }>(
+    (i, f) => db.from("chamado_eventos").select("chamado_id, status, criado_em").eq("tipo", "status").gte("criado_em", de).order("id").range(i, f),
+    limite * 10,
+  ).catch((e: Error) => {
+    throw new Error(`Falha ao ler o histórico para a análise: ${e.message}`);
+  });
+  const eventos = ev
     .filter((e) => ids.has(e.chamado_id))
     .map((e) => ({ chamadoId: e.chamado_id, status: e.status, criadoEm: e.criado_em }));
   return { linhas, eventos, truncado: brutas.length > limite };
+}
+
+// ---------- Categoria técnica (Sprint 19) ----------
+
+export interface CategoriaDoChamado {
+  categoriaId: string;
+  situacao: "sugerida" | "validada";
+  origem: "regras" | "pessoa";
+  confianca: number | null;
+}
+
+/**
+ * Grava a categoria atual do chamado (null tira). O histórico fica em lib/categorias-repo.ts.
+ * `somenteSeVazio` (sugestão automática): só grava se o chamado ainda estiver sem categoria, para nunca passar por cima
+ * de quem a STI classificou no mesmo instante. Devolve se gravou.
+ */
+export async function definirCategoria(chamadoId: string, c: CategoriaDoChamado | null, somenteSeVazio = false): Promise<boolean> {
+  const db = obterSupabase();
+  if (!db) {
+    const r = EXEMPLO.find((x) => x.id === chamadoId);
+    if (!r || (somenteSeVazio && r.categoriaId)) return false;
+    Object.assign(r, { categoriaId: c?.categoriaId ?? null, categoriaSituacao: c?.situacao ?? null, categoriaOrigem: c?.origem ?? null, categoriaConfianca: c?.confianca ?? null });
+    return true;
+  }
+  let consulta = db
+    .from("chamados")
+    .update({ categoria_id: c?.categoriaId ?? null, categoria_situacao: c?.situacao ?? null, categoria_origem: c?.origem ?? null, categoria_confianca: c?.confianca ?? null })
+    .eq("id", chamadoId);
+  if (somenteSeVazio) consulta = consulta.is("categoria_id", null);
+  const { data, error } = await consulta.select("id");
+  if (error) throw new Error(`Falha ao gravar a categoria do chamado: ${error.message}`);
+  return Boolean(data?.length);
+}
+
+/** Chamado como os "parecidos" precisam: o texto é só o do usuário (sem as linhas escritas pelo sistema). */
+export interface LinhaSemelhanca {
+  id: string;
+  assunto: string;
+  texto: string;
+  servicoId: string | null;
+  tipoProblema: string | null;
+  categoriaId: string | null;
+  categoriaSituacao: "sugerida" | "validada" | null;
+  abertoEm: string;
+}
+
+/** Chamados abertos desde `de` (os mais novos primeiro), para comparar com um chamado. Sem histórico nem solicitante. */
+export async function listarParaSemelhanca(de: string, limite: number): Promise<LinhaSemelhanca[]> {
+  const db = obterSupabase();
+  if (!db) {
+    return EXEMPLO.filter((c) => c.abertoEm >= de)
+      .sort((a, b) => b.abertoEm.localeCompare(a.abertoEm))
+      .slice(0, limite)
+      .map((c) => ({ id: c.id, assunto: c.assunto, texto: textoParaClassificar("", c.descricao, c.mensagemErro), servicoId: c.servicoId, tipoProblema: c.tipoProblema, categoriaId: c.categoriaId, categoriaSituacao: c.categoriaSituacao, abertoEm: c.abertoEm }));
+  }
+  type Linha = { id: string; assunto: string; descricao: string | null; mensagem_erro: string | null; servico_id: string | null; tipo_problema: string | null; categoria_id: string | null; categoria_situacao: "sugerida" | "validada" | null; aberto_em: string };
+  const linhas = await lerEmPaginas<Linha>(
+    (i, f) =>
+      db
+        .from("chamados")
+        .select("id, assunto, descricao, mensagem_erro, servico_id, tipo_problema, categoria_id, categoria_situacao, aberto_em")
+        .gte("aberto_em", de)
+        .order("aberto_em", { ascending: false })
+        .order("id")
+        .range(i, f),
+    limite,
+  ).catch((e: Error) => {
+    throw new Error(`Falha ao ler os chamados para comparar: ${e.message}`);
+  });
+  return linhas.map((l) => ({
+    id: l.id,
+    assunto: l.assunto,
+    texto: textoParaClassificar("", l.descricao, l.mensagem_erro),
+    servicoId: l.servico_id,
+    tipoProblema: l.tipo_problema,
+    categoriaId: l.categoria_id,
+    categoriaSituacao: l.categoria_situacao,
+    abertoEm: l.aberto_em,
+  }));
+}
+
+/** Chamados ainda sem categoria (os mais novos primeiro), com o texto para sugerir uma. */
+export async function listarSemCategoria(limite: number): Promise<{ id: string; texto: string; servicoId: string | null }[]> {
+  const db = obterSupabase();
+  if (!db) {
+    return EXEMPLO.filter((c) => !c.categoriaId)
+      .sort((a, b) => b.abertoEm.localeCompare(a.abertoEm))
+      .slice(0, limite)
+      .map((c) => ({ id: c.id, texto: textoParaClassificar(c.assunto, c.descricao, c.mensagemErro), servicoId: c.servicoId }));
+  }
+  const { data, error } = await db
+    .from("chamados")
+    .select("id, assunto, descricao, mensagem_erro, servico_id")
+    .is("categoria_id", null)
+    .order("aberto_em", { ascending: false })
+    .limit(limite);
+  if (error) throw new Error(`Falha ao listar chamados sem categoria: ${error.message}`);
+  return (data as { id: string; assunto: string; descricao: string | null; mensagem_erro: string | null; servico_id: string | null }[]).map((l) => ({
+    id: l.id,
+    texto: textoParaClassificar(l.assunto, l.descricao, l.mensagem_erro),
+    servicoId: l.servico_id,
+  }));
+}
+
+/** Quantos chamados cada categoria tem (validados e só sugeridos) e quantos estão sem categoria. */
+export async function contarPorCategoria(): Promise<{ porCategoria: Record<string, { validadas: number; sugeridas: number }>; semCategoria: number }> {
+  const db = obterSupabase();
+  let linhas: { categoria_id: string | null; categoria_situacao: "sugerida" | "validada" | null }[];
+  if (!db) {
+    linhas = EXEMPLO.map((c) => ({ categoria_id: c.categoriaId, categoria_situacao: c.categoriaSituacao }));
+  } else {
+    linhas = await lerEmPaginas<(typeof linhas)[number]>((i, f) => db.from("chamados").select("categoria_id, categoria_situacao").order("id").range(i, f), 20_000).catch((e: Error) => {
+      throw new Error(`Falha ao contar as categorias: ${e.message}`);
+    });
+  }
+  const porCategoria: Record<string, { validadas: number; sugeridas: number }> = {};
+  let semCategoria = 0;
+  for (const l of linhas) {
+    if (!l.categoria_id) {
+      semCategoria++;
+      continue;
+    }
+    const c = (porCategoria[l.categoria_id] ??= { validadas: 0, sugeridas: 0 });
+    if (l.categoria_situacao === "validada") c.validadas++;
+    else c.sugeridas++;
+  }
+  return { porCategoria, semCategoria };
 }

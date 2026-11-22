@@ -107,11 +107,12 @@ O perfil fica em `app_metadata` (só o servidor altera), com os valores `externo
 | `/assistente` | Assistente IA (entrada padrão) com POP do CAR e roteamento N1 |
 | `/visao-geral` | Indicadores e volume por setor (STI) |
 | `/chamados` | Meus Chamados (usuários) ou Consulta de Chamados (STI), com busca e, para a STI, filtros |
-| `/chamados/[id]` | Página do chamado: solução, dados, prints, histórico e, para a STI, Assumir e Status (com RP, print e nota de solução) |
+| `/chamados/[id]` | Página do chamado: solução, dados, prints, histórico e, para a STI, Assumir e Status (com RP, print e nota de solução), categoria técnica e chamados parecidos |
 | `/chamados/novo` | Abertura manual com classificação automática, RP (hardware, usuário interno) e print do erro |
 | `/catalogo` | Catálogo de Serviços (STI): o que o agente reconhece e para onde encaminha, com teste do reconhecimento |
 | `/conhecimento` | Base de Conhecimento (STI): procedimentos oficiais que o agente oferece antes do chamado, com teste |
 | `/inteligencia` | Inteligência de Chamados (STI): filtros, 8 indicadores, gráficos interativos, problemas recorrentes e tabela detalhada |
+| `/categorias` | Categorias Técnicas (STI): classificação dos erros validada pela STI, teste da sugestão e sugestão em lote |
 | `/configuracoes` | Saúde do Sistema ao vivo (atualiza a cada 15s) + Plano de Entrega (STI) |
 | `/login` | Entrada com acesso rápido às contas de demonstração |
 
@@ -192,7 +193,7 @@ com tolerância a erros de digitação), **passos**, **fonte oficial** (obrigat�
 
 ## Inteligência de Chamados: regras dos indicadores
 
-Só a equipe da STI, vendo tudo. Regras na versão "1 (Sprint 17)", em `src/lib/analise/indicadores.ts`, com testes contra
+Só a equipe da STI, vendo tudo. Regras na versão "2 (Sprint 19)", em `src/lib/analise/indicadores.ts`, com testes contra
 uma base conhecida e contra consultas SQL de referência (`supabase/testes/analise.test.ts`).
 
 | Regra | Definição |
@@ -206,7 +207,8 @@ uma base conhecida e contra consultas SQL de referência (`supabase/testes/anali
 | Tempo de resolução | Da abertura à última resolução, em horas corridas, só dos resolvidos |
 | SLA | Resolvido dentro do prazo da prioridade (urgente 4h, alta 8h, média 24h, baixa 72h) = cumprido; aberto e fora do prazo = violado; % = cumpridos ÷ (cumpridos + violados). Aberto dentro do prazo não entra no % |
 | Sem sistema ou tipo | Grupo "Não informado": nunca é descartado nem distribuído entre os outros |
-| Recorrência | Mesmo sistema e mesmo tipo de erro, com 3 ou mais chamados dentro de 30 dias (configurável na tabela `parametros`). Provisório até as categorias técnicas (Sprint 19). Sem sistema ou tipo não forma grupo |
+| Recorrência | 3 ou mais chamados do mesmo grupo dentro de 30 dias (configurável na tabela `parametros`). Grupo = a mesma **categoria técnica**; sem categoria, o mesmo sistema e o mesmo tipo de erro. Cada chamado entra em um grupo só. Sem categoria, sistema ou tipo não forma grupo. Com "Só classificações validadas", só a categoria validada forma grupo |
+| Categoria técnica | Uma por chamado, cadastrada pela STI. **Sugerida** (pelas regras, com confiança e gatilho) ou **validada** (confirmada ou corrigida pela STI). Sem categoria = "Não classificado", nunca descartado. Com "Só classificações validadas", a sugerida conta como "Não classificado" |
 | Atendimento | Cada assunto dentro de uma conversa do agente (tabela `atendimentos`), com o desfecho: chamado aberto, resolvido por procedimento, orientado, cancelado, sincronização do CAR ou em andamento. Em andamento parado há mais de 24h (configurável) = abandonado |
 | Resolvido pela IA | Só o atendimento em que o usuário tocou em "Resolveu" num procedimento oficial. Orientação ao cidadão conta à parte |
 | Sem duplicação | Chamado conta pela tabela de chamados. O atendimento que gerou chamado aponta para ele (um chamado nasce de no máximo um atendimento) |
@@ -214,24 +216,54 @@ uma base conhecida e contra consultas SQL de referência (`supabase/testes/anali
 | Busca de texto | Título, descrição e mensagem de erro; cada palavra (3+ letras) tem de aparecer, sem acento e tolerando erro de digitação |
 
 - `GET /api/inteligencia/opcoes`: opções dos filtros, período padrão (últimos 30 dias) e parâmetros.
-- `POST /api/inteligencia/consulta` `{ filtros, tabela }`: cartões, gráficos (por sistema, por tipo de erro, evolução, situação,
-  equipe, recorrências) e a página da tabela, todos sobre o mesmo conjunto de chamados. Sem descrição nem solicitante na
+- `POST /api/inteligencia/consulta` `{ filtros, tabela }`: cartões, gráficos (por sistema, por tipo de erro, por categoria
+  técnica, evolução, situação, equipe, recorrências) e a página da tabela, todos sobre o mesmo conjunto de chamados. Sem descrição nem solicitante na
   resposta. Período de até 2 anos e até 5.000 chamados por consulta (com aviso de corte); 30 consultas por minuto.
 - O chamado do chat guarda o tipo de problema, a mensagem de erro e a conversa de origem.
 
 **Tela** (`/inteligencia`, menu "Inteligência de Chamados", só STI):
 
 - Filtros em uma linha, acima de tudo o que afetam: período (7, 30, 90 dias, este mês, mês passado ou datas), sistema,
-  tipo de erro, situação, prioridade, setor, analista, origem e busca por texto. Cada filtro aparece como etiqueta
+  tipo de erro, categoria técnica, situação, prioridade, setor, analista, origem, busca por texto e "Só classificações
+  validadas". Cada filtro aparece como etiqueta
   removível; "Limpar filtros" volta aos últimos 30 dias.
 - 8 cartões (total, abertos, em andamento, resolvidos, tempo médio, SLA cumprido, erros recorrentes e resolvidos pela
   IA sem chamado), cada um com a regra de cálculo no ícone de informação.
 - Gráficos: chamados por sistema, erros mais frequentes, evolução no período, situação, desempenho por setor e
   problemas recorrentes. **Clicar filtra a tela toda** (clicar de novo tira o filtro). Cada gráfico tem "Ver dados em
   tabela". Cores validadas para daltonismo e contraste.
-- Tabela com ordenação por coluna, páginas de 20 e link para o chamado; no celular, vira lista.
+- "Erros mais frequentes" alterna entre categoria técnica e tipo de erro, e mostra quantos chamados estão validados,
+  só sugeridos e sem categoria. "Problemas recorrentes" mostra, para cada grupo, setor, resolvidos, tempo médio, quantos
+  têm solução documentada e uma **sugestão** (documentar a solução ou cadastrar um procedimento oficial). É sugestão
+  para a STI, não decisão automática.
+- Tabela com ordenação por coluna (inclusive categoria; a só sugerida aparece marcada), páginas de 20 e link para o
+  chamado; no celular, vira lista.
 - Ao mudar um filtro, a tela anterior fica visível (mais clara) até chegar a nova. Mensagens de erro e de "sem
   chamados" com o que fazer.
+
+## Categorias técnicas e chamados parecidos
+
+Tabela `categorias_problema`, editada pela STI em **Categorias Técnicas** (`/categorias`): nome (o código é gerado do
+nome e não muda), sistema (ou todos; a do sistema principal vale para os módulos), descrição, **gatilhos** e ativa.
+Começa vazia: sem categorias, a recorrência continua por sistema e tipo de erro.
+
+- **Sugestão automática** (regras, sem IA): ao abrir o chamado (chat ou manual), os gatilhos são procurados no título, no
+  relato e na mensagem de erro, com tolerância a erros de digitação. As linhas que o próprio sistema escreve na descrição
+  (entendimento, sistema afetado, procedimentos tentados) ficam de fora, para não gerar sugestão falsa. Confiança: 0,8
+  com acerto exato e 0,6 com erro de digitação, +0,1 se a categoria é do sistema do chamado. Sem gatilho, fica "Não
+  classificado". Falha na sugestão não impede o chamado.
+- **Correção humana** (página do chamado, só STI): confirmar a sugestão, corrigir para outra categoria ou tirar a
+  categoria. Fica "validada" e a sugestão automática nunca passa por cima de uma decisão da STI.
+- **Histórico** (tabela `classificacoes_chamado`): cada sugestão, confirmação, correção e remoção, com origem (regras ou
+  pessoa), confiança, gatilho, quem fez e quando.
+- **Sugestão em lote**: botão na tela de categorias para os chamados ainda sem categoria (até 500 por vez), sem mexer
+  nos que a STI já decidiu.
+- **Chamados parecidos** (página do chamado, só STI): até 5 dos últimos 180 dias, por categoria (validada pesa mais),
+  mesmo sistema e tipo de erro, e palavras em comum (semelhança de termos, sem busca vetorial). Cada um mostra o motivo.
+  **Semelhança não é causa confirmada.**
+- APIs (só STI): `GET/POST /api/categorias`, `PUT /api/categorias/[id]`, `POST /api/categorias/testar`,
+  `POST /api/categorias/sugerir` e `PUT /api/chamados/[id]/categoria`. Sem exclusão: desativar tira das sugestões e da
+  escolha, e mantém os chamados já classificados e o histórico.
 
 ## Catálogo de serviços
 
@@ -310,7 +342,7 @@ src/types/       tipos compartilhados
 | 16 | Base de conhecimento, chamado preparado com confirmação e sistema afetado | 1.11.0 | ✅ |
 | 17 | Inteligência de Chamados: modelo analítico (regras, atendimentos do agente, API) | 1.12.0 | ✅ |
 | 18 | Inteligência de Chamados: tela (filtros, cartões, gráficos, tabela) | 1.13.0 | ✅ |
-| 19 | Erros e recorrência (categorias técnicas, correção humana, parecidos) | — | Planejada |
+| 19 | Erros e recorrência (categorias técnicas, correção humana, parecidos) | 1.14.0 | ✅ |
 | 20 | Perguntas em linguagem natural sobre os chamados | — | Planejada |
 | 21 | Efetividade do agente e validação (desempenho e segurança) | — | Planejada |
 

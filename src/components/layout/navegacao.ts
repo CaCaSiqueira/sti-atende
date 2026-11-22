@@ -1,4 +1,4 @@
-import { BookOpen, BookOpenCheck, Bot, ChartColumnBig, ChartPie, CirclePlus, Search, Settings, type LucideIcon } from "lucide-react";
+import { BookOpen, BookOpenCheck, Bot, ChartColumnBig, ChartPie, CirclePlus, Search, Settings, Tags, type LucideIcon } from "lucide-react";
 import type { Perfil } from "@/lib/perfil";
 
 export interface ItemNavegacao {
@@ -22,6 +22,7 @@ export const NAV_PRINCIPAL: ItemNavegacao[] = [
 export const NAV_ADMIN: ItemNavegacao[] = [
   { href: "/inteligencia", rotulo: "Inteligência de Chamados", icone: ChartColumnBig, perfis: ["sti"] },
   { href: "/catalogo", rotulo: "Catálogo de Serviços", icone: BookOpen, perfis: ["sti"] },
+  { href: "/categorias", rotulo: "Categorias Técnicas", icone: Tags, perfis: ["sti"] },
   { href: "/conhecimento", rotulo: "Base de Conhecimento", icone: BookOpenCheck, perfis: ["sti"] },
   { href: "/configuracoes", rotulo: "Configurações", icone: Settings, perfis: ["sti"] },
 ];

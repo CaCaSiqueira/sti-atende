@@ -21,6 +21,8 @@ import {
   type IdAcao,
   type RespostaAgente,
 } from "./conversa";
+import { sugerirAoCriar } from "./analise/classificar";
+import { textoParaClassificar } from "./analise/classificacao";
 import { atualizarAtendimento, iniciarAtendimento, type DadosAtendimento } from "./atendimentos";
 import { auditar, carregarConversa, criarConversa, destravarEtapa, salvarConversa, travarEtapa, type Conversa } from "./conversas";
 import { analisarMensagem, entenderProblema, type Analise } from "./ia";
@@ -390,6 +392,8 @@ export async function executarAcao(usuario: Usuario | null, conversaId: string, 
         conversaId: conversa.id,
         ...autor(usuario),
       });
+      // Categoria técnica sugerida pelas regras (só o relato do usuário; a STI confirma depois).
+      await sugerirAoCriar({ id: chamado.id, texto: textoParaClassificar(p.assunto, p.descricao, p.mensagemErro), servicoId: p.sistema?.id ?? null });
       conversa.contexto = { ...ctx, estado: "concluido", protocolo: chamado.id, acoes: [ACAO_CONSULTAR] };
       await registrar(conversa, { desfecho: "chamado_aberto", chamadoId: chamado.id, tipoProblema: p.tipo });
       await salvarConversa(conversa);

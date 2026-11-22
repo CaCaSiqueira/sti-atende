@@ -14,7 +14,7 @@ let c: pg.Client;
 const AGORA = Date.parse("2030-04-15T12:00:00-04:00");
 const DE = "2030-03-01T00:00:00-04:00";
 const ATE = "2030-04-01T00:00:00-04:00";
-const FILTROS: Filtros = { inicio: "2030-03-01", fim: "2030-03-31", servicos: [], tipos: [], status: [], prioridades: [], setores: [], responsaveis: [], origens: [], texto: "" };
+const FILTROS: Filtros = { inicio: "2030-03-01", fim: "2030-03-31", servicos: [], tipos: [], status: [], prioridades: [], setores: [], responsaveis: [], origens: [], texto: "", categorias: [], apenasValidadas: false };
 
 // [id, aberto_em (Cuiabá), resolvido_em, status, prioridade, setor, servico_id, tipo_problema, origem]
 const BASE: [string, string, string | null, string, string, string, string | null, string | null, string][] = [
@@ -50,7 +50,8 @@ after(async () => {
 /** Lê os chamados do período como a aplicação lê (mesmas colunas) e calcula com as regras. */
 async function calcular(f: Partial<Filtros> = {}) {
   const { rows } = await c.query(
-    `select id, assunto, aberto_em, resolvido_em, status, prioridade, setor, responsavel, responsavel_id, servico_id, tipo_problema, origem
+    `select id, assunto, aberto_em, resolvido_em, status, prioridade, setor, responsavel, responsavel_id, servico_id, tipo_problema, origem,
+            categoria_id, categoria_situacao, solucao
        from public.chamados where aberto_em >= $1 and aberto_em < $2`,
     [DE, ATE],
   );
@@ -69,6 +70,9 @@ async function calcular(f: Partial<Filtros> = {}) {
     tipoProblema: l.tipo_problema,
     origem: l.origem,
     reaberto: false,
+    categoriaId: l.categoria_id,
+    categoriaSituacao: l.categoria_situacao,
+    temSolucao: Boolean(l.solucao),
   }));
   return calcularAnalise(chamados, [], { ...FILTROS, ...f }, PARAMETROS_PADRAO, AGORA);
 }
@@ -106,6 +110,43 @@ test("filtros combinados batem com o SQL de referência", { skip: SEM_BANCO }, a
   const r = await calcular({ servicos: ["car"], status: ["aberto", "resolvido"], origens: ["chat"] });
   const { rows } = await c.query(`select count(*)::int n from public.chamados where ${periodo} and servico_id = 'car' and status in ('aberto', 'resolvido') and origem = 'chat'`);
   assert.equal(r.cartoes.total, rows[0].n);
+});
+
+test("categoria técnica (Sprint 19): contagem por categoria e recorrência por categoria batem com o SQL de referência", { skip: SEM_BANCO }, async () => {
+  // TST-0001, 0002 e 0004: mesma categoria (2 validadas, 1 sugerida) em sistemas diferentes; o resto sem categoria.
+  await c.query(`insert into public.categorias_problema (id, nome, gatilhos) values ('lentidao-geral', 'Lentidão geral', '{lento}')`);
+  await c.query(`update public.chamados set categoria_id = 'lentidao-geral', categoria_situacao = 'validada', categoria_origem = 'pessoa' where id in ('TST-0001', 'TST-0002')`);
+  await c.query(`update public.chamados set categoria_id = 'lentidao-geral', categoria_situacao = 'sugerida', categoria_origem = 'regras', categoria_confianca = 0.8 where id = 'TST-0004'`);
+  await c.query(`update public.chamados set solucao = 'Reiniciado o serviço.' where id = 'TST-0001'`);
+  try {
+    const r = await calcular();
+    const { rows } = await c.query(`select coalesce(categoria_id, 'nao_classificado') chave, count(*)::int total from public.chamados where ${periodo} group by 1 order by 2 desc, 1`);
+    assert.deepEqual(r.graficos.porCategoria, rows);
+    const sit = await c.query(`select count(*) filter (where categoria_situacao = 'validada')::int v, count(*) filter (where categoria_situacao = 'sugerida')::int s, count(*) filter (where categoria_id is null)::int n from public.chamados where ${periodo}`);
+    assert.deepEqual(r.graficos.classificacao, { validadas: sit.rows[0].v, sugeridas: sit.rows[0].s, naoClassificados: sit.rows[0].n });
+
+    // Recorrência: grupo = categoria; sem categoria, sistema + tipo. TST-0003 (car|erro) fica sozinho: não recorre.
+    const rec = r.graficos.recorrencias.find((x) => x.chave === "cat:lentidao-geral");
+    const ref = await c.query(`select count(*)::int total, count(*) filter (where status = 'resolvido')::int resolvidos, count(*) filter (where status = 'resolvido' and solucao is not null)::int com_solucao,
+                                      max(aberto_em) - min(aberto_em) < interval '30 days' as dentro
+                                 from public.chamados where ${periodo} and categoria_id = 'lentidao-geral'`);
+    assert.ok(ref.rows[0].dentro);
+    assert.equal(rec?.total, ref.rows[0].total);
+    assert.equal(rec?.resolvidos, ref.rows[0].resolvidos);
+    assert.equal(rec?.comSolucao, ref.rows[0].com_solucao);
+    assert.equal(r.graficos.recorrencias.length, 1, "TST-0003 (car|erro) sozinho não forma recorrência: os outros dois do CAR estão na categoria");
+
+    // "Só validadas": a sugerida (TST-0004) vira não classificada e o grupo cai para 2 (abaixo do mínimo de 3).
+    const v = await calcular({ apenasValidadas: true });
+    assert.deepEqual(v.graficos.porCategoria.find((x) => x.chave === "nao_classificado")?.total, rows.find((x) => x.chave === "nao_classificado").total + 1);
+    assert.equal(v.graficos.recorrencias.length, 0, "a categoria validada fica com 2 chamados e TST-0004 volta a sisflora|acesso (sozinho)");
+    const filtrado = await calcular({ categorias: ["lentidao-geral"] });
+    const n = await c.query(`select count(*)::int n from public.chamados where ${periodo} and categoria_id = 'lentidao-geral'`);
+    assert.equal(filtrado.cartoes.total, n.rows[0].n);
+  } finally {
+    await c.query(`update public.chamados set categoria_id = null, categoria_situacao = null, categoria_origem = null, categoria_confianca = null, solucao = null where id like 'TST-%'`);
+    await c.query(`delete from public.categorias_problema where id = 'lentidao-geral'`);
+  }
 });
 
 test("o banco recusa tipo de erro e desfecho fora da lista; um chamado nasce de um atendimento só", { skip: SEM_BANCO }, async () => {

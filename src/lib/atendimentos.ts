@@ -3,7 +3,7 @@ import type { TipoProblema } from "./chamado-preparado";
 import type { AtendimentoAnalise, Desfecho } from "./analise/indicadores";
 import type { Perfil } from "./perfil";
 import type { Intencao } from "./roteamento";
-import { obterSupabase } from "./supabase";
+import { lerEmPaginas, obterSupabase } from "./supabase";
 
 /**
  * Atendimentos do agente: cada assunto dentro de uma conversa, com o desfecho (chamado aberto, resolvido por
@@ -113,15 +113,22 @@ export async function listarAtendimentosParaAnalise(de: string, ate: string, lim
       .slice(0, limite)
       .map(({ iniciadoEm, atualizadoEm, servicoId, tipoProblema, desfecho, chamadoId }) => ({ iniciadoEm, atualizadoEm, servicoId, tipoProblema, desfecho, chamadoId }));
   }
-  const { data, error } = await db
-    .from("atendimentos")
-    .select("iniciado_em, atualizado_em, servico_id, tipo_problema, desfecho, chamado_id")
-    .gte("iniciado_em", de)
-    .lt("iniciado_em", ate)
-    .order("iniciado_em", { ascending: false })
-    .limit(limite);
-  if (error) throw new Error(`Falha ao ler os atendimentos: ${error.message}`);
-  return (data as { iniciado_em: string; atualizado_em: string; servico_id: string | null; tipo_problema: TipoProblema | null; desfecho: Desfecho; chamado_id: string | null }[]).map((l) => ({
+  type Linha = { iniciado_em: string; atualizado_em: string; servico_id: string | null; tipo_problema: TipoProblema | null; desfecho: Desfecho; chamado_id: string | null };
+  const linhas = await lerEmPaginas<Linha>(
+    (i, f) =>
+      db
+        .from("atendimentos")
+        .select("iniciado_em, atualizado_em, servico_id, tipo_problema, desfecho, chamado_id")
+        .gte("iniciado_em", de)
+        .lt("iniciado_em", ate)
+        .order("iniciado_em", { ascending: false })
+        .order("id")
+        .range(i, f),
+    limite,
+  ).catch((e: Error) => {
+    throw new Error(`Falha ao ler os atendimentos: ${e.message}`);
+  });
+  return linhas.map((l) => ({
     iniciadoEm: l.iniciado_em,
     atualizadoEm: l.atualizado_em,
     servicoId: l.servico_id,

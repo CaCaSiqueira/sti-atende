@@ -2,18 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowLeft, CircleCheckBig, History, ImageOff } from "lucide-react";
+import { ArrowLeft, CircleCheckBig, History, ImageOff, Link2 } from "lucide-react";
 import { PainelAtualizacao } from "@/components/chamados/PainelAtualizacao";
+import { PainelClassificacao, type CategoriaOpcao, type ItemHistoricoClassificacao } from "@/components/chamados/PainelClassificacao";
 import { Badge, Cabecalho } from "@/components/ui/Cabecalho";
+import { historicoDeClassificacao, parecidosCom } from "@/lib/analise/classificar";
+import type { Parecido } from "@/lib/analise/semelhanca";
 import { obterUsuario } from "@/lib/auth";
 import { listarCatalogo } from "@/lib/catalogo-repo";
+import { listarCategorias } from "@/lib/categorias-repo";
 import { TIPOS_PROBLEMA, type TipoProblema } from "@/lib/chamado-preparado";
 import { obterChamado } from "@/lib/chamados";
 import { descreverEvento, linhaDoTempoUsuario } from "@/lib/historico";
 import { formatarTamanho } from "@/lib/imagem";
 import { MAX_ANEXOS, ehSti, podeAnexar, podeGerenciar, podeInformarRP, podeVer } from "@/lib/permissoes";
 import { PRIORIDADES, SETORES, STATUS, STATUS_USUARIO, statusParaUsuario } from "@/lib/setores";
-import type { Anexo, EventoChamado } from "@/types/chamado";
+import type { Anexo, ChamadoDetalhe, EventoChamado } from "@/types/chamado";
 
 export async function generateMetadata({ params }: PageProps<"/chamados/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -86,6 +90,35 @@ function HistoricoSti({ eventos }: { eventos: EventoChamado[] }) {
   );
 }
 
+/** STI: chamados dos últimos 180 dias parecidos com este, com o motivo (semelhança não confirma a mesma causa). */
+function ChamadosParecidos({ parecidos }: { parecidos: Parecido[] }) {
+  return (
+    <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="titulo-parecidos">
+      <h2 id="titulo-parecidos" className="mb-1 flex items-center gap-2 text-lg font-bold text-gray-800">
+        <Link2 className="size-5 text-gray-500" aria-hidden /> Chamados parecidos
+      </h2>
+      <p className="mb-3 text-xs text-gray-500">Últimos 180 dias. Parecido não quer dizer mesma causa: confira antes de agrupar.</p>
+      {parecidos.length === 0 ? (
+        <p className="text-sm text-gray-600">Nenhum chamado parecido encontrado.</p>
+      ) : (
+        <ul className="divide-y divide-gray-100">
+          {parecidos.map((p) => (
+            <li key={p.id} className="py-2">
+              <Link href={`/chamados/${p.id}`} className="text-sm font-semibold text-brand-primary hover:underline">
+                #{p.id}
+              </Link>{" "}
+              <span className="text-sm text-gray-800">{p.assunto}</span>
+              <p className="text-xs text-gray-500">
+                {dataHora(p.abertoEm)} · {p.motivos.join(" · ")}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 /** Linha do tempo do usuário: só os status que ele enxerga, sem nomes da equipe. */
 function HistoricoUsuario({ eventos }: { eventos: EventoChamado[] }) {
   return (
@@ -119,7 +152,12 @@ export default async function PaginaChamado({ params }: PageProps<"/chamados/[id
   };
   const status = sti ? STATUS[chamado.status] : STATUS_USUARIO[statusParaUsuario(chamado.status)];
   const mostraRP = Boolean(chamado.rpEquipamento) || permissoes.rp;
-  const sistema = chamado.servicoId ? ((await listarCatalogo()).find((s) => s.id === chamado.servicoId)?.nome ?? chamado.servicoId) : null;
+  const catalogo = await listarCatalogo();
+  const nomeSistema = (id: string | null) => (id ? (catalogo.find((s) => s.id === id)?.nome ?? id) : null);
+  const sistema = nomeSistema(chamado.servicoId);
+
+  // Classificação técnica e parecidos: só a equipe da STI vê (o usuário não vê a categoria nem outros chamados).
+  const classificacao = sti ? await dadosDaClassificacao(chamado, catalogo, nomeSistema) : null;
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
@@ -205,8 +243,42 @@ export default async function PaginaChamado({ params }: PageProps<"/chamados/[id
               Este chamado está resolvido. Se o problema voltar, abra um novo chamado e cite o número #{chamado.id}.
             </p>
           )}
+          {classificacao && (
+            <div className="mt-6 space-y-6">
+              <PainelClassificacao chamadoId={chamado.id} atual={classificacao.atual} opcoes={classificacao.opcoes} historico={classificacao.historico} />
+              <ChamadosParecidos parecidos={classificacao.parecidos} />
+            </div>
+          )}
         </aside>
       </div>
     </div>
   );
+}
+
+/** Monta o que a STI vê da classificação: categoria atual, opções, histórico com nomes e chamados parecidos. */
+async function dadosDaClassificacao(chamado: ChamadoDetalhe, catalogo: { id: string; grupo: string | null }[], nomeSistema: (id: string | null) => string | null) {
+  const { servicoId, categoriaId, categoriaSituacao: situacao, categoriaConfianca: confianca } = chamado;
+  const [categorias, historico, parecidos] = await Promise.all([listarCategorias(), historicoDeClassificacao(chamado.id), parecidosCom(chamado)]);
+  const nome = (c: string | null) => (c ? (categorias.find((x) => x.id === c)?.nome ?? c) : null);
+  const grupo = catalogo.find((s) => s.id === servicoId)?.grupo ?? null;
+  const doSistema = (c: { servicoId: string | null }) => c.servicoId !== null && (c.servicoId === servicoId || c.servicoId === grupo);
+  const opcoes: CategoriaOpcao[] = categorias
+    .filter((c) => c.ativo)
+    .sort((a, b) => Number(doSistema(b)) - Number(doSistema(a)) || a.nome.localeCompare(b.nome))
+    .map((c) => ({ id: c.id, nome: c.nome, sistema: nomeSistema(c.servicoId) }));
+  const ultimaSugestao = [...historico].reverse().find((h) => h.acao === "sugerida" && h.categoriaId === categoriaId);
+  const atual =
+    categoriaId && situacao
+      ? { id: categoriaId, nome: nome(categoriaId) ?? categoriaId, situacao, confianca: situacao === "sugerida" ? confianca : null, termo: situacao === "sugerida" ? (ultimaSugestao?.termo ?? null) : null }
+      : null;
+  const itens: ItemHistoricoClassificacao[] = historico.map((h) => ({
+    acao: h.acao,
+    categoria: nome(h.categoriaId),
+    origem: h.origem,
+    confianca: h.confianca,
+    termo: h.termo,
+    autor: h.autorNome,
+    em: h.criadoEm,
+  }));
+  return { atual, opcoes, historico: itens, parecidos };
 }

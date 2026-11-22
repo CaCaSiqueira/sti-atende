@@ -15,10 +15,13 @@ export const CORES_SITUACAO = { aberto: "#2a78d6", em_analise: "#eb6834", aguard
 
 const TEXTO_NA_COR: Record<string, string> = { "#eda100": "#0b0b0b" };
 
-export function CartaoGrafico({ titulo, descricao, children, dados }: { titulo: string; descricao?: string; children: ReactNode; dados: ReactNode }) {
+export function CartaoGrafico({ titulo, descricao, children, dados, acoes }: { titulo: string; descricao?: string; children: ReactNode; dados: ReactNode; acoes?: ReactNode }) {
   return (
     <section className="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
-      <h2 className="text-base font-bold text-gray-800">{titulo}</h2>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <h2 className="text-base font-bold text-gray-800">{titulo}</h2>
+        {acoes}
+      </div>
       {descricao && <p className="mt-0.5 text-xs text-gray-500">{descricao}</p>}
       <div className="mt-4 flex-1">{children}</div>
       <details className="mt-4 text-sm">

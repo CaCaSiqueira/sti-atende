@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { CircleAlert, Info, RefreshCw, Search, X } from "lucide-react";
+import Link from "next/link";
+import { CircleAlert, Info, Lightbulb, RefreshCw, Search, X } from "lucide-react";
 import type { Filtros } from "@/lib/analise/indicadores";
-import type { RespostaConsulta } from "@/lib/analise/servico";
+import type { RecorrenciaComSugestao, RespostaConsulta } from "@/lib/analise/servico";
 import { BarraSituacao, BarrasRanking, CartaoGrafico, ColunasEvolucao, ListaEquipes, TabelaDados, type ParteSituacao } from "./graficos";
 import { PRESETS, formatarHoras, periodoDaColuna, periodoDoPreset, rotuloDaChave, textoPeriodo, type Preset } from "./periodo";
 import { TabelaChamados, type OrdemTabela } from "./tabela";
@@ -13,6 +14,7 @@ interface Opcoes {
   periodoPadrao: { inicio: string; fim: string };
   sistemas: Record<string, string>;
   tipos: Record<string, string>;
+  categorias: Record<string, string>;
   setores: Record<string, string>;
   status: Record<string, string>;
   prioridades: Record<string, string>;
@@ -21,16 +23,29 @@ interface Opcoes {
   parametros: { recorrenciaMinimo: number; recorrenciaDias: number; abandonoHoras: number };
 }
 
-type Dimensao = "servicos" | "tipos" | "status" | "prioridades" | "setores" | "responsaveis" | "origens";
+type Dimensao = "servicos" | "tipos" | "categorias" | "status" | "prioridades" | "setores" | "responsaveis" | "origens";
 
-const VAZIO: Omit<Filtros, "inicio" | "fim"> = { servicos: [], tipos: [], status: [], prioridades: [], setores: [], responsaveis: [], origens: [], texto: "" };
+const VAZIO: Omit<Filtros, "inicio" | "fim"> = {
+  servicos: [],
+  tipos: [],
+  categorias: [],
+  status: [],
+  prioridades: [],
+  setores: [],
+  responsaveis: [],
+  origens: [],
+  apenasValidadas: false,
+  texto: "",
+};
 const TAMANHO_PAGINA = 20;
 const NAO_INFORMADO = "nao_informado";
+const NAO_CLASSIFICADO = "nao_classificado";
 const SEM_RESPONSAVEL = "sem_responsavel";
 
 const campo = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary";
 
-const ordenarPorNome = (r: Record<string, string>) => Object.entries(r).sort((a, b) => (a[0] === NAO_INFORMADO ? 1 : b[0] === NAO_INFORMADO ? -1 : a[1].localeCompare(b[1])));
+const fimDaLista = (k: string) => k === NAO_INFORMADO || k === NAO_CLASSIFICADO;
+const ordenarPorNome = (r: Record<string, string>) => Object.entries(r).sort((a, b) => (fimDaLista(a[0]) ? 1 : fimDaLista(b[0]) ? -1 : a[1].localeCompare(b[1])));
 
 function Cartao({ rotulo, valor, detalhe, regra, destaque }: { rotulo: string; valor: string; detalhe?: ReactNode; regra: string; destaque?: string }) {
   return (
@@ -58,6 +73,7 @@ export function PainelInteligencia() {
   const [dados, setDados] = useState<RespostaConsulta | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [errosPor, setErrosPor] = useState<"categoria" | "tipo">("categoria");
   const pedido = useRef<AbortController | null>(null);
 
   // Opções dos filtros e período padrão (últimos 30 dias, no horário de Cuiabá).
@@ -140,11 +156,13 @@ export function PainelInteligencia() {
     mudar({ ...VAZIO, ...periodoDoPreset("30", opcoes.periodoPadrao.fim) });
   };
 
-  const nomes = dados?.rotulos ?? { sistemas: opcoes.sistemas, tipos: opcoes.tipos, setores: opcoes.setores };
+  const nomes = dados?.rotulos ?? { sistemas: opcoes.sistemas, tipos: opcoes.tipos, categorias: opcoes.categorias, setores: opcoes.setores };
   const nomeResponsavel = (id: string) => (id === SEM_RESPONSAVEL ? "Sem responsável" : (opcoes.responsaveis.find((r) => r.id === id)?.nome ?? id));
   const chips: { rotulo: string; remover: () => void }[] = [
     ...filtros.servicos.map((v) => ({ rotulo: `Sistema: ${nomes.sistemas[v] ?? v}`, remover: () => mudar({ servicos: [] }) })),
     ...filtros.tipos.map((v) => ({ rotulo: `Tipo: ${nomes.tipos[v] ?? v}`, remover: () => mudar({ tipos: [] }) })),
+    ...filtros.categorias.map((v) => ({ rotulo: `Categoria: ${nomes.categorias[v] ?? v}`, remover: () => mudar({ categorias: [] }) })),
+    ...(filtros.apenasValidadas ? [{ rotulo: "Só classificações validadas", remover: () => mudar({ apenasValidadas: false }) }] : []),
     ...filtros.status.map((v) => ({ rotulo: `Situação: ${opcoes.status[v] ?? v}`, remover: () => mudar({ status: [] }) })),
     ...filtros.prioridades.map((v) => ({ rotulo: `Prioridade: ${opcoes.prioridades[v] ?? v}`, remover: () => mudar({ prioridades: [] }) })),
     ...filtros.setores.map((v) => ({ rotulo: `Setor: ${opcoes.setores[v] ?? v}`, remover: () => mudar({ setores: [] }) })),
@@ -183,6 +201,7 @@ export function PainelInteligencia() {
           )}
           <Seletor rotulo="Sistema" valor={um(filtros.servicos)} opcoes={ordenarPorNome(nomes.sistemas)} aoMudar={(v) => escolher("servicos", v)} />
           <Seletor rotulo="Tipo de erro" valor={um(filtros.tipos)} opcoes={Object.entries(nomes.tipos)} aoMudar={(v) => escolher("tipos", v)} />
+          <Seletor rotulo="Categoria técnica" valor={um(filtros.categorias)} opcoes={ordenarPorNome(nomes.categorias)} aoMudar={(v) => escolher("categorias", v)} />
           <Seletor rotulo="Situação" valor={um(filtros.status)} opcoes={Object.entries(opcoes.status)} aoMudar={(v) => escolher("status", v)} />
           <Seletor rotulo="Prioridade" valor={um(filtros.prioridades)} opcoes={Object.entries(opcoes.prioridades)} aoMudar={(v) => escolher("prioridades", v)} />
           <Seletor rotulo="Setor" valor={um(filtros.setores)} opcoes={Object.entries(opcoes.setores)} aoMudar={(v) => escolher("setores", v)} />
@@ -199,6 +218,10 @@ export function PainelInteligencia() {
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-400" aria-hidden />
               <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={200} placeholder="Ex.: sincronização" className={`${campo} w-full pl-9`} />
             </span>
+          </label>
+          <label className="flex items-center gap-2 self-center pt-4 text-sm text-gray-700" title="Com esta opção, a categoria só sugerida pelas regras conta como “Não classificado”.">
+            <input type="checkbox" checked={filtros.apenasValidadas} onChange={(e) => mudar({ apenasValidadas: e.target.checked })} className="size-4 rounded border-gray-300 text-brand-primary focus:ring-brand-primary" />
+            Só classificações validadas
           </label>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
@@ -261,8 +284,8 @@ export function PainelInteligencia() {
             <Cartao
               rotulo="Erros recorrentes"
               valor={String(k!.recorrentes)}
-              detalhe={`Mesmo sistema e tipo, ${p.recorrenciaMinimo}+ chamados em ${p.recorrenciaDias} dias`}
-              regra={`Grupos de mesmo sistema e mesmo tipo de erro com ${p.recorrenciaMinimo} ou mais chamados dentro de ${p.recorrenciaDias} dias. Sem sistema ou tipo não forma grupo.`}
+              detalhe={`Mesma categoria (ou sistema e tipo), ${p.recorrenciaMinimo}+ chamados em ${p.recorrenciaDias} dias`}
+              regra={`Grupos com ${p.recorrenciaMinimo} ou mais chamados dentro de ${p.recorrenciaDias} dias. Grupo = a mesma categoria técnica; sem categoria, o mesmo sistema e tipo de erro. Cada chamado entra em um grupo só. Sem categoria, sistema ou tipo não forma grupo.`}
               destaque="border-l-amber-500"
             />
             <Cartao
@@ -284,10 +307,45 @@ export function PainelInteligencia() {
             </CartaoGrafico>
             <CartaoGrafico
               titulo="Erros mais frequentes"
-              descricao="Por tipo de erro. As categorias técnicas da STI entram na Sprint 19."
-              dados={<TabelaDados colunas={["Tipo de erro", "Chamados"]} linhas={g!.porTipo.map((i) => [nomes.tipos[i.chave] ?? i.chave, i.total])} />}
+              descricao={
+                errosPor === "categoria"
+                  ? `Por categoria técnica${filtros.apenasValidadas ? " (só as validadas pela STI)" : " (validadas e sugeridas)"}. Clique numa barra para filtrar.`
+                  : "Por tipo de erro (o que o atendimento entendeu do relato). Clique numa barra para filtrar."
+              }
+              acoes={
+                <div role="group" aria-label="Agrupar os erros por" className="inline-flex rounded-lg border border-gray-300 p-0.5 text-xs">
+                  {(["categoria", "tipo"] as const).map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      aria-pressed={errosPor === v}
+                      onClick={() => setErrosPor(v)}
+                      className={`rounded-md px-2.5 py-1 font-medium ${errosPor === v ? "bg-brand-primary text-white" : "text-gray-600 hover:bg-gray-100"}`}
+                    >
+                      {v === "categoria" ? "Categoria técnica" : "Tipo de erro"}
+                    </button>
+                  ))}
+                </div>
+              }
+              dados={
+                errosPor === "categoria" ? (
+                  <TabelaDados colunas={["Categoria técnica", "Chamados"]} linhas={g!.porCategoria.map((i) => [nomes.categorias[i.chave] ?? i.chave, i.total])} />
+                ) : (
+                  <TabelaDados colunas={["Tipo de erro", "Chamados"]} linhas={g!.porTipo.map((i) => [nomes.tipos[i.chave] ?? i.chave, i.total])} />
+                )
+              }
             >
-              <BarrasRanking itens={g!.porTipo.map((i) => ({ ...i, rotulo: nomes.tipos[i.chave] ?? i.chave }))} ativo={um(filtros.tipos)} aoClicar={(c) => alternar("tipos", c)} />
+              {errosPor === "categoria" ? (
+                <>
+                  <BarrasRanking itens={g!.porCategoria.map((i) => ({ ...i, rotulo: nomes.categorias[i.chave] ?? i.chave }))} ativo={um(filtros.categorias)} aoClicar={(c) => alternar("categorias", c)} />
+                  <p className="mt-3 text-xs text-gray-500">
+                    {g!.classificacao.validadas} validada(s) pela STI · {g!.classificacao.sugeridas} só sugerida(s) · {g!.classificacao.naoClassificados} sem categoria.{" "}
+                    <Link href="/categorias" className="font-medium text-brand-primary hover:underline">Gerenciar categorias</Link>
+                  </p>
+                </>
+              ) : (
+                <BarrasRanking itens={g!.porTipo.map((i) => ({ ...i, rotulo: nomes.tipos[i.chave] ?? i.chave }))} ativo={um(filtros.tipos)} aoClicar={(c) => alternar("tipos", c)} />
+              )}
             </CartaoGrafico>
             <CartaoGrafico
               titulo="Evolução no período"
@@ -328,22 +386,48 @@ export function PainelInteligencia() {
             </CartaoGrafico>
             <CartaoGrafico
               titulo="Problemas recorrentes"
-              descricao={`Mesmo sistema e tipo de erro com ${p.recorrenciaMinimo} ou mais chamados em ${p.recorrenciaDias} dias. Clique para ver os chamados.`}
-              dados={<TabelaDados colunas={["Sistema", "Tipo", "Chamados", "Maior janela"]} linhas={g!.recorrencias.map((r) => [nomes.sistemas[r.servicoId] ?? r.servicoId, nomes.tipos[r.tipoProblema] ?? r.tipoProblema, r.total, r.maiorJanela])} />}
+              descricao={`Mesma categoria técnica (ou, sem ela, mesmo sistema e tipo de erro) com ${p.recorrenciaMinimo} ou mais chamados em ${p.recorrenciaDias} dias. Clique para ver os chamados.`}
+              dados={
+                <TabelaDados
+                  colunas={["Problema", "Sistema", "Chamados", "Maior janela", "Setor", "Resolvidos", "Tempo médio", "Com solução", "Procedimento"]}
+                  linhas={g!.recorrencias.map((r) => [
+                    nomeRecorrencia(r, nomes),
+                    r.servicoId ? (nomes.sistemas[r.servicoId] ?? r.servicoId) : "Não informado",
+                    r.total,
+                    r.maiorJanela,
+                    opcoes.setores[r.setor] ?? r.setor,
+                    r.resolvidos,
+                    formatarHoras(r.tempoMedioResolucaoHoras),
+                    r.comSolucao,
+                    r.temProcedimento ? "Sim" : "Não",
+                  ])}
+                />
+              }
             >
               {g!.recorrencias.length === 0 ? (
                 <p className="py-6 text-center text-sm text-gray-500">Nenhum problema recorrente com a regra atual.</p>
               ) : (
                 <ul className="divide-y divide-gray-100">
                   {g!.recorrencias.map((r) => (
-                    <li key={`${r.servicoId}|${r.tipoProblema}`}>
-                      <button type="button" onClick={() => mudar({ servicos: [r.servicoId], tipos: [r.tipoProblema] })} className="flex w-full items-center justify-between gap-2 rounded px-1.5 py-2 text-left text-sm hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary">
+                    <li key={r.chave} className="py-2">
+                      <button
+                        type="button"
+                        onClick={() => mudar(r.categoriaId ? { categorias: [r.categoriaId] } : { servicos: r.servicoId ? [r.servicoId] : [], tipos: r.tipoProblema ? [r.tipoProblema] : [] })}
+                        className="flex w-full items-center justify-between gap-2 rounded px-1.5 py-1 text-left text-sm hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                      >
                         <span>
-                          <span className="font-medium text-gray-800">{nomes.sistemas[r.servicoId] ?? r.servicoId}</span>
-                          <span className="text-gray-500"> · {nomes.tipos[r.tipoProblema] ?? r.tipoProblema}</span>
+                          <span className="font-medium text-gray-800">{nomeRecorrencia(r, nomes)}</span>
+                          {r.categoriaId && r.servicoId && <span className="text-gray-500"> · {nomes.sistemas[r.servicoId] ?? r.servicoId}</span>}
                         </span>
                         <span className="whitespace-nowrap font-semibold tabular-nums text-gray-800">{r.total} chamados</span>
                       </button>
+                      <p className="px-1.5 text-xs text-gray-500">
+                        {opcoes.setores[r.setor] ?? r.setor} · {r.resolvidos} resolvido(s) · tempo médio {formatarHoras(r.tempoMedioResolucaoHoras)} · {r.comSolucao} com solução documentada
+                      </p>
+                      <p className="mt-1 flex items-start gap-1 px-1.5 text-xs text-gray-600">
+                        <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-amber-600" aria-hidden />
+                        <span>{sugestaoRecorrencia(r)}</span>
+                      </p>
                     </li>
                   ))}
                 </ul>
@@ -372,6 +456,10 @@ export function PainelInteligencia() {
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-gray-600">
               <li>Período pela data de abertura, no horário de Cuiabá; início e fim incluídos. Os filtros valem para cartões, gráficos e tabela ao mesmo tempo.</li>
               <li>Chamado sem sistema ou sem tipo de erro aparece como “Não informado”: nunca é descartado.</li>
+              <li>
+                Categoria técnica: cadastrada pela STI. As regras sugerem uma categoria ao abrir o chamado (fica “sugerida”); a STI confirma ou corrige (fica “validada”). Com
+                “Só classificações validadas”, a sugerida conta como “Não classificado”. Semelhança de texto não é causa confirmada.
+              </li>
               <li>Tempo de resolução e SLA em horas corridas. Prazos: urgente 4h, alta 8h, média 24h, baixa 72h.</li>
               <li>Reaberto conta uma vez. Cancelar no chat acontece antes de existir chamado: não entra aqui.</li>
               <li>
@@ -385,6 +473,18 @@ export function PainelInteligencia() {
       )}
     </div>
   );
+}
+
+function nomeRecorrencia(r: RecorrenciaComSugestao, nomes: RespostaConsulta["rotulos"]): string {
+  if (r.categoriaId) return nomes.categorias[r.categoriaId] ?? r.categoriaId;
+  return `${r.servicoId ? (nomes.sistemas[r.servicoId] ?? r.servicoId) : "Não informado"} · ${r.tipoProblema ? (nomes.tipos[r.tipoProblema] ?? r.tipoProblema) : "Não informado"}`;
+}
+
+/** Sugestão para a STI (não é decisão automática): documentar a solução ou virar procedimento oficial. */
+function sugestaoRecorrencia(r: RecorrenciaComSugestao): string {
+  if (r.temProcedimento) return "Já existe procedimento oficial para este sistema: confira se os gatilhos dele cobrem este problema.";
+  if (r.comSolucao > 0) return `Há solução documentada em ${r.comSolucao} chamado(s) e nenhum procedimento oficial para este sistema: avalie cadastrar um na Base de Conhecimento.`;
+  return "Sem procedimento oficial e sem solução documentada: registre a nota de solução ao resolver, para virar procedimento depois.";
 }
 
 function Seletor({ rotulo, valor, opcoes, aoMudar }: { rotulo: string; valor: string | null; opcoes: [string, string][]; aoMudar: (v: string) => void }) {

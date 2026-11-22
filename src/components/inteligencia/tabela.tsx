@@ -17,6 +17,7 @@ const COLUNAS: { coluna: ColunaOrdem; rotulo: string }[] = [
   { coluna: "abertoEm", rotulo: "Abertura" },
   { coluna: "servico", rotulo: "Sistema" },
   { coluna: "tipo", rotulo: "Tipo" },
+  { coluna: "categoria", rotulo: "Categoria" },
 ];
 const COLUNAS_FIM: { coluna: ColunaOrdem; rotulo: string }[] = [
   { coluna: "status", rotulo: "Situação" },
@@ -34,7 +35,7 @@ function Cabeca({ c, ordem, aoOrdenar }: { c: { coluna: ColunaOrdem; rotulo: str
       <button
         type="button"
         onClick={() => aoOrdenar({ coluna: c.coluna, direcao: proxima })}
-        title={c.coluna === "tempoResolucao" ? "Tempo de resolução (horas corridas)" : c.coluna === "tipo" ? "Tipo de erro" : undefined}
+        title={c.coluna === "tempoResolucao" ? "Tempo de resolução (horas corridas)" : c.coluna === "tipo" ? "Tipo de erro" : c.coluna === "categoria" ? "Categoria técnica (validada pela STI ou só sugerida)" : undefined}
         className="inline-flex items-center gap-1 whitespace-nowrap uppercase tracking-wider hover:text-gray-900"
       >
         {c.rotulo}
@@ -59,12 +60,13 @@ export function TabelaChamados({
   pagina: number;
   paginas: number;
   ordem: OrdemTabela;
-  nomes: { sistemas: Record<string, string>; tipos: Record<string, string> };
+  nomes: { sistemas: Record<string, string>; tipos: Record<string, string>; categorias: Record<string, string> };
   aoOrdenar: (o: OrdemTabela) => void;
   aoPaginar: (pagina: number) => void;
 }) {
   const sistema = (id: string | null) => (id ? (nomes.sistemas[id] ?? id) : "Não informado");
   const tipo = (id: string | null) => (id ? (nomes.tipos[id] ?? id) : "Não informado");
+  const categoria = (l: LinhaTabela) => (l.categoriaId ? `${nomes.categorias[l.categoriaId] ?? l.categoriaId}${l.categoriaSituacao === "sugerida" ? " (sugerida)" : ""}` : "Não classificado");
   const naoInformado = "text-gray-400";
   return (
     <section className="rounded-xl border border-gray-200 bg-white shadow-sm" aria-labelledby="titulo-tabela">
@@ -83,7 +85,7 @@ export function TabelaChamados({
             </div>
             <p className="mt-1 text-sm font-medium text-gray-800">{l.assunto}</p>
             <p className="mt-1 text-xs text-gray-500">
-              {dataHora(l.abertoEm)} · {sistema(l.servicoId)} · {tipo(l.tipoProblema)} · {SETORES[l.setor].sigla} · {formatarHoras(l.tempoResolucaoHoras)}
+              {dataHora(l.abertoEm)} · {sistema(l.servicoId)} · {tipo(l.tipoProblema)} · {categoria(l)} · {SETORES[l.setor].sigla} · {formatarHoras(l.tempoResolucaoHoras)}
             </p>
           </li>
         ))}
@@ -114,6 +116,9 @@ export function TabelaChamados({
                 <td className="whitespace-nowrap tabular-nums text-gray-700">{dataHora(l.abertoEm)}</td>
                 <td className={`max-w-36 ${l.servicoId ? "text-gray-800" : naoInformado}`}><span className="line-clamp-2" title={sistema(l.servicoId)}>{sistema(l.servicoId)}</span></td>
                 <td className={`max-w-32 ${l.tipoProblema ? "text-gray-800" : naoInformado}`}><span className="line-clamp-2" title={tipo(l.tipoProblema)}>{tipo(l.tipoProblema)}</span></td>
+                <td className={`max-w-36 ${!l.categoriaId ? naoInformado : l.categoriaSituacao === "sugerida" ? "italic text-gray-600" : "text-gray-800"}`}>
+                  <span className="line-clamp-2" title={categoria(l)}>{categoria(l)}</span>
+                </td>
                 <td className="max-w-56 text-gray-800"><span className="line-clamp-2" title={l.assunto}>{l.assunto}</span></td>
                 <td><Badge classe={STATUS[l.status].badge}>{STATUS[l.status].rotulo}</Badge></td>
                 <td><Badge classe={PRIORIDADES[l.prioridade].badge}>{PRIORIDADES[l.prioridade].rotulo}</Badge></td>

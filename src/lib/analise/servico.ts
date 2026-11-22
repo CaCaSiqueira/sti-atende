@@ -2,11 +2,14 @@ import "server-only";
 import { z } from "zod";
 import { listarAtendimentosParaAnalise } from "../atendimentos";
 import { listarCatalogo } from "../catalogo-repo";
+import { listarCategorias } from "../categorias-repo";
+import { carregarProcedimentos } from "../conhecimento-repo";
 import { TIPOS_PROBLEMA, type TipoProblema } from "../chamado-preparado";
 import { listarParaAnalise } from "../chamados";
 import { SETORES } from "../setores";
 import { carregarParametros } from "./parametros";
 import {
+  NAO_CLASSIFICADO,
   NAO_INFORMADO,
   SEM_RESPONSAVEL,
   calcularAnalise,
@@ -17,6 +20,7 @@ import {
   type ColunaOrdem,
   type Filtros,
   type LinhaTabela,
+  type Recorrencia,
   type ResultadoAnalise,
 } from "./indicadores";
 
@@ -32,6 +36,7 @@ export const LIMITE_CHAMADOS = 5000;
 
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 const CODIGO = /^[a-z0-9_-]{2,40}$/;
+const CATEGORIA = /^[a-z0-9-]{2,40}$/;
 
 export const EntradaConsulta = z
   .object({
@@ -45,11 +50,13 @@ export const EntradaConsulta = z
       setores: z.array(z.enum(["CSTI", "GATI", "INFRA", "TRIAGEM"])).max(4).default([]),
       responsaveis: z.array(z.union([z.string().uuid(), z.literal(SEM_RESPONSAVEL), z.string().regex(/^local-[a-z]+$/)])).max(50).default([]),
       origens: z.array(z.enum(["chat", "manual"])).max(2).default([]),
+      categorias: z.array(z.union([z.string().regex(CATEGORIA), z.literal(NAO_CLASSIFICADO)])).max(50).default([]),
+      apenasValidadas: z.boolean().default(false),
       texto: z.string().trim().max(200).default(""),
     }),
     tabela: z
       .object({
-        coluna: z.enum(["id", "abertoEm", "servico", "tipo", "status", "prioridade", "setor", "responsavel", "tempoResolucao"]).default("abertoEm"),
+        coluna: z.enum(["id", "abertoEm", "servico", "tipo", "categoria", "status", "prioridade", "setor", "responsavel", "tempoResolucao"]).default("abertoEm"),
         direcao: z.enum(["asc", "desc"]).default("desc"),
         pagina: z.number().int().min(1).max(10_000).default(1),
         tamanho: z.number().int().min(5).max(100).default(20),
@@ -71,19 +78,26 @@ export interface RespostaConsulta {
   filtros: Filtros;
   truncado: boolean;
   cartoes: ResultadoAnalise["cartoes"];
-  graficos: ResultadoAnalise["graficos"];
+  graficos: Omit<ResultadoAnalise["graficos"], "recorrencias"> & { recorrencias: RecorrenciaComSugestao[] };
   tabela: { linhas: LinhaTabela[]; total: number; pagina: number; paginas: number };
-  /** Nomes para exibir (sistemas, tipos de erro, setores). */
-  rotulos: { sistemas: Record<string, string>; tipos: Record<string, string>; setores: Record<string, string> };
+  /** Nomes para exibir (sistemas, tipos de erro, categorias técnicas, setores). */
+  rotulos: { sistemas: Record<string, string>; tipos: Record<string, string>; categorias: Record<string, string>; setores: Record<string, string> };
+}
+
+/** Recorrência com a indicação de procedimento oficial (para a sugestão "transformar em procedimento"). */
+export interface RecorrenciaComSugestao extends Recorrencia {
+  /** Há procedimento oficial ativo para o sistema do grupo (ou para o sistema principal dele). */
+  temProcedimento: boolean;
 }
 
 const ROTULO_NAO_INFORMADO = "Não informado";
 
 export async function rotulos(): Promise<RespostaConsulta["rotulos"]> {
-  const catalogo = await listarCatalogo();
+  const [catalogo, categorias] = await Promise.all([listarCatalogo(), listarCategorias()]);
   return {
     sistemas: { ...Object.fromEntries(catalogo.map((s) => [s.id, s.nome])), [NAO_INFORMADO]: ROTULO_NAO_INFORMADO },
     tipos: { ...TIPOS_PROBLEMA, [NAO_INFORMADO]: ROTULO_NAO_INFORMADO },
+    categorias: { ...Object.fromEntries(categorias.map((c) => [c.id, c.ativo ? c.nome : `${c.nome} (desativada)`])), [NAO_CLASSIFICADO]: "Não classificado" },
     setores: Object.fromEntries(Object.entries(SETORES).map(([k, v]) => [k, v.sigla])),
   };
 }
@@ -93,11 +107,13 @@ export async function consultarAnalise(entrada: EntradaConsulta, agora = Date.no
   const { de, ate } = intervaloDoPeriodo(filtros.inicio, filtros.fim);
   const deIso = new Date(de).toISOString();
   const ateIso = new Date(ate).toISOString();
-  const [base, atendimentos, parametros, nomes] = await Promise.all([
+  const [base, atendimentos, parametros, nomes, procedimentos, catalogo] = await Promise.all([
     listarParaAnalise(deIso, ateIso, LIMITE_CHAMADOS),
     listarAtendimentosParaAnalise(deIso, ateIso, LIMITE_CHAMADOS * 4),
     carregarParametros(),
     rotulos(),
+    carregarProcedimentos(),
+    listarCatalogo(),
   ]);
   const reabertura = reabertos(base.eventos);
   const chamados: ChamadoAnalise[] = base.linhas.map((l) => ({
@@ -115,16 +131,22 @@ export async function consultarAnalise(entrada: EntradaConsulta, agora = Date.no
     tipoProblema: (l.tipoProblema as TipoProblema | null) ?? null,
     origem: l.origem,
     reaberto: reabertura.has(l.id),
+    categoriaId: l.categoriaId,
+    categoriaSituacao: l.categoriaSituacao,
+    temSolucao: l.temSolucao,
   }));
   const r = calcularAnalise(chamados, atendimentos, filtros, parametros, agora);
   const t = entrada.tabela;
+  const comProcedimento = new Set(procedimentos.filter((x) => x.ativo).map((x) => x.servicoId));
+  const grupoDe = new Map(catalogo.map((s) => [s.id, s.grupo]));
+  const temProcedimento = (servicoId: string | null) => servicoId !== null && (comProcedimento.has(servicoId) || comProcedimento.has(grupoDe.get(servicoId) ?? ""));
   return {
     versaoRegras: r.versaoRegras,
     geradoEm: new Date(agora).toISOString(),
     filtros,
     truncado: base.truncado,
     cartoes: r.cartoes,
-    graficos: r.graficos,
+    graficos: { ...r.graficos, recorrencias: r.graficos.recorrencias.map((x) => ({ ...x, temProcedimento: temProcedimento(x.servicoId) })) },
     tabela: montarTabela(r.filtrados, { coluna: t.coluna as ColunaOrdem, direcao: t.direcao }, t.pagina, t.tamanho),
     rotulos: nomes,
   };

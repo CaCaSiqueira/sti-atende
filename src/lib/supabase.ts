@@ -25,3 +25,26 @@ export function obterSupabase(): SupabaseClient | null {
 export function bancoConfigurado(): boolean {
   return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY);
 }
+
+/** A API do Supabase devolve no máximo 1.000 linhas por pedido: leituras maiores vêm em páginas. */
+export const TAMANHO_PAGINA_BANCO = 1000;
+
+/**
+ * Lê até `limite` linhas em páginas de 1.000. `pagina(de, ate)` monta a consulta com `.range(de, ate)` e uma ordem
+ * fixa (com desempate pelo id), para nenhuma linha se repetir nem sumir entre as páginas.
+ */
+export async function lerEmPaginas<T>(
+  pagina: (de: number, ate: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>,
+  limite: number,
+): Promise<T[]> {
+  const saida: T[] = [];
+  for (let de = 0; de < limite; de += TAMANHO_PAGINA_BANCO) {
+    const ate = Math.min(de + TAMANHO_PAGINA_BANCO, limite) - 1;
+    const { data, error } = await pagina(de, ate);
+    if (error) throw new Error(error.message);
+    const linhas = (data ?? []) as T[];
+    saida.push(...linhas);
+    if (linhas.length < ate - de + 1) break;
+  }
+  return saida;
+}

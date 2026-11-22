@@ -70,6 +70,11 @@ export interface ChamadoDetalhe extends Chamado {
   tipoProblema: string | null;
   /** Mensagem de erro que o usuário escreveu (chamados do chat). */
   mensagemErro: string | null;
+  /** Categoria técnica atual: sugerida pelas regras ou validada pela STI. */
+  categoriaId: string | null;
+  categoriaSituacao: "sugerida" | "validada" | null;
+  categoriaOrigem: "regras" | "pessoa" | null;
+  categoriaConfianca: number | null;
   anexos: Anexo[];
   eventos: EventoChamado[];
 }

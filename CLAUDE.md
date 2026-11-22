@@ -74,6 +74,12 @@ oficial; um chamado nasce de no máximo um atendimento (sem contagem dupla); rec
 `parametros`. Exportação ficou para depois. Busca vetorial só com mais de 500 chamados ou se a semelhança por termos
 não bastar.
 
+**Categorias técnicas** (Sprint 19, `src/lib/analise/classificacao.ts`, tabelas `categorias_problema` e
+`classificacoes_chamado`): cadastradas pela STI; uma por chamado. As **regras** (gatilhos, nunca a IA) sugerem ao abrir o
+chamado e ficam "sugerida" com confiança e gatilho; a STI confirma, corrige ou tira (fica "validada") e a sugestão nunca
+passa por cima disso. Tudo vai para o histórico. A recorrência agrupa pela categoria (sem ela, sistema + tipo). Chamados
+parecidos (`semelhanca.ts`) mostram o motivo: **semelhança não é causa confirmada**. Classificação e parecidos: só STI.
+
 ## 3. Stack e mapa do código
 
 Next.js 16 (App Router, Turbopack, `proxy.ts`), React 19, Tailwind, Supabase (Postgres, Auth, Storage), Gemini
@@ -81,8 +87,8 @@ Next.js 16 (App Router, Turbopack, `proxy.ts`), React 19, Tailwind, Supabase (Po
 
 | Onde | O quê |
 |---|---|
-| `src/app/(app)/` | Telas: `assistente`, `visao-geral`, `chamados` (lista, `[id]`, `novo`), `catalogo`, `conhecimento`, `inteligencia`, `configuracoes` |
-| `src/app/api/` | APIs: `chat` e `chat/acao`, `chamados`, `anexos`, `catalogo`, `conhecimento`, `inteligencia`, `orquestracao`, `health`, `auth`, `eu` |
+| `src/app/(app)/` | Telas: `assistente`, `visao-geral`, `chamados` (lista, `[id]`, `novo`), `catalogo`, `conhecimento`, `inteligencia`, `categorias`, `configuracoes` |
+| `src/app/api/` | APIs: `chat` e `chat/acao`, `chamados` (e `[id]/categoria`), `anexos`, `catalogo`, `conhecimento`, `inteligencia`, `categorias`, `orquestracao`, `health`, `auth`, `eu` |
 | `src/proxy.ts` | Login obrigatório, rotas só da STI (`ROTAS_STI` em `perfil.ts`) e bloqueio quando falta configuração |
 | `src/lib/atendimento.ts` | Orquestrador da conversa (mensagem → interpretação → decisão → etapa → chamado preparado) |
 | `src/lib/conversa.ts` | Tipos da resposta estruturada (`RespostaAgente`) e regras puras das etapas |
@@ -92,11 +98,12 @@ Next.js 16 (App Router, Turbopack, `proxy.ts`), React 19, Tailwind, Supabase (Po
 | `src/lib/catalogo*.ts` / `conhecimento*.ts` | Regras puras, repositório (banco ou memória, cache de 30 s) e entrada das APIs |
 | `src/lib/chamado-preparado.ts` | Resumo do chamado, tipo do problema, mensagem de erro, descrição em partes |
 | `src/lib/chamados.ts` | Acesso a chamados, prints (bucket privado `prints`), histórico e leitura para a análise |
-| `src/lib/analise/` | Indicadores (puro), parâmetros e serviço da Inteligência de Chamados |
+| `src/lib/analise/` | Indicadores, classificação e semelhança (puros), parâmetros, `classificar.ts` (sugestão, correção, parecidos) e serviço da Inteligência de Chamados |
+| `src/lib/categorias-repo.ts` / `categorias-api.ts` | Categorias técnicas e histórico de classificação (banco ou memória) e entrada das APIs |
 | `src/lib/permissoes.ts` | Quem vê, gerencia, anexa e informa RP |
 | `src/lib/ambiente.ts` / `supabase.ts` / `auth.ts` | Modo do sistema, cliente com chave secreta, sessão |
 | `src/lib/sprints.ts` | Plano de Entrega (aparece em Configurações) |
-| `src/components/` | `chat`, `chamados`, `catalogo`, `conhecimento`, `inteligencia` (filtros, gráficos em HTML, tabela), `saude`, `layout`, `ui` (`Cabecalho`, `Badge`, `Esqueleto`) |
+| `src/components/` | `chat`, `chamados` (inclui `PainelClassificacao`), `catalogo`, `conhecimento`, `categorias`, `inteligencia` (filtros, gráficos em HTML, tabela), `saude`, `layout`, `ui` (`Cabecalho`, `Badge`, `Esqueleto`) |
 
 **Modos** (`src/lib/ambiente.ts`): `normal` (Supabase configurado), `demonstracao` (sem nenhuma chave e fora da Vercel:
 dados de exemplo em memória, `PERFIL_LOCAL=externo|servidor|sti` simula o login) e `bloqueado` (configuração incompleta
@@ -123,7 +130,10 @@ ou Vercel sem chaves: nada abre, exceto `/api/health`). **Em produção a memór
 - Aplicação em produção: Supabase MCP (`apply_migration`), **só depois do ok**, e então confira a tabela e os
   avisos de segurança (`get_advisors`). O aviso "RLS enabled no policy" é esperado (é o padrão do projeto).
 - Tabelas: `chamados`, `chamado_eventos`, `chamado_anexos`, `car_sincronizacoes`, `limites_requisicao`, `conversas`,
-  `auditoria_atendimento`, `catalogo_servicos`, `procedimentos`, `atendimentos`, `parametros`.
+  `auditoria_atendimento`, `catalogo_servicos`, `procedimentos`, `atendimentos`, `parametros`, `categorias_problema`,
+  `classificacoes_chamado`.
+- A API do Supabase devolve no máximo **1.000 linhas por pedido**. Leitura que pode passar disso usa `lerEmPaginas`
+  (`src/lib/supabase.ts`) com ordem fixa e desempate pelo id.
 
 ## 6. Como rodar e testar
 
@@ -175,9 +185,9 @@ BANCO_TESTE_URL=postgres://usuario@localhost:5432/postgres npm run test:banco   
 ## 9. Estado e próximos passos
 
 Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). Em 22/11/2026:
-- Publicado até a v1.13.0 (Sprint 18: tela Inteligência de Chamados).
-- Próxima: Sprint 19 (erros e recorrência: categorias técnicas validadas pela STI). Depois: 20 (perguntas em
-  linguagem natural) e 21 (efetividade do agente e validação).
+- Publicado até a v1.14.0 (Sprint 19: categorias técnicas, correção humana, recorrência por categoria e parecidos).
+- Próxima: Sprint 20 (perguntas em linguagem natural: a IA monta consulta estruturada e validada, nunca SQL). Depois:
+  21 (efetividade do agente e validação).
 - Gráficos: siga o guia de visualização (barras finas, uma cor por série, "Ver dados em tabela", cores validadas para
   daltonismo). Não há biblioteca de gráficos: são componentes HTML em `src/components/inteligencia/graficos.tsx`.
 - Sprint 15 (fluxo do CAR) e os POPs da CSTI ficaram para a próxima etapa do MVP.

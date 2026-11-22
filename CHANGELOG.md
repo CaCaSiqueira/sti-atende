@@ -7,6 +7,30 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Sprint 19: erros e recorrência. Exige a migração `supabase/migrations/20261122230000_sprint19.sql`.
+
+### Adicionado
+
+- **Categorias técnicas** (`categorias_problema`), cadastradas pela STI na nova tela **Categorias Técnicas**: nome,
+  sistema, descrição, gatilhos e ativa, com "Testar a sugestão". Começa vazia.
+- **Sugestão automática** de categoria ao abrir o chamado (chat ou manual), pelas regras e sem IA, marcada como
+  "sugerida", com confiança e gatilho. Botão para sugerir aos chamados antigos sem categoria.
+- **Correção humana** na página do chamado (só STI): confirmar, corrigir ou tirar a categoria, com **histórico de
+  classificação** (`classificacoes_chamado`) mostrando quem fez e quando. A sugestão nunca passa por cima da STI.
+- **Chamados parecidos** na página do chamado (só STI), com o motivo de cada um e o aviso de que semelhança não é causa.
+- Inteligência de Chamados: filtro por categoria técnica, "Só classificações validadas", "Erros mais frequentes" por
+  categoria ou tipo, coluna de categoria na tabela e problemas recorrentes com setor, resolvidos, tempo médio, solução
+  documentada e sugestão de procedimento.
+
+### Alterado
+
+- Regras dos indicadores na versão 2: a recorrência agrupa pela categoria técnica (sem ela, por sistema e tipo de erro).
+
+### Corrigido
+
+- As leituras da Inteligência de Chamados passam a vir em páginas de 1.000 linhas (o limite por pedido do Supabase).
+  Antes, acima de 1.000 chamados ou eventos no período, os números sairiam incompletos sem aviso.
+
 ## [1.13.0] - 2026-11-22
 
 Sprint 18: tela Inteligência de Chamados. Não exige migração.

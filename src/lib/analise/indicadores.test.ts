@@ -36,6 +36,9 @@ const c = (id: string, abertoEm: string, x: Partial<ChamadoAnalise>): ChamadoAna
   tipoProblema: "erro",
   origem: "chat",
   reaberto: false,
+  categoriaId: null,
+  categoriaSituacao: null,
+  temSolucao: false,
   ...x,
 });
 
@@ -53,7 +56,7 @@ const BASE: ChamadoAnalise[] = [
   c("INC-11", "2026-12-01T00:00:00", {}), // fora: primeiro instante depois do fim
 ];
 
-const FILTROS: Filtros = { inicio: "2026-11-01", fim: "2026-11-30", servicos: [], tipos: [], status: [], prioridades: [], setores: [], responsaveis: [], origens: [], texto: "" };
+const FILTROS: Filtros = { inicio: "2026-11-01", fim: "2026-11-30", servicos: [], tipos: [], status: [], prioridades: [], setores: [], responsaveis: [], origens: [], texto: "", categorias: [], apenasValidadas: false };
 const a = (iniciadoEm: string, desfecho: AtendimentoAnalise["desfecho"], servicoId: string | null, atualizadoEm = iniciadoEm): AtendimentoAnalise => ({
   iniciadoEm: mt(iniciadoEm),
   atualizadoEm: mt(atualizadoEm),
@@ -216,4 +219,53 @@ test("indicadores se atualizam com um chamado novo", () => {
   assert.equal(depois.total, antes.total + 1);
   assert.equal(depois.abertos, antes.abertos + 1);
   assert.equal(depois.sla.emPrazo, antes.sla.emPrazo + 1);
+});
+
+// ---------- Versão 2 (Sprint 19): categorias técnicas ----------
+
+const COM_CATEGORIA: ChamadoAnalise[] = BASE.map((x) =>
+  x.id === "INC-1" ? { ...x, categoriaId: "sincronizacao-car", categoriaSituacao: "validada", temSolucao: true }
+  : x.id === "INC-2" ? { ...x, categoriaId: "sincronizacao-car", categoriaSituacao: "validada" }
+  : x.id === "INC-3" ? { ...x, categoriaId: "sincronizacao-car", categoriaSituacao: "sugerida" }
+  : x.id === "INC-8" ? { ...x, categoriaId: "acesso-bloqueado", categoriaSituacao: "sugerida" }
+  : x,
+);
+const r2 = (f: Partial<Filtros> = {}) => calcularAnalise(COM_CATEGORIA, [], { ...FILTROS, ...f }, PARAMETROS_PADRAO, AGORA);
+
+test("por categoria técnica, com 'não classificado' e a contagem de sugeridas × validadas", () => {
+  assert.deepEqual(r2().graficos.porCategoria, [
+    { chave: "nao_classificado", total: 5 },
+    { chave: "sincronizacao-car", total: 3 },
+    { chave: "acesso-bloqueado", total: 1 },
+  ]);
+  assert.deepEqual(r2().graficos.classificacao, { validadas: 2, sugeridas: 2, naoClassificados: 5 });
+});
+
+test("'só validadas': a categoria sugerida conta como não classificado (gráfico e filtro)", () => {
+  assert.deepEqual(r2({ apenasValidadas: true }).graficos.porCategoria, [
+    { chave: "nao_classificado", total: 7 },
+    { chave: "sincronizacao-car", total: 2 },
+  ]);
+  assert.deepEqual(r2({ categorias: ["sincronizacao-car"] }).filtrados.map((x) => x.id).sort(), ["INC-1", "INC-2", "INC-3"]);
+  assert.deepEqual(r2({ categorias: ["sincronizacao-car"], apenasValidadas: true }).filtrados.map((x) => x.id).sort(), ["INC-1", "INC-2"]);
+  assert.deepEqual(r2({ categorias: ["nao_classificado"] }).cartoes.total, 5);
+});
+
+test("recorrência v2: agrupa pela categoria; sem categoria, por sistema + tipo; cada chamado em um grupo só", () => {
+  const rec = r2().graficos.recorrencias;
+  assert.deepEqual(rec.map((x) => [x.chave, x.total]), [["cat:sincronizacao-car", 3]], "INC-10 (CAR, sem categoria) fica fora: sozinho no grupo tipo:car|erro");
+  const g = rec[0];
+  assert.deepEqual([g.servicoId, g.setor, g.resolvidos, g.tempoMedioResolucaoHoras, g.comSolucao], ["car", "CSTI", 2, 29, 1]);
+  assert.equal(g.serie.length, 30, "uma posição por dia do período");
+  assert.equal(g.serie.reduce((s, n) => s + n, 0), 3);
+  assert.equal(r2({ apenasValidadas: true }).graficos.recorrencias.length, 0, "só 2 validadas: não chega a 3");
+});
+
+test("tabela leva a categoria e ordena por ela", () => {
+  const t = montarTabela(r2().filtrados, { coluna: "categoria", direcao: "asc" }, 1, 3);
+  assert.deepEqual(t.linhas.map((l) => [l.id, l.categoriaId, l.categoriaSituacao]), [
+    ["INC-8", "acesso-bloqueado", "sugerida"],
+    ["INC-1", "sincronizacao-car", "validada"],
+    ["INC-2", "sincronizacao-car", "validada"],
+  ]);
 });
