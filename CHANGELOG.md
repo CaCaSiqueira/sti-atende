@@ -7,6 +7,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Preparação para a apresentação do MVP. Não exige migração.
+
+### Adicionado
+
+- Faixa "Dados fictícios para apresentação" no topo de todas as telas, ligada pela linha `apresentacao` da tabela
+  `parametros` (sem ela, nada aparece).
+- `scripts/apresentacao/`: cópia e limpeza dos dados de teste, carga de dados fictícios coerentes (chamados, histórico,
+  classificação, atendimentos do agente, categorias e procedimentos de exemplo) e remoção, com validação em banco local.
+
 ## [1.14.0] - 2026-11-22
 
 Sprint 19: erros e recorrência. Exige a migração `supabase/migrations/20261122230000_sprint19.sql`.

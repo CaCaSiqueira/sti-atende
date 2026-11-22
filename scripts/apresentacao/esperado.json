@@ -1,0 +1,58 @@
+{
+ "base": "2026-11-22T16:00:00.000Z",
+ "chamados": 208,
+ "extras": 60,
+ "variantes": 43,
+ "amostra": [
+  {
+   "id": "INC-9001",
+   "descricao": "Relato do usuário: Ao entrar aparece que a senha expirou e o link de troca não chega no e-mail.\nMensagem de erro: Senha expirada\nEntendimento do atendimento: Problema de acesso no SIGA - Licenciamento, com a mensagem “Senha expirada”. (tipo: Acesso (login, senha ou permissão))\nSistema afetado (catálogo): SIGA - Licenciamento. Responsável: CSTI.\nResumo confirmado pelo usuário no Assistente IA antes da abertura."
+  },
+  {
+   "id": "INC-9024",
+   "descricao": "Relato do usuário: O SIMLAM está muito lento para abrir os processos: cada tela demora vários minutos.\nEntendimento do atendimento: Lentidão no SIMLAM. (tipo: Lentidão)\nSistema afetado (catálogo): SIMLAM. Responsável: CSTI.\nResumo confirmado pelo usuário no Assistente IA antes da abertura."
+  },
+  {
+   "id": "INC-9047",
+   "descricao": "Relato do usuário: O SISFLORA não emite a guia depois que atualizei o pátio.\nEntendimento do atendimento: Erro ao usar o sistema no SISFLORA. (tipo: Erro ao usar o sistema)\nO que já foi tentado: EXEMPLO (apresentação): guia florestal não emitida no SISFLORA\nSistema afetado (catálogo): SISFLORA. Responsável: CSTI.\nResumo confirmado pelo usuário no Assistente IA antes da abertura."
+  },
+  {
+   "id": "INC-9070",
+   "descricao": "Relato do usuário: Meu acesso ao módulo foi bloqueado depois da troca de lotação.\nEntendimento do atendimento: Problema de acesso no SIGA - Licenciamento. (tipo: Acesso (login, senha ou permissão))\nSistema afetado (catálogo): SIGA - Licenciamento. Responsável: CSTI.\nResumo confirmado pelo usuário no Assistente IA antes da abertura."
+  },
+  {
+   "id": "INC-9093",
+   "descricao": "Relato do usuário: A impressora travou com a luz vermelha piscando.\nMensagem de erro: Erro 50.4\nEntendimento do atendimento: Problema no equipamento no Equipamento (computador, impressora...), com a mensagem “Erro 50.4”. (tipo: Equipamento)\nSistema afetado (catálogo): Equipamento (computador, impressora...). Responsável: GATI.\nResumo confirmado pelo usuário no Assistente IA antes da abertura."
+  },
+  {
+   "id": "INC-9116",
+   "descricao": "Relato do usuário: Enviei o cadastro há dois dias e o CAR não sincroniza: continuam aparecendo os dados antigos.\nMensagem de erro: Falha na sincronização: tempo esgotado\nEntendimento do atendimento: Erro ao usar o sistema no CAR (Cadastro Ambiental Rural), com a mensagem “Falha na sincronização: tempo esgotado”. (tipo: Erro ao usar o sistema)\nSistema afetado (catálogo): CAR (Cadastro Ambiental Rural). Responsável: CSTI.\nResumo confirmado pelo usuário no Assistente IA antes da abertura."
+  },
+  {
+   "id": "INC-9139",
+   "descricao": "Relato do usuário: O SIMLAM está muito lento para abrir os processos: cada tela demora vários minutos.\nEntendimento do atendimento: Lentidão no SIMLAM. (tipo: Lentidão)\nO que já foi tentado: EXEMPLO (apresentação): SIMLAM lento ou não abre\nSistema afetado (catálogo): SIMLAM. Responsável: CSTI.\nResumo confirmado pelo usuário no Assistente IA antes da abertura."
+  },
+  {
+   "id": "INC-9162",
+   "descricao": "Relato do usuário: Ao emitir a guia o SISFLORA retorna erro de saldo do produto.\nMensagem de erro: Saldo insuficiente para o produto\nEntendimento do atendimento: Erro ao usar o sistema no SISFLORA, com a mensagem “Saldo insuficiente para o produto”. (tipo: Erro ao usar o sistema)\nSistema afetado (catálogo): SISFLORA. Responsável: CSTI.\nResumo confirmado pelo usuário no Assistente IA antes da abertura."
+  },
+  {
+   "id": "INC-9185",
+   "descricao": "Relato do usuário: Ao emitir a guia o SISFLORA retorna erro de saldo do produto.\nMensagem de erro: Saldo insuficiente para o produto\nEntendimento do atendimento: Erro ao usar o sistema no SISFLORA, com a mensagem “Saldo insuficiente para o produto”. (tipo: Erro ao usar o sistema)\nSistema afetado (catálogo): SISFLORA. Responsável: CSTI.\nResumo confirmado pelo usuário no Assistente IA antes da abertura."
+  },
+  {
+   "id": "INC-9208",
+   "descricao": "Relato do usuário: A retificação ficou travada em análise e não consigo editar o cadastro.\nEntendimento do atendimento: Erro ao usar o sistema no CAR (Cadastro Ambiental Rural). (tipo: Erro ao usar o sistema)\nSistema afetado (catálogo): CAR (Cadastro Ambiental Rural). Responsável: CSTI.\nResumo confirmado pelo usuário no Assistente IA antes da abertura."
+  }
+ ],
+ "categorias": [
+  "falha-na-sincronizacao-do-car",
+  "erro-na-retificacao-do-car",
+  "usuario-bloqueado-ou-senha-expirada",
+  "erro-ao-emitir-licenca-siga",
+  "guia-florestal-nao-emitida-sisflora",
+  "lentidao-ou-indisponibilidade-do-sim",
+  "impressora-travada-ou-sem-toner",
+  "sem-internet-ou-rede-no-setor"
+ ]
+}

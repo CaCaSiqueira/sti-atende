@@ -192,3 +192,6 @@ Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). 
   daltonismo). Não há biblioteca de gráficos: são componentes HTML em `src/components/inteligencia/graficos.tsx`.
 - Sprint 15 (fluxo do CAR) e os POPs da CSTI ficaram para a próxima etapa do MVP.
 - Tags de versão: a responsável cria pelo Codespaces (o envio de tags é bloqueado no ambiente remoto).
+- **Dados fictícios de apresentação** (`scripts/apresentacao/`, LEIA-ME lá): quando carregados, a produção tem chamados
+  `INC-9001`+, 8 categorias e 3 procedimentos de exemplo e a faixa "Dados fictícios". Não os trate como dados reais
+  e só aplique `remover.sql` quando a responsável pedir. A cópia dos testes antigos fica no schema `copia_testes`.

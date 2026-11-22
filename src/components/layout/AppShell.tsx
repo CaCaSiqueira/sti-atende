@@ -105,7 +105,7 @@ function ConteudoSidebar({ usuario, aoNavegar }: { usuario: EstadoUsuario; aoNav
   );
 }
 
-export function AppShell({ children, versao, demonstracao }: { children: ReactNode; versao: string; demonstracao: boolean }) {
+export function AppShell({ children, versao, demonstracao, aviso }: { children: ReactNode; versao: string; demonstracao: boolean; aviso?: ReactNode }) {
   const [menuAberto, setMenuAberto] = useState(false);
   const [usuario, setUsuario] = useState<EstadoUsuario>(undefined);
   const fechar = () => setMenuAberto(false);
@@ -164,6 +164,7 @@ export function AppShell({ children, versao, demonstracao }: { children: ReactNo
             <strong>Modo demonstração:</strong> dados de exemplo em memória. Nada é salvo e não há login.
           </p>
         )}
+        {aviso}
         <main className="flex-1 overflow-y-auto bg-gray-50">
           <UsuarioContexto.Provider value={usuario}>{children}</UsuarioContexto.Provider>
         </main>

@@ -142,6 +142,13 @@ A regra fica em `src/lib/ambiente.ts` e vale para o proxy, as APIs, o acesso ao 
 
 O sistema **nunca** cai para a memória em produção: se o banco configurado ficar fora do ar, as operações dão erro e a Saúde do Sistema mostra a falha.
 
+### Dados fictícios para apresentação
+
+Para apresentar o MVP, a produção pode receber dados fictícios (`scripts/apresentacao/`). Enquanto estiverem no ar, todas
+as telas mostram a faixa **"Dados fictícios para apresentação"** (linha `apresentacao` da tabela `parametros`). Os
+chamados fictícios vão de `INC-9001` em diante e são apagados, junto com as categorias e os procedimentos de exemplo,
+por `scripts/apresentacao/remover.sql`.
+
 ## Limites de requisição
 
 Login, chat, abertura e atualização de chamados, prints e sincronização do CAR têm limite por IP e por minuto. A contagem fica no Supabase (função `permitir_requisicao`, migração da Sprint 7): vale para todas as instâncias da Vercel e não zera quando uma reinicia. Se a checagem no banco falhar, a instância usa um limite em memória como reserva, em vez de liberar tudo. O limite em memória puro só é usado no modo demonstração.
