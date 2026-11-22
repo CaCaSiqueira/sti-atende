@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [1.10.0] - 2026-11-21
+
 Sprint 14: catálogo de serviços e intenções. Exige a migração `supabase/migrations/20261122150000_sprint14.sql`.
 
 ### Adicionado
