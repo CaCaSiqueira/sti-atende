@@ -7,6 +7,7 @@ import { PainelAtualizacao } from "@/components/chamados/PainelAtualizacao";
 import { Badge, Cabecalho } from "@/components/ui/Cabecalho";
 import { obterUsuario } from "@/lib/auth";
 import { listarCatalogo } from "@/lib/catalogo-repo";
+import { TIPOS_PROBLEMA, type TipoProblema } from "@/lib/chamado-preparado";
 import { obterChamado } from "@/lib/chamados";
 import { descreverEvento, linhaDoTempoUsuario } from "@/lib/historico";
 import { formatarTamanho } from "@/lib/imagem";
@@ -151,6 +152,7 @@ export default async function PaginaChamado({ params }: PageProps<"/chamados/[id
               </Item>
               <Item rotulo="Número">#{chamado.id}</Item>
               <Item rotulo="Sistema afetado">{sistema ?? <span className="text-gray-400">Não informado</span>}</Item>
+              {chamado.tipoProblema && <Item rotulo="Tipo de problema">{TIPOS_PROBLEMA[chamado.tipoProblema as TipoProblema] ?? chamado.tipoProblema}</Item>}
               {sti && <Item rotulo="Setor responsável">{SETORES[chamado.setor].nome}</Item>}
               {sti && <Item rotulo="Responsável">{chamado.responsavel ?? <span className="text-gray-400">Na fila</span>}</Item>}
               {chamado.resolvidoEm && chamado.status === "resolvido" && <Item rotulo="Resolvido em">{dataHora(chamado.resolvidoEm)}</Item>}

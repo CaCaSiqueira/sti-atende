@@ -66,6 +66,10 @@ export interface ChamadoDetalhe extends Chamado {
   resolvidoEm: string | null;
   /** Nota de solução escrita pela STI ao concluir. */
   solucao: string | null;
+  /** Tipo do problema confirmado pelo usuário no resumo do chat (acesso, erro, lentidão...). */
+  tipoProblema: string | null;
+  /** Mensagem de erro que o usuário escreveu (chamados do chat). */
+  mensagemErro: string | null;
   anexos: Anexo[];
   eventos: EventoChamado[];
 }

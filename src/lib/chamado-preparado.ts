@@ -32,8 +32,11 @@ const FRASE: Record<TipoProblema, string> = {
   outro: "Problema relatado",
 };
 
-/** Tipo do problema pelas palavras do relato (reserva quando a IA não responde). */
-export function tipoPorRegras(texto: string, intencao: Intencao): TipoProblema {
+/**
+ * Tipo do problema pelas palavras do relato (reserva quando a IA não responde). Se nada casar e o usuário
+ * escreveu uma mensagem de erro, é "erro ao usar o sistema".
+ */
+export function tipoPorRegras(texto: string, intencao: Intencao, mensagemErro: string | null = null): TipoProblema {
   if (intencao === "hardware") return "equipamento";
   if (intencao === "infraestrutura") return "rede";
   const t = ` ${prepararTexto(texto)} `;
@@ -43,7 +46,7 @@ export function tipoPorRegras(texto: string, intencao: Intencao): TipoProblema {
   if (tem(/ (fora do ar|nao abre|nao carrega|indisponivel|caiu|nao funciona|pagina em branco|tela branca) /)) return "indisponivel";
   if (tem(/ (como (faco|faz|eu)|duvida|onde (fica|encontro)|qual o caminho) /)) return "duvida";
   if (tem(/ (erro|falha|mensagem|nao salva|nao consigo (salvar|emitir|enviar|gerar)) /)) return "erro";
-  return "outro";
+  return mensagemErro?.trim() ? "erro" : "outro";
 }
 
 /**

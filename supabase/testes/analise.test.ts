@@ -1,0 +1,124 @@
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import type pg from "pg";
+import { PARAMETROS_PADRAO, calcularAnalise, type ChamadoAnalise, type Filtros } from "../../src/lib/analise/indicadores.ts";
+import { SEM_BANCO, criarBancoDeTeste, type BancoDeTeste } from "./banco.ts";
+
+/**
+ * Indicadores × consultas de referência (SQL escrito à mão) sobre uma base de teste conhecida, num mês isolado
+ * (março de 2030) para não misturar com os exemplos das migrações.
+ */
+let banco: BancoDeTeste;
+let c: pg.Client;
+
+const AGORA = Date.parse("2030-04-15T12:00:00-04:00");
+const DE = "2030-03-01T00:00:00-04:00";
+const ATE = "2030-04-01T00:00:00-04:00";
+const FILTROS: Filtros = { inicio: "2030-03-01", fim: "2030-03-31", servicos: [], tipos: [], status: [], prioridades: [], setores: [], responsaveis: [], origens: [], texto: "" };
+
+// [id, aberto_em (Cuiabá), resolvido_em, status, prioridade, setor, servico_id, tipo_problema, origem]
+const BASE: [string, string, string | null, string, string, string, string | null, string | null, string][] = [
+  ["TST-0001", "2030-03-01T00:00:00", "2030-03-01T08:00:00", "resolvido", "media", "CSTI", "car", "erro", "chat"],
+  ["TST-0002", "2030-03-03T10:00:00", "2030-03-05T10:00:00", "resolvido", "media", "CSTI", "car", "erro", "chat"],
+  ["TST-0003", "2030-03-04T10:00:00", null, "aberto", "media", "CSTI", "car", "erro", "chat"],
+  ["TST-0004", "2030-03-10T10:00:00", null, "em_analise", "alta", "CSTI", "sisflora", "acesso", "manual"],
+  ["TST-0005", "2030-03-15T10:00:00", "2030-03-15T11:00:00", "resolvido", "urgente", "INFRA", "rede", "rede", "chat"],
+  ["TST-0006", "2030-03-20T10:00:00", null, "aguardando_terceiros", "baixa", "GATI", "equipamento", "equipamento", "manual"],
+  ["TST-0007", "2030-03-31T23:59:00", null, "aberto", "baixa", "TRIAGEM", null, null, "manual"],
+  ["TST-0008", "2030-02-28T23:59:00", null, "aberto", "media", "CSTI", "car", "erro", "chat"], // fora (antes)
+  ["TST-0009", "2030-04-01T00:00:00", null, "aberto", "media", "CSTI", "car", "erro", "chat"], // fora (depois)
+];
+
+before(async () => {
+  if (SEM_BANCO) return;
+  banco = await criarBancoDeTeste();
+  c = await banco.cliente();
+  for (const [id, aberto, resolvido, status, prioridade, setor, servico, tipo, origem] of BASE) {
+    await c.query(
+      `insert into public.chamados (id, assunto, setor, status, prioridade, origem, classificado_por, aberto_em, resolvido_em, servico_id, tipo_problema)
+       values ($1, $1, $2, $3, $4, $5, 'regras', $6::timestamptz, $7::timestamptz, $8, $9)`,
+      [id, setor, status, prioridade, origem, `${aberto}-04:00`, resolvido ? `${resolvido}-04:00` : null, servico, tipo],
+    );
+  }
+});
+after(async () => {
+  if (SEM_BANCO) return;
+  await c?.end();
+  await banco?.apagar();
+});
+
+/** Lê os chamados do período como a aplicação lê (mesmas colunas) e calcula com as regras. */
+async function calcular(f: Partial<Filtros> = {}) {
+  const { rows } = await c.query(
+    `select id, assunto, aberto_em, resolvido_em, status, prioridade, setor, responsavel, responsavel_id, servico_id, tipo_problema, origem
+       from public.chamados where aberto_em >= $1 and aberto_em < $2`,
+    [DE, ATE],
+  );
+  const chamados: ChamadoAnalise[] = rows.map((l) => ({
+    id: l.id,
+    assunto: l.assunto,
+    textoBusca: l.assunto,
+    abertoEm: new Date(l.aberto_em).toISOString(),
+    resolvidoEm: l.resolvido_em ? new Date(l.resolvido_em).toISOString() : null,
+    status: l.status,
+    prioridade: l.prioridade,
+    setor: l.setor,
+    responsavel: l.responsavel,
+    responsavelId: l.responsavel_id,
+    servicoId: l.servico_id,
+    tipoProblema: l.tipo_problema,
+    origem: l.origem,
+    reaberto: false,
+  }));
+  return calcularAnalise(chamados, [], { ...FILTROS, ...f }, PARAMETROS_PADRAO, AGORA);
+}
+
+const periodo = `aberto_em >= '${DE}' and aberto_em < '${ATE}'`;
+
+test("total, situação e limites do período batem com o SQL de referência", { skip: SEM_BANCO }, async () => {
+  const r = await calcular();
+  const { rows } = await c.query(`select status, count(*)::int n from public.chamados where ${periodo} group by status`);
+  const ref = Object.fromEntries(rows.map((l) => [l.status, l.n]));
+  assert.equal(r.cartoes.total, 7, "TST-0008 e TST-0009 ficam fora");
+  assert.deepEqual(r.graficos.porSituacao, { aberto: ref.aberto ?? 0, em_analise: ref.em_analise ?? 0, aguardando_terceiros: ref.aguardando_terceiros ?? 0, resolvido: ref.resolvido ?? 0 });
+});
+
+test("chamados por sistema (com 'não informado') batem com o SQL de referência", { skip: SEM_BANCO }, async () => {
+  const r = await calcular();
+  const { rows } = await c.query(`select coalesce(servico_id, 'nao_informado') chave, count(*)::int total from public.chamados where ${periodo} group by 1 order by 2 desc, 1`);
+  assert.deepEqual(r.graficos.porSistema, rows);
+});
+
+test("tempo médio de resolução e SLA batem com o SQL de referência", { skip: SEM_BANCO }, async () => {
+  const r = await calcular();
+  const { rows } = await c.query(`
+    select round(avg(extract(epoch from resolvido_em - aberto_em) / 3600) filter (where status = 'resolvido'), 1)::float as media,
+           count(*) filter (where status = 'resolvido' and resolvido_em - aberto_em <= (case prioridade when 'urgente' then 4 when 'alta' then 8 when 'media' then 24 else 72 end) * interval '1 hour')::int as cumpridos,
+           count(*) filter (where (status = 'resolvido' and resolvido_em - aberto_em > (case prioridade when 'urgente' then 4 when 'alta' then 8 when 'media' then 24 else 72 end) * interval '1 hour')
+                               or (status <> 'resolvido' and $1::timestamptz - aberto_em > (case prioridade when 'urgente' then 4 when 'alta' then 8 when 'media' then 24 else 72 end) * interval '1 hour'))::int as violados
+      from public.chamados where ${periodo}`, [new Date(AGORA).toISOString()]);
+  assert.equal(r.cartoes.tempoMedioResolucaoHoras, rows[0].media);
+  assert.equal(r.cartoes.sla.cumpridos, rows[0].cumpridos);
+  assert.equal(r.cartoes.sla.violados, rows[0].violados);
+});
+
+test("filtros combinados batem com o SQL de referência", { skip: SEM_BANCO }, async () => {
+  const r = await calcular({ servicos: ["car"], status: ["aberto", "resolvido"], origens: ["chat"] });
+  const { rows } = await c.query(`select count(*)::int n from public.chamados where ${periodo} and servico_id = 'car' and status in ('aberto', 'resolvido') and origem = 'chat'`);
+  assert.equal(r.cartoes.total, rows[0].n);
+});
+
+test("o banco recusa tipo de erro e desfecho fora da lista; um chamado nasce de um atendimento só", { skip: SEM_BANCO }, async () => {
+  await assert.rejects(c.query(`update public.chamados set tipo_problema = 'inventado' where id = 'TST-0001'`), /check/);
+  await assert.rejects(c.query(`insert into public.atendimentos (desfecho) values ('resolvido_sozinho')`), /check/);
+  await c.query(`insert into public.atendimentos (desfecho, chamado_id) values ('chamado_aberto', 'TST-0001')`);
+  await assert.rejects(c.query(`insert into public.atendimentos (desfecho, chamado_id) values ('chamado_aberto', 'TST-0001')`), /atendimentos_chamado_unico/);
+});
+
+test("parâmetros das regras gravados com os padrões documentados", { skip: SEM_BANCO }, async () => {
+  const { rows } = await c.query(`select chave, valor from public.parametros order by chave`);
+  assert.deepEqual(rows, [
+    { chave: "abandono", valor: { horas: 24 } },
+    { chave: "recorrencia", valor: { minimo: 3, dias: 30 } },
+  ]);
+});

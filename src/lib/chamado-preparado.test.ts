@@ -22,6 +22,9 @@ test("tipo do problema pelas palavras (reserva da IA); equipamento e rede vêm d
   assert.equal(tipoPorRegras("dá erro ao salvar", "sistemas"), "erro");
   assert.equal(tipoPorRegras("qualquer coisa", "hardware"), "equipamento");
   assert.equal(tipoPorRegras("qualquer coisa", "infraestrutura"), "rede");
+  assert.equal(tipoPorRegras("O SISFLORA mostra guia não emitida", "sistemas", "guia não emitida"), "erro", "com mensagem de erro e sem outra pista: erro");
+  assert.equal(tipoPorRegras("O SISFLORA não abre", "sistemas", "tela branca"), "indisponivel", "a pista do relato vem primeiro");
+  assert.equal(tipoPorRegras("o sistema da fazenda", "sistemas"), "outro");
 });
 
 test("'Entendi assim' pelas regras não supõe causa", () => {

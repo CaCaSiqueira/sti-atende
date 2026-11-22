@@ -135,6 +135,11 @@ export interface ContextoConversa {
   tentativas?: string[];
   /** Resumo mostrado ao usuário: é exatamente o que vira chamado ao confirmar. */
   preparado?: ChamadoPreparado | null;
+  // Inteligência de Chamados (Sprint 17)
+  /** Atendimento (assunto) em curso nesta conversa: recebe o desfecho. */
+  atendimentoId?: string | null;
+  /** Perguntas de esclarecimento já feitas neste atendimento. */
+  perguntas?: number;
 }
 
 export const CONTEXTO_INICIAL: ContextoConversa = { estado: "livre", acoes: [] };

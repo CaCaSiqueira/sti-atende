@@ -111,4 +111,34 @@ export const SPRINTS: Sprint[] = [
     entrega: "Pergunta a mensagem de erro, oferece o procedimento oficial cadastrado e só abre o chamado depois que o usuário confirma o resumo.",
     status: "concluida",
   },
+  {
+    numero: 17,
+    titulo: "Inteligência de Chamados: modelo analítico",
+    entrega: "Regras dos indicadores documentadas e testadas, atendimentos do agente com desfecho e API de indicadores para a STI.",
+    status: "concluida",
+  },
+  {
+    numero: 18,
+    titulo: "Inteligência de Chamados: tela",
+    entrega: "Filtros, 8 cartões, 5 gráficos interativos e tabela detalhada (ordenação, paginação e busca).",
+    status: "pendente",
+  },
+  {
+    numero: 19,
+    titulo: "Erros e recorrência",
+    entrega: "Categorias técnicas validadas pela STI, classificação sugerida com correção humana, recorrência e chamados parecidos.",
+    status: "pendente",
+  },
+  {
+    numero: 20,
+    titulo: "Perguntas em linguagem natural",
+    entrega: "“O que você deseja saber sobre os chamados?”: a IA monta uma consulta estruturada e validada, nunca SQL.",
+    status: "pendente",
+  },
+  {
+    numero: 21,
+    titulo: "Efetividade do agente e validação",
+    entrega: "Indicadores do agente, teste de desempenho com 5 mil chamados e revisão de segurança.",
+    status: "pendente",
+  },
 ];

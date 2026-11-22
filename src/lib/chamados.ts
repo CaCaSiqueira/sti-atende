@@ -27,6 +27,11 @@ export interface NovoChamado {
   solicitanteId?: string;
   /** Sistema afetado (serviço do catálogo). */
   servicoId?: string | null;
+  /** Tipo do problema e mensagem de erro (chamado preparado no chat). */
+  tipoProblema?: string | null;
+  mensagemErro?: string | null;
+  /** Conversa que originou o chamado (o atendimento não é contado de novo como chamado). */
+  conversaId?: string | null;
 }
 
 export interface MudancasChamado {
@@ -69,6 +74,8 @@ interface LinhaChamado {
   interno: boolean;
   solucao: string | null;
   servico_id: string | null;
+  tipo_problema: string | null;
+  mensagem_erro: string | null;
   chamado_anexos: { count: number }[];
 }
 
@@ -90,7 +97,7 @@ interface LinhaEvento {
 }
 
 const COLUNAS =
-  "id, assunto, descricao, solicitante, solicitante_id, setor, responsavel, responsavel_id, status, prioridade, aberto_em, resolvido_em, rp_equipamento, interno, solucao, servico_id, chamado_anexos(count)";
+  "id, assunto, descricao, solicitante, solicitante_id, setor, responsavel, responsavel_id, status, prioridade, aberto_em, resolvido_em, rp_equipamento, interno, solucao, servico_id, tipo_problema, mensagem_erro, chamado_anexos(count)";
 
 type Registro = Omit<ChamadoDetalhe, "anexos" | "eventos"> & { origem?: "chat" | "manual"; classificadoPor?: "ia" | "regras" | "usuario" };
 type NovoEvento = Pick<EventoChamado, "tipo"> & Partial<Pick<EventoChamado, "status" | "detalhe">>;
@@ -112,6 +119,8 @@ const mapear = (l: LinhaChamado): Registro => ({
   interno: l.interno,
   solucao: l.solucao,
   servicoId: l.servico_id ?? null,
+  tipoProblema: l.tipo_problema ?? null,
+  mensagemErro: l.mensagem_erro ?? null,
   totalAnexos: l.chamado_anexos?.[0]?.count ?? 0,
 });
 
@@ -152,7 +161,11 @@ const paraLista = (c: Registro): Chamado => ({
 // ---------- Fallback em memória ----------
 const horasAtras = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 const exemplo = (
-  c: Omit<Registro, "descricao" | "solicitanteId" | "responsavelId" | "totalAnexos" | "solucao" | "servicoId"> & { solucao?: string; servicoId?: string },
+  c: Omit<Registro, "descricao" | "solicitanteId" | "responsavelId" | "totalAnexos" | "solucao" | "servicoId" | "tipoProblema" | "mensagemErro"> & {
+    solucao?: string;
+    servicoId?: string;
+    tipoProblema?: string;
+  },
 ): Registro => ({
   descricao: null,
   solicitanteId: null,
@@ -160,10 +173,13 @@ const exemplo = (
   totalAnexos: 0,
   solucao: null,
   servicoId: null,
+  tipoProblema: null,
+  mensagemErro: null,
+  origem: "manual",
   ...c,
 });
 const EXEMPLOS_INICIAIS: Registro[] = [
-  exemplo({ id: "INC-0492", servicoId: "car", assunto: "Erro de sincronização CAR", solicitante: "João Henrique", setor: "CSTI", responsavel: "Thiago Andrade", status: "em_analise", prioridade: "media", abertoEm: horasAtras(5), resolvidoEm: null, rpEquipamento: null, interno: false }),
+  exemplo({ id: "INC-0492", servicoId: "car", tipoProblema: "erro", assunto: "Erro de sincronização CAR", solicitante: "João Henrique", setor: "CSTI", responsavel: "Thiago Andrade", status: "em_analise", prioridade: "media", abertoEm: horasAtras(5), resolvidoEm: null, rpEquipamento: null, interno: false }),
   exemplo({ id: "INC-0491", assunto: "Monitor piscando / cabo quebrado", solicitante: "Maria Cristina", setor: "GATI", responsavel: "Pitagoras", status: "resolvido", prioridade: "baixa", abertoEm: horasAtras(24), resolvidoEm: horasAtras(2), rpEquipamento: "245871", interno: true, solucao: "Cabo HDMI substituído e monitor testado com a servidora." }),
   exemplo({ id: "REQ-0102", assunto: "Queda de internet no setor", solicitante: "Carina B. Siqueira", setor: "INFRA", responsavel: "Jadiael", status: "em_analise", prioridade: "urgente", abertoEm: horasAtras(6), resolvidoEm: null, rpEquipamento: null, interno: true }),
   exemplo({ id: "INC-0490", servicoId: "sigpas", assunto: "SIGPAS não carrega relatório de licenças", solicitante: "Ana Paula", setor: "CSTI", responsavel: null, status: "aberto", prioridade: "alta", abertoEm: horasAtras(20), resolvidoEm: null, rpEquipamento: null, interno: true }),
@@ -312,6 +328,8 @@ export async function criarChamado(novo: NovoChamado): Promise<Chamado> {
       interno: novo.interno,
       solucao: null,
       servicoId: novo.servicoId ?? null,
+      tipoProblema: novo.tipoProblema ?? null,
+      mensagemErro: novo.mensagemErro ?? null,
       totalAnexos: 0,
       origem: novo.origem,
       classificadoPor: novo.classificadoPor,
@@ -332,6 +350,9 @@ export async function criarChamado(novo: NovoChamado): Promise<Chamado> {
       interno: novo.interno,
       ...(novo.rpEquipamento ? { rp_equipamento: novo.rpEquipamento } : {}),
       ...(novo.servicoId ? { servico_id: novo.servicoId } : {}),
+      ...(novo.tipoProblema ? { tipo_problema: novo.tipoProblema } : {}),
+      ...(novo.mensagemErro ? { mensagem_erro: novo.mensagemErro.slice(0, 500) } : {}),
+      ...(novo.conversaId ? { conversa_id: novo.conversaId } : {}),
       ...(novo.solicitante ? { solicitante: novo.solicitante.slice(0, 120) } : {}),
       ...(novo.solicitanteId ? { solicitante_id: novo.solicitanteId } : {}),
     })
@@ -472,4 +493,98 @@ export async function pingBanco(): Promise<{ ok: boolean; ms: number; erro?: str
   const inicio = performance.now();
   const { error } = await db.from("chamados").select("id", { head: true, count: "exact" }).limit(1).abortSignal(AbortSignal.timeout(3000));
   return { ok: !error, ms: Math.round(performance.now() - inicio), erro: error?.message };
+}
+
+// ---------- Inteligência de Chamados ----------
+
+/** Chamado com os campos que a análise usa. Sem nome nem id do solicitante. */
+export interface LinhaAnalitica {
+  id: string;
+  assunto: string;
+  descricao: string | null;
+  mensagemErro: string | null;
+  abertoEm: string;
+  resolvidoEm: string | null;
+  status: StatusChamado;
+  prioridade: Prioridade;
+  setor: Setor;
+  responsavel: string | null;
+  responsavelId: string | null;
+  servicoId: string | null;
+  tipoProblema: string | null;
+  origem: "chat" | "manual";
+}
+
+export interface EventoStatus {
+  chamadoId: string;
+  status: StatusChamado | null;
+  criadoEm: string;
+}
+
+/**
+ * Chamados abertos em [de, ate) para a análise, do mais novo ao mais antigo, até `limite` (o banco não
+ * recebe consulta sem limite), e as mudanças de status deles (para identificar reabertura).
+ */
+export async function listarParaAnalise(de: string, ate: string, limite: number): Promise<{ linhas: LinhaAnalitica[]; eventos: EventoStatus[]; truncado: boolean }> {
+  const db = obterSupabase();
+  if (!db) {
+    const dentro = EXEMPLO.filter((c) => c.abertoEm >= de && c.abertoEm < ate).sort((a, b) => b.abertoEm.localeCompare(a.abertoEm));
+    const linhas = dentro.slice(0, limite).map(
+      (c): LinhaAnalitica => ({
+        id: c.id,
+        assunto: c.assunto,
+        descricao: c.descricao,
+        mensagemErro: c.mensagemErro,
+        abertoEm: c.abertoEm,
+        resolvidoEm: c.resolvidoEm,
+        status: c.status,
+        prioridade: c.prioridade,
+        setor: c.setor,
+        responsavel: c.responsavel,
+        responsavelId: c.responsavelId,
+        servicoId: c.servicoId,
+        tipoProblema: c.tipoProblema,
+        origem: c.origem ?? "manual",
+      }),
+    );
+    const ids = new Set(linhas.map((l) => l.id));
+    const eventos = EVENTOS_MEMORIA.filter((e) => e.tipo === "status" && ids.has(e.chamadoId)).map((e) => ({ chamadoId: e.chamadoId, status: e.status, criadoEm: e.criadoEm }));
+    return { linhas, eventos, truncado: dentro.length > limite };
+  }
+  const { data, error } = await db
+    .from("chamados")
+    .select("id, assunto, descricao, mensagem_erro, aberto_em, resolvido_em, status, prioridade, setor, responsavel, responsavel_id, servico_id, tipo_problema, origem")
+    .gte("aberto_em", de)
+    .lt("aberto_em", ate)
+    .order("aberto_em", { ascending: false })
+    .limit(limite + 1);
+  if (error) throw new Error(`Falha ao ler os chamados para a análise: ${error.message}`);
+  type Linha = { id: string; assunto: string; descricao: string | null; mensagem_erro: string | null; aberto_em: string; resolvido_em: string | null; status: StatusChamado; prioridade: Prioridade; setor: Setor; responsavel: string | null; responsavel_id: string | null; servico_id: string | null; tipo_problema: string | null; origem: "chat" | "manual" };
+  const brutas = data as Linha[];
+  const linhas = brutas.slice(0, limite).map(
+    (l): LinhaAnalitica => ({
+      id: l.id,
+      assunto: l.assunto,
+      descricao: l.descricao,
+      mensagemErro: l.mensagem_erro,
+      abertoEm: l.aberto_em,
+      resolvidoEm: l.resolvido_em,
+      status: l.status,
+      prioridade: l.prioridade,
+      setor: l.setor,
+      responsavel: l.responsavel,
+      responsavelId: l.responsavel_id,
+      servicoId: l.servico_id,
+      tipoProblema: l.tipo_problema,
+      origem: l.origem,
+    }),
+  );
+  // Mudanças de status dos chamados do período: todas acontecem depois da abertura (>= de).
+  const ids = new Set(linhas.map((l) => l.id));
+  const ev = await db.from("chamado_eventos").select("chamado_id, status, criado_em").eq("tipo", "status").gte("criado_em", de).limit(limite * 10);
+  if (ev.error) throw new Error(`Falha ao ler o histórico para a análise: ${ev.error.message}`);
+  const eventos = (ev.data as { chamado_id: string; status: StatusChamado | null; criado_em: string }[])
+    .filter((e) => ids.has(e.chamado_id))
+    .map((e) => ({ chamadoId: e.chamado_id, status: e.status, criadoEm: e.criado_em }));
+  return { linhas, eventos, truncado: brutas.length > limite };
 }

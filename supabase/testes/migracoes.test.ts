@@ -23,6 +23,7 @@ test("todas as migrações aplicam em ordem num banco vazio", { skip: SEM_BANCO 
   assert.deepEqual(
     rows.map((r) => r.table_name),
     [
+      "atendimentos",
       "auditoria_atendimento",
       "car_sincronizacoes",
       "catalogo_servicos",
@@ -31,6 +32,7 @@ test("todas as migrações aplicam em ordem num banco vazio", { skip: SEM_BANCO 
       "chamados",
       "conversas",
       "limites_requisicao",
+      "parametros",
       "procedimentos",
     ],
   );
@@ -45,7 +47,7 @@ test("com as permissões padrão do Supabase, o navegador (anon) não lê nem gr
   await c.query("begin");
   try {
     await c.query("set local role anon");
-    const tabelas = ["chamados", "chamado_anexos", "chamado_eventos", "car_sincronizacoes", "limites_requisicao", "conversas", "auditoria_atendimento", "catalogo_servicos", "procedimentos"];
+    const tabelas = ["chamados", "chamado_anexos", "chamado_eventos", "car_sincronizacoes", "limites_requisicao", "conversas", "auditoria_atendimento", "catalogo_servicos", "procedimentos", "atendimentos", "parametros"];
     for (const tabela of tabelas) {
       const { rows } = await c.query(`select count(*)::int as n from public.${tabela}`);
       assert.equal(rows[0].n, 0, `anon leu linhas de ${tabela}`);

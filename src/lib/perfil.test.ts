@@ -25,6 +25,8 @@ test("Visão Geral e Configurações são exclusivas da STI", () => {
   assert.equal(exigeSti("/api/catalogo/siga"), true);
   assert.equal(exigeSti("/conhecimento"), true);
   assert.equal(exigeSti("/api/conhecimento/testar"), true);
+  assert.equal(exigeSti("/inteligencia"), true);
+  assert.equal(exigeSti("/api/inteligencia/consulta"), true);
   assert.equal(exigeSti("/chamados"), false);
   assert.equal(exigeSti("/chamados/INC-0500"), false);
   assert.equal(exigeSti("/assistente"), false);

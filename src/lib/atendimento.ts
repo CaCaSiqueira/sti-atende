@@ -21,6 +21,7 @@ import {
   type IdAcao,
   type RespostaAgente,
 } from "./conversa";
+import { atualizarAtendimento, iniciarAtendimento, type DadosAtendimento } from "./atendimentos";
 import { auditar, carregarConversa, criarConversa, destravarEtapa, salvarConversa, travarEtapa, type Conversa } from "./conversas";
 import { analisarMensagem, entenderProblema, type Analise } from "./ia";
 import { decidirAcao } from "./orquestracao";
@@ -66,6 +67,13 @@ function montar(conversa: Conversa, r: Partial<RespostaAgente> & Pick<RespostaAg
 
 const autor = (u: Usuario | null) => ({ solicitante: u?.nome, solicitanteId: u?.id });
 
+/** Registra no atendimento em curso (indicadores do agente). Uma pergunta a mais incrementa o contador. */
+async function registrar(conversa: Conversa, d: DadosAtendimento & { maisUmaPergunta?: boolean }): Promise<void> {
+  const { maisUmaPergunta, ...dados } = d;
+  if (maisUmaPergunta) conversa.contexto.perguntas = (conversa.contexto.perguntas ?? 0) + 1;
+  await atualizarAtendimento(conversa.contexto.atendimentoId, { ...dados, ...(maisUmaPergunta ? { perguntas: conversa.contexto.perguntas } : {}) });
+}
+
 async function consultarChamados(usuario: Usuario | null, conversa: Conversa): Promise<RespostaAgente> {
   const lista = (await listarChamados(usuario)).slice(0, 5);
   const sti = ehSti(usuario);
@@ -96,6 +104,7 @@ async function prepararChamado(usuario: Usuario | null, conversa: Conversa, cata
   if (precisaPerguntarErro(ctx)) {
     const etapa = etapaPerguntaErro(ctx);
     conversa.contexto = etapa.contexto;
+    await registrar(conversa, { maisUmaPergunta: true });
     await salvarConversa(conversa);
     return montar(conversa, { texto: etapa.texto, fonte });
   }
@@ -105,6 +114,7 @@ async function prepararChamado(usuario: Usuario | null, conversa: Conversa, cata
   if (escolhido) {
     const etapa = etapaProcedimento({ ...ctx, tentados: [...(ctx.tentados ?? []), escolhido.procedimento.id] }, escolhido.procedimento);
     conversa.contexto = etapa.contexto;
+    await registrar(conversa, { procedimentoId: escolhido.procedimento.id });
     await salvarConversa(conversa);
     await auditar(conversa.id, usuarioId, "decisao", { acao: "oferecer_procedimento", procedimento: escolhido.procedimento.id, termo: escolhido.termo });
     return montar(conversa, { texto: etapa.texto, fonte: "sistema", procedimento: etapa.procedimento });
@@ -113,6 +123,7 @@ async function prepararChamado(usuario: Usuario | null, conversa: Conversa, cata
   const preparado = await montarResumo(conversa, servico);
   const etapa = etapaResumo(ctx, preparado);
   conversa.contexto = etapa.contexto;
+  await registrar(conversa, { tipoProblema: preparado.tipo, servicoId: preparado.sistema?.id ?? null });
   await salvarConversa(conversa);
   await auditar(conversa.id, usuarioId, "decisao", { acao: "mostrar_resumo", setor: preparado.setor, servico: preparado.sistema?.id ?? null, tipo: preparado.tipo });
   return montar(conversa, { texto: etapa.texto, fonte, resumo: preparado });
@@ -166,7 +177,14 @@ async function avancar(
   const etapa = etapaParaDecisao(acao, analise, relato, esclarecimento);
   // A mensagem de erro que o usuário já escreveu é guardada: não pergunta de novo.
   const mensagemErro = analise.mensagemErro ?? conversa.contexto.mensagemErro ?? null;
-  conversa.contexto = { ...etapa.contexto, mensagemErro, perguntouErro: Boolean(mensagemErro) };
+  const { atendimentoId, perguntas } = conversa.contexto;
+  conversa.contexto = { ...etapa.contexto, mensagemErro, perguntouErro: Boolean(mensagemErro), atendimentoId, perguntas: perguntas ?? 0 };
+  await registrar(conversa, {
+    intencao: analise.intencao,
+    servicoId: analise.servico?.id ?? null,
+    ...(acao.tipo === "orientar_externo" ? { desfecho: "orientado" as const } : {}),
+    maisUmaPergunta: acao.tipo === "esclarecer_servico" || acao.tipo === "pedir_rp",
+  });
   if (acao.tipo === "abrir_chamado") return prepararChamado(usuario, conversa, catalogo, analise.fonte);
   await salvarConversa(conversa);
   return montar(conversa, { texto: etapa.texto, aviso: etapa.aviso, fonte: analise.fonte, pendentes: etapa.pendentes });
@@ -205,7 +223,8 @@ export async function processarMensagem(usuario: Usuario | null, conversaId: str
     aproximado: analise.aproximado,
     mensagemErro: Boolean(analise.mensagemErro),
   });
-  conversa.contexto = { estado: conversa.contexto.estado, acoes: conversa.contexto.acoes };
+  const atendimentoId = await iniciarAtendimento(conversa.id, perfil, { intencao: analise.intencao, servicoId: analise.servico?.id ?? null, fonte: analise.fonte });
+  conversa.contexto = { estado: conversa.contexto.estado, acoes: conversa.contexto.acoes, atendimentoId, perguntas: 0 };
   const resumo = resumoServico(catalogo, analise.servico, perfil);
   return { ok: true, resposta: await avancar(usuario, conversa, analise, mensagem, catalogo, resumo) };
 }
@@ -318,6 +337,7 @@ export async function executarAcao(usuario: Usuario | null, conversaId: string, 
 
     if (id === "procedimento_resolveu") {
       conversa.contexto = { ...ctx, estado: "concluido", procedimentoAtual: null, acoes: [] };
+      await registrar(conversa, { desfecho: "resolvido_procedimento", procedimentoId: ctx.procedimentoAtual ?? null });
       await salvarConversa(conversa);
       await executada({ procedimento: ctx.procedimentoAtual ?? null });
       return { ok: true, resposta: montar(conversa, { texto: "Que bom que resolveu! Se precisar de novo, é só escrever.", fonte: "sistema" }) };
@@ -344,6 +364,7 @@ export async function executarAcao(usuario: Usuario | null, conversaId: string, 
 
     if (id === "cancelar_chamado") {
       conversa.contexto = { ...ctx, estado: "concluido", preparado: null, acoes: [] };
+      await registrar(conversa, { desfecho: "cancelado" });
       await salvarConversa(conversa);
       await executada();
       return { ok: true, resposta: montar(conversa, { texto: "Tudo bem, não abri o chamado. Se mudar de ideia, é só descrever o problema de novo.", fonte: "sistema" }) };
@@ -364,9 +385,13 @@ export async function executarAcao(usuario: Usuario | null, conversaId: string, 
         interno: chamadoInterno(perfil),
         rpEquipamento: p.rp ?? undefined,
         servicoId: p.sistema?.id ?? null,
+        tipoProblema: p.tipo,
+        mensagemErro: p.mensagemErro,
+        conversaId: conversa.id,
         ...autor(usuario),
       });
       conversa.contexto = { ...ctx, estado: "concluido", protocolo: chamado.id, acoes: [ACAO_CONSULTAR] };
+      await registrar(conversa, { desfecho: "chamado_aberto", chamadoId: chamado.id, tipoProblema: p.tipo });
       await salvarConversa(conversa);
       await executada({ protocolo: chamado.id, setor: chamado.setor, servico: p.sistema?.id ?? null });
       const texto = p.rp ? `Chamado aberto para a ${SETORES[chamado.setor].sigla} com o RP ${p.rp}.` : `Chamado aberto para a ${SETORES[chamado.setor].sigla}.`;
@@ -376,6 +401,7 @@ export async function executarAcao(usuario: Usuario | null, conversaId: string, 
     // solicitar_sincronizacao_car: a regra de 24h é decidida no banco (lib/sync-car.ts).
     const r = await solicitarSincronizacaoCar(usuarioId ?? `conversa:${conversa.id}`);
     conversa.contexto = { ...ctx, estado: "pop_car", acoes: ctx.acoes.filter((a) => a.id === "falar_com_analista_car") };
+    if (r.aceita) await registrar(conversa, { desfecho: "sincronizacao_car" });
     await salvarConversa(conversa);
     await executada({ aceita: r.aceita, ...(r.aceita ? { status: r.status, simulacao: r.simulacao } : {}), liberaEm: new Date(r.liberaEm).toISOString() });
     return {

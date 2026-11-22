@@ -189,6 +189,35 @@ com tolerância a erros de digitação), **passos**, **fonte oficial** (obrigat�
 - O chamado guarda o **Sistema afetado** (`chamados.servico_id`), com filtro "Sistema" na Consulta da STI e campo opcional
   no chamado manual.
 
+## Inteligência de Chamados: regras dos indicadores
+
+Só a equipe da STI, vendo tudo. Regras na versão "1 (Sprint 17)", em `src/lib/analise/indicadores.ts`, com testes contra
+uma base conhecida e contra consultas SQL de referência (`supabase/testes/analise.test.ts`).
+
+| Regra | Definição |
+|---|---|
+| Período | Pela data de abertura, no horário de Cuiabá; início e fim incluídos |
+| Aberto | Status "aberto" (ninguém assumiu) |
+| Em andamento | "Em análise" + "aguardando terceiros" (também separados) |
+| Resolvido | Status "resolvido" |
+| Cancelado | Não existe para chamado. O "Cancelar" do chat acontece antes de existir chamado: é desfecho do atendimento |
+| Reaberto | Depois de "resolvido" no histórico, veio outro status. Conta um chamado só, com a marca de reaberto |
+| Tempo de resolução | Da abertura à última resolução, em horas corridas, só dos resolvidos |
+| SLA | Resolvido dentro do prazo da prioridade (urgente 4h, alta 8h, média 24h, baixa 72h) = cumprido; aberto e fora do prazo = violado; % = cumpridos ÷ (cumpridos + violados). Aberto dentro do prazo não entra no % |
+| Sem sistema ou tipo | Grupo "Não informado": nunca é descartado nem distribuído entre os outros |
+| Recorrência | Mesmo sistema e mesmo tipo de erro, com 3 ou mais chamados dentro de 30 dias (configurável na tabela `parametros`). Provisório até as categorias técnicas (Sprint 19). Sem sistema ou tipo não forma grupo |
+| Atendimento | Cada assunto dentro de uma conversa do agente (tabela `atendimentos`), com o desfecho: chamado aberto, resolvido por procedimento, orientado, cancelado, sincronização do CAR ou em andamento. Em andamento parado há mais de 24h (configurável) = abandonado |
+| Resolvido pela IA | Só o atendimento em que o usuário tocou em "Resolveu" num procedimento oficial. Orientação ao cidadão conta à parte |
+| Sem duplicação | Chamado conta pela tabela de chamados. O atendimento que gerou chamado aponta para ele (um chamado nasce de no máximo um atendimento) |
+| Filtros do agente | Nos atendimentos valem período, sistema e tipo de erro; situação, prioridade, setor, analista, origem e texto são de chamado |
+| Busca de texto | Título, descrição e mensagem de erro; cada palavra (3+ letras) tem de aparecer, sem acento e tolerando erro de digitação |
+
+- `GET /api/inteligencia/opcoes`: opções dos filtros, período padrão (últimos 30 dias) e parâmetros.
+- `POST /api/inteligencia/consulta` `{ filtros, tabela }`: cartões, gráficos (por sistema, por tipo de erro, evolução, situação,
+  equipe, recorrências) e a página da tabela, todos sobre o mesmo conjunto de chamados. Sem descrição nem solicitante na
+  resposta. Período de até 2 anos e até 5.000 chamados por consulta (com aviso de corte); 30 consultas por minuto.
+- O chamado do chat guarda o tipo de problema, a mensagem de erro e a conversa de origem.
+
 ## Catálogo de serviços
 
 Tabela `catalogo_servicos`, editada pela STI em **Catálogo de Serviços** (`/catalogo`). Para cada serviço: nome, módulo de
@@ -264,6 +293,11 @@ src/types/       tipos compartilhados
 | 14 | Catálogo de serviços configurável, intenções com tolerância a erros e pergunta do sistema | 1.10.0 | ✅ |
 | 15 | Fluxo do CAR (pendências ou mensagem de erro, número do CAR, regra por cadastro) | — | Próxima etapa do MVP |
 | 16 | Base de conhecimento, chamado preparado com confirmação e sistema afetado | 1.11.0 | ✅ |
+| 17 | Inteligência de Chamados: modelo analítico (regras, atendimentos do agente, API) | 1.12.0 | ✅ |
+| 18 | Inteligência de Chamados: tela (filtros, cartões, gráficos, tabela) | — | Planejada |
+| 19 | Erros e recorrência (categorias técnicas, correção humana, parecidos) | — | Planejada |
+| 20 | Perguntas em linguagem natural sobre os chamados | — | Planejada |
+| 21 | Efetividade do agente e validação (desempenho e segurança) | — | Planejada |
 
 A versão **1.0.0** é a primeira estável: plano de entrega concluído e sistema no ar.
 

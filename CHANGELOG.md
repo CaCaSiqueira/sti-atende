@@ -7,6 +7,23 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Sprint 17: Inteligência de Chamados, modelo analítico. Exige a migração `supabase/migrations/20261122210000_sprint17.sql`.
+
+### Adicionado
+
+- Regras dos indicadores (período em Cuiabá, situação, reabertura, tempo de resolução, SLA, recorrência, "não informado",
+  resolvidos pela IA) documentadas no README e testadas contra consultas SQL de referência.
+- Atendimentos do agente (`atendimentos`): cada assunto da conversa com o desfecho (chamado aberto, resolvido por
+  procedimento, orientado, cancelado, sincronização do CAR, em andamento ou abandonado).
+- O chamado do chat guarda o tipo de problema, a mensagem de erro e a conversa de origem; a página do chamado mostra o tipo.
+- Parâmetros das regras (`parametros`): recorrência (3 chamados em 30 dias) e abandono (24 horas).
+- API da Inteligência de Chamados para a STI: `GET /api/inteligencia/opcoes` e `POST /api/inteligencia/consulta`.
+- Sprints 18 a 21 planejadas no Plano de Entrega.
+
+### Alterado
+
+- Pelas regras (sem a IA), um relato com mensagem de erro e sem outra pista passa a ser do tipo "Erro ao usar o sistema".
+
 ## [1.11.0] - 2026-11-21
 
 Sprint 16: base de conhecimento e chamado preparado. Exige a migração `supabase/migrations/20261122180000_sprint16.sql`.

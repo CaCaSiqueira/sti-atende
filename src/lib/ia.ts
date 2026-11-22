@@ -230,7 +230,7 @@ export async function entenderProblema(e: {
 }): Promise<Entendimento> {
   const texto = [e.relato, ...e.complementos].join(" ");
   const porRegras = (): Entendimento => {
-    const tipo = tipoPorRegras(`${texto} ${e.mensagemErro ?? ""}`, e.intencao);
+    const tipo = tipoPorRegras(`${texto} ${e.mensagemErro ?? ""}`, e.intencao, e.mensagemErro);
     return { tipo, entendimento: entendimentoPorRegras(tipo, e.sistema, e.mensagemErro), fonte: "regras" };
   };
   const apiKey = process.env.GEMINI_API_KEY;
