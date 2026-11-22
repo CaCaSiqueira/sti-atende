@@ -40,3 +40,19 @@ test("a descrição diz o que o sistema faz, em português", () => {
   assert.match(acao("Meu computador não liga", "servidor").descricao, /Pede o RP/);
   assert.match(acao("SISFLORA não funciona", "externo").descricao, /Coordenadoria de Sistemas/);
 });
+
+const sistemas = { intencao: "sistemas" as const, setor: "CSTI" as const, prioridade: "media" as const };
+
+test("sistema não dito: pergunta qual antes de abrir chamado (catálogo)", () => {
+  assert.equal(decidirAcao({ ...sistemas, servico: null }, "externo").tipo, "esclarecer_servico");
+  assert.equal(decidirAcao({ ...sistemas, servico: { id: "siga", nome: "SIGA", modulos: 5 } }, "servidor").tipo, "esclarecer_servico");
+  assert.equal(decidirAcao({ ...sistemas, servico: { id: "simlam", nome: "SIMLAM", modulos: 0 } }, "externo").tipo, "abrir_chamado");
+  assert.equal(decidirAcao({ ...sistemas, servico: { id: "outro", nome: "Outro sistema", modulos: 0 } }, "externo").tipo, "abrir_chamado");
+  assert.equal(decidirAcao(sistemas, "externo").tipo, "abrir_chamado", "sem catálogo, mantém o comportamento anterior");
+});
+
+test("a pergunta do sistema não passa na frente do CAR nem da orientação ao cidadão", () => {
+  assert.equal(decidirAcao({ intencao: "pop_car", setor: "CSTI", prioridade: "media", servico: null }, "externo").tipo, "pop_car");
+  assert.equal(decidirAcao({ intencao: "hardware", setor: "GATI", prioridade: "media", servico: null }, "externo").tipo, "orientar_externo");
+  assert.equal(decidirAcao({ intencao: "hardware", setor: "GATI", prioridade: "media", servico: null }, "servidor").tipo, "pedir_rp");
+});

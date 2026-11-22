@@ -22,6 +22,7 @@ const SUGESTOES_EXTERNAS = ["SISFLORA não funciona", "Não consigo entrar no SI
 const ERRO_PADRAO = "Não consegui processar agora. Tente de novo em instantes ou use “Novo Chamado Manual”.";
 
 type AcaoExecutavel = Exclude<AcaoDisponivel["id"], "responder">;
+type ValoresAcao = { rp?: string; servico?: string };
 
 async function postJson<T>(url: string, corpo: unknown): Promise<{ status: number; dados: T & { erro?: string; campo?: string } }> {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
@@ -190,7 +191,11 @@ const estiloBotao: Partial<Record<AcaoDisponivel["id"], string>> = {
   falar_com_analista_car: "rounded bg-gray-200 px-4 py-2 font-medium text-gray-800 transition hover:bg-gray-300 disabled:opacity-50",
   consultar_chamados: "rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 transition hover:bg-gray-50 disabled:opacity-50",
   responder: "rounded-full border border-brand-primary/30 bg-white px-3 py-1 text-sm text-brand-primary transition hover:bg-brand-light disabled:opacity-60",
+  escolher_servico: "rounded-full border border-brand-primary/40 bg-white px-3 py-1.5 text-sm font-medium text-brand-primary transition hover:bg-brand-light disabled:opacity-60",
 };
+
+/** Botões em linha (chips) para respostas e escolhas; empilhados para as ações maiores. */
+const emLinha = (id: AcaoDisponivel["id"]) => id === "responder" || id === "escolher_servico";
 
 /** Uma resposta do agente. `ativa`: só a última resposta aceita cliques (uma pergunta por vez). */
 function RespostaDoAgente({
@@ -203,7 +208,7 @@ function RespostaDoAgente({
   r: RespostaAgente;
   ativa: boolean;
   ocupado: boolean;
-  aoAcao: (acao: AcaoExecutavel, valores?: { rp?: string }) => Promise<string | null>;
+  aoAcao: (acao: AcaoExecutavel, valores?: ValoresAcao) => Promise<string | null>;
   aoEnviar: (mensagem: string) => void;
 }) {
   const botoes = r.acoes.filter((a) => !a.requer);
@@ -219,6 +224,11 @@ function RespostaDoAgente({
       )}
       {r.chamados && <ListaChamadosChat chamados={r.chamados} />}
       {r.intencao === "infraestrutura" && r.protocolo && <p className="mt-2 text-sm">Prioridade de SLA: <strong className="text-red-700">Urgente</strong>.</p>}
+      {r.protocolo && r.servico && r.intencao === "sistemas" && (
+        <p className="mt-2 text-sm text-gray-600">
+          Sistema: <strong>{r.servico.nome}</strong>
+        </p>
+      )}
       {r.protocolo && (
         <>
           <Protocolo numero={r.protocolo} />
@@ -227,13 +237,17 @@ function RespostaDoAgente({
       )}
       {pedeRP && <PedidoRP ativo={ativa} ocupado={ocupado} aoAbrir={(rp) => aoAcao("informar_rp", { rp })} />}
       {botoes.length > 0 && (
-        <div className={`mt-3 flex gap-2 ${botoes.every((b) => b.id === "responder") ? "flex-wrap" : "flex-col sm:flex-row"}`}>
+        <div className={`mt-3 flex gap-2 ${botoes.every((b) => emLinha(b.id)) ? "flex-wrap" : "flex-col sm:flex-row"}`}>
           {botoes.map((a) => (
             <button
               key={`${a.id}-${a.rotulo}`}
               type="button"
               disabled={!ativa || ocupado}
-              onClick={() => (a.id === "responder" ? aoEnviar(a.parametros?.texto ?? a.rotulo) : aoAcao(a.id))}
+              onClick={() =>
+                a.id === "responder"
+                  ? aoEnviar(a.parametros?.texto ?? a.rotulo)
+                  : aoAcao(a.id, a.id === "escolher_servico" ? { servico: a.parametros?.servico } : undefined)
+              }
               className={estiloBotao[a.id]}
             >
               {a.id === "solicitar_sincronizacao_car" && <RefreshCw className="size-4" aria-hidden />} {a.rotulo}
@@ -287,7 +301,7 @@ export function Chat() {
   }
 
   /** Executa um botão da conversa. Devolve o erro do campo (ex.: RP), ou null. */
-  async function acao(id: AcaoExecutavel, valores?: { rp?: string }): Promise<string | null> {
+  async function acao(id: AcaoExecutavel, valores?: ValoresAcao): Promise<string | null> {
     if (!conversaId.current || ocupado) return null;
     setOcupado(true);
     try {

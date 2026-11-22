@@ -5,8 +5,14 @@ import { ipDaRequisicao, permitir } from "@/lib/limite";
 
 const Entrada = z.object({
   conversaId: z.string().uuid(),
-  acao: z.enum(["informar_rp", "solicitar_sincronizacao_car", "falar_com_analista_car", "consultar_chamados"]),
-  valores: z.object({ rp: z.string().max(40).optional() }).optional(),
+  acao: z.enum(["escolher_servico", "informar_rp", "solicitar_sincronizacao_car", "falar_com_analista_car", "consultar_chamados"]),
+  valores: z
+    .object({
+      rp: z.string().max(40).optional(),
+      /** Opção escolhida em "em qual sistema/módulo?" (código do catálogo ou "outro"). */
+      servico: z.string().regex(/^[a-z0-9-]{2,40}$/).optional(),
+    })
+    .optional(),
 });
 
 /**

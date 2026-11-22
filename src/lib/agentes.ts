@@ -1,5 +1,6 @@
 import "server-only";
 import { modoDoSistema } from "./ambiente";
+import { situacaoCatalogo } from "./catalogo-repo";
 import { pingBanco } from "./chamados";
 import { TEMPO_LIMITE_IA_MS, iaConfigurada, modeloIA, obterUltimaChamadaIA } from "./ia";
 import { AGENTES, type IdAgente } from "./orquestracao";
@@ -21,7 +22,7 @@ const hora = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { timeZo
 export async function listarAgentes(): Promise<AgenteAoVivo[]> {
   const demonstracao = modoDoSistema() === "demonstracao";
   const ia = obterUltimaChamadaIA();
-  const banco = demonstracao ? null : await pingBanco();
+  const [banco, catalogo] = await Promise.all([demonstracao ? null : pingBanco(), situacaoCatalogo()]);
   const prazos = `urgente ${PRAZO_SLA_HORAS.urgente}h · alta ${PRAZO_SLA_HORAS.alta}h · média ${PRAZO_SLA_HORAS.media}h · baixa ${PRAZO_SLA_HORAS.baixa}h`;
 
   const estado: Record<IdAgente, Pick<AgenteAoVivo, "estado" | "detalhe">> = {
@@ -35,6 +36,13 @@ export async function listarAgentes(): Promise<AgenteAoVivo[]> {
     regras: iaConfigurada()
       ? { estado: "reserva", detalhe: `Sempre disponível. Assume se a IA falhar ou passar de ${TEMPO_LIMITE_IA_MS / 1000} s.` }
       : { estado: "ativo", detalhe: "Respondendo todas as mensagens (IA sem chave)." },
+    catalogo:
+      catalogo.fonte === "padrao_por_falha"
+        ? { estado: "falha", detalhe: "O banco não respondeu: o chat usa o catálogo padrão até ele voltar." }
+        : {
+            estado: "ativo",
+            detalhe: `${catalogo.ativos} serviço(s) ativo(s)${catalogo.fonte === "memoria" ? " (modo demonstração, em memória)" : ""}. A STI edita em Catálogo de Serviços.`,
+          },
     roteador: { estado: "ativo", detalhe: `Prazos do SLA: ${prazos}.` },
     chamados: demonstracao
       ? { estado: "ativo", detalhe: "Modo demonstração: chamados em memória, nada é salvo." }

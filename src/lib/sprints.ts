@@ -96,8 +96,8 @@ export const SPRINTS: Sprint[] = [
   {
     numero: 14,
     titulo: "Catálogo de serviços e intenções",
-    entrega: "Catálogo configurável pela STI (sinônimos, perguntas, ações, responsáveis, SLA) e intenções com tolerância a erros de digitação.",
-    status: "pendente",
+    entrega: "Catálogo configurável pela STI (sinônimos, perguntas, ações, responsáveis, SLA), erros de digitação tolerados e pergunta do sistema quando falta.",
+    status: "concluida",
   },
   {
     numero: 15,

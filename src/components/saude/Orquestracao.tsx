@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowDown,
+  BookOpen,
   Bot,
   CircleCheck,
   CircleMinus,
   CircleX,
   Info,
+  MessageCircleQuestion,
   Network,
   Play,
   RefreshCw,
@@ -26,7 +28,15 @@ import { SETORES } from "@/lib/setores";
 import type { EstadoPasso, PassoOrquestracao } from "@/app/api/orquestracao/simular/route";
 import type { Setor } from "@/types/chamado";
 
-const ICONE_AGENTE: Record<IdAgente, LucideIcon> = { ia: Bot, regras: Workflow, roteador: Route, chamados: Ticket, car: RefreshCw, protecoes: ShieldCheck };
+const ICONE_AGENTE: Record<IdAgente, LucideIcon> = {
+  ia: Bot,
+  regras: Workflow,
+  catalogo: BookOpen,
+  roteador: Route,
+  chamados: Ticket,
+  car: RefreshCw,
+  protecoes: ShieldCheck,
+};
 
 const ESTILO_AGENTE: Record<EstadoAgente, { rotulo: string; classe: string }> = {
   ativo: { rotulo: "Ativo", classe: "bg-green-100 text-green-800" },
@@ -51,6 +61,8 @@ const PERFIS_TESTE: { valor: Perfil; rotulo: string }[] = [
 ];
 
 const EXEMPLOS: { mensagem: string; perfil: Perfil }[] = [
+  { mensagem: "O sistema da fazenda está dando erro", perfil: "externo" },
+  { mensagem: "Não consigo entrar no SIGA", perfil: "externo" },
   { mensagem: "SISFLORA não funciona", perfil: "externo" },
   { mensagem: "Meu computador não liga", perfil: "servidor" },
   { mensagem: "Meu computador não liga", perfil: "externo" },
@@ -61,7 +73,7 @@ const EXEMPLOS: { mensagem: string; perfil: Perfil }[] = [
 interface Resultado {
   passos: PassoOrquestracao[];
   fonte: "ia" | "regras";
-  acao: "pop_car" | "orientar_externo" | "pedir_rp" | "abrir_chamado";
+  acao: "pop_car" | "orientar_externo" | "esclarecer_servico" | "pedir_rp" | "abrir_chamado";
   setor: Setor;
   resposta: string | null;
   ms: number;
@@ -69,7 +81,7 @@ interface Resultado {
   perfil: Perfil;
 }
 
-type IdNo = "usuario" | "ia" | "regras" | "roteador" | "pop_car" | "orientar_externo" | "pedir_rp" | "abrir_chamado";
+type IdNo = "usuario" | "ia" | "regras" | "catalogo" | "roteador" | "pop_car" | "orientar_externo" | "esclarecer_servico" | "pedir_rp" | "abrir_chamado";
 
 /** Caixa do diagrama. `destaque`: faz parte do caminho do último teste; `falhou`: a IA falhou e as regras assumiram. */
 function No({ icone: Icone, titulo, texto, destaque, falhou, apagado }: { icone: LucideIcon; titulo: string; texto: string; destaque: boolean; falhou?: boolean; apagado: boolean }) {
@@ -99,7 +111,7 @@ const Seta = ({ texto }: { texto?: string }) => (
 function Diagrama({ resultado }: { resultado: Resultado | null }) {
   const caminho = new Set<IdNo>();
   if (resultado) {
-    caminho.add("usuario").add("roteador").add(resultado.acao);
+    caminho.add("usuario").add("catalogo").add("roteador").add(resultado.acao);
     caminho.add(resultado.fonte === "ia" ? "ia" : "regras");
   }
   const iaFalhou = resultado?.passos.find((p) => p.etapa === "ia")?.estado === "falhou";
@@ -118,13 +130,18 @@ function Diagrama({ resultado }: { resultado: Resultado | null }) {
       </li>
       <li>
         <Seta />
-        <No icone={Route} titulo="Roteador de SLA" texto="O código decide setor e prioridade (prazos do SLA), nunca a IA." {...props("roteador")} />
+        <No icone={BookOpen} titulo="Catálogo de serviços" texto="Reconhece o sistema pelos sinônimos e expressões da STI, mesmo com erro de digitação." {...props("catalogo")} />
+      </li>
+      <li>
+        <Seta />
+        <No icone={Route} titulo="Roteador de SLA" texto="O código decide setor e prioridade pelo catálogo (prazos do SLA), nunca a IA." {...props("roteador")} />
       </li>
       <li>
         <Seta />
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <No icone={RefreshCw} titulo="POP do CAR" texto="Pedido de sincronização (simulação) ou analista da CSTI." {...props("pop_car")} />
           <No icone={Info} titulo="Orientar, sem chamado" texto="Equipamento ou internet do cidadão: não é atendido pela SEMA." {...props("orientar_externo")} />
+          <No icone={MessageCircleQuestion} titulo="Perguntar o sistema" texto="Sistema não dito (ou sem o módulo): pergunta com as opções do catálogo." {...props("esclarecer_servico")} />
           <No icone={Ticket} titulo="Pedir RP → GATI" texto="Hardware de usuário interno ou STI: só abre com o RP." {...props("pedir_rp")} />
           <No icone={Network} titulo="Abrir chamado" texto="CSTI, GATI, Infraestrutura ou Triagem N1." {...props("abrir_chamado")} />
         </div>

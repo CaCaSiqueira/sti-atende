@@ -1,4 +1,5 @@
 import type { Prioridade, Setor } from "../types/chamado";
+import type { ResumoServico } from "./catalogo";
 import type { Perfil } from "./perfil";
 import { exigeRPNaAbertura } from "./permissoes.ts";
 import type { Intencao } from "./roteamento";
@@ -11,7 +12,7 @@ import { PRAZO_SLA_HORAS } from "./sla.ts";
  * (/api/chat) e pelo "Testar a orquestração" da Saúde do Sistema: a demonstração nunca diverge do sistema.
  */
 
-export type TipoAcao = "pop_car" | "orientar_externo" | "pedir_rp" | "abrir_chamado";
+export type TipoAcao = "pop_car" | "orientar_externo" | "esclarecer_servico" | "pedir_rp" | "abrir_chamado";
 
 /**
  * Equipamento e internet do cidadão (usuário externo) não são da SEMA: não viram chamado.
@@ -38,7 +39,14 @@ export interface Acao {
   descricao: string;
 }
 
-export function decidirAcao(c: { intencao: Intencao; setor: Setor; prioridade: Prioridade }, perfil: Perfil | null): Acao {
+/**
+ * `servico` (catálogo): null = a mensagem fala de um sistema sem dizer qual; com `modulos` > 0, falta o módulo.
+ * Nos dois casos, num problema de sistema, pergunta antes de abrir o chamado. Ausente = sem catálogo.
+ */
+export function decidirAcao(
+  c: { intencao: Intencao; setor: Setor; prioridade: Prioridade; servico?: ResumoServico | null },
+  perfil: Perfil | null,
+): Acao {
   const base = { setor: c.setor, prioridade: c.prioridade, prazoHoras: PRAZO_SLA_HORAS[c.prioridade] };
   if (c.intencao === "pop_car") {
     return {
@@ -52,6 +60,15 @@ export function decidirAcao(c: { intencao: Intencao; setor: Setor; prioridade: P
       ...base,
       tipo: "orientar_externo",
       descricao: "Não abre chamado: equipamento e internet do cidadão não são atendidos pela SEMA. Orienta em linguagem simples.",
+    };
+  }
+  if (c.intencao === "sistemas" && (c.servico === null || (c.servico && c.servico.modulos > 0))) {
+    return {
+      ...base,
+      tipo: "esclarecer_servico",
+      descricao: c.servico
+        ? `Pergunta em qual módulo do ${c.servico.nome} (opções do catálogo) antes de abrir o chamado.`
+        : "Sistema ainda não confirmado: pergunta qual é, com as opções do catálogo, antes de abrir o chamado.",
     };
   }
   if (exigeRPNaAbertura(perfil, c.setor)) {
@@ -68,7 +85,12 @@ export function decidirAcao(c: { intencao: Intencao; setor: Setor; prioridade: P
 export const AGENTES = [
   { id: "ia", nome: "Assistente IA (Gemini)", papel: "Interpreta a mensagem e escreve a resposta ao usuário." },
   { id: "regras", nome: "Regras locais", papel: "Reserva automática: classifica por palavras-chave quando a IA falha, demora ou está sem chave." },
-  { id: "roteador", nome: "Roteador de SLA", papel: "Decide o setor e a prioridade. Quem decide é o código, nunca a IA." },
+  {
+    id: "catalogo",
+    nome: "Catálogo de serviços",
+    papel: "Reconhece o sistema, o equipamento ou a rede pelos sinônimos e expressões que a STI cadastra, mesmo com erro de digitação, e pergunta o que falta.",
+  },
+  { id: "roteador", nome: "Roteador de SLA", papel: "Decide o setor e a prioridade pelo catálogo (ou pela intenção). Quem decide é o código, nunca a IA." },
   { id: "chamados", nome: "Abertura de chamados", papel: "Grava o chamado, exige o RP em hardware de equipamento da SEMA e registra o histórico." },
   { id: "car", nome: "POP do CAR", papel: "Recebe pedidos de sincronização do CAR, 1 a cada 24h por solicitante." },
   { id: "protecoes", nome: "Proteções", papel: "Limite de tentativas por minuto e permissões por perfil em cada etapa." },

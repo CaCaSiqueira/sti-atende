@@ -7,6 +7,27 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Sprint 14: catálogo de serviços e intenções. Exige a migração `supabase/migrations/20261122150000_sprint14.sql`.
+
+### Adicionado
+
+- Catálogo de serviços (`catalogo_servicos`) com os 12 serviços iniciais: CAR, SIGA e seus 5 módulos, SIMLAM, SISFLORA,
+  SIGPAS, equipamento e rede. Para cada um: sinônimos, expressões populares, pergunta de esclarecimento, dados
+  obrigatórios, ações, integração, setor e equipe responsáveis, prioridade (SLA) e perfis que o veem como opção.
+- Tela **Catálogo de Serviços** (STI): editar, criar, desativar e testar o reconhecimento de uma frase.
+- Reconhecimento com tolerância a erros de digitação ("sisflroa", "siga licensiamento", "sis flora").
+- Pergunta de esclarecimento: "Em qual sistema?" quando o usuário não diz qual, e "Em qual módulo do SIGA?" quando falta o
+  módulo, com botões do catálogo; a resposta escrita vale como o botão.
+- Agente "Catálogo de serviços" e o passo "Perguntar o sistema" na Saúde do Sistema.
+
+### Alterado
+
+- Setor e prioridade passam a vir do catálogo (antes, só da intenção). A IA recebe o catálogo e indica o serviço; o código
+  confere e decide.
+- Problema de sistema sem o nome do sistema (ou o SIGA sem o módulo) pergunta antes de abrir o chamado. Antes, abria
+  direto na CSTI.
+- O chamado de sistema leva o nome do sistema no assunto e o serviço e o responsável na descrição.
+
 ## [1.9.0] - 2026-11-21
 
 Sprint 13: conversa com estado. Exige a migração `supabase/migrations/20261122120000_sprint13.sql`.

@@ -109,6 +109,7 @@ O perfil fica em `app_metadata` (só o servidor altera), com os valores `externo
 | `/chamados` | Meus Chamados (usuários) ou Consulta de Chamados (STI), com busca e, para a STI, filtros |
 | `/chamados/[id]` | Página do chamado: solução, dados, prints, histórico e, para a STI, Assumir e Status (com RP, print e nota de solução) |
 | `/chamados/novo` | Abertura manual com classificação automática, RP (hardware, usuário interno) e print do erro |
+| `/catalogo` | Catálogo de Serviços (STI): o que o agente reconhece e para onde encaminha, com teste do reconhecimento |
 | `/configuracoes` | Saúde do Sistema ao vivo (atualiza a cada 15s) + Plano de Entrega (STI) |
 | `/login` | Entrada com acesso rápido às contas de demonstração |
 
@@ -122,7 +123,9 @@ O perfil fica em `app_metadata` (só o servidor altera), com os valores `externo
 | Sistemas (SIGA: Responsabilização, Licenciamento, Hídrico, Fiscalização, Arrecadação; SIMLAM; SISFLORA; SIGPAS) / senha / "não consigo entrar" | CSTI | Média |
 | Não identificado | Triagem N1 | Baixa |
 
-As regras ficam em `src/lib/roteamento.ts` e casam palavras inteiras sem acento ("carregar" não dispara o CAR).
+Desde a Sprint 14, o setor e a prioridade vêm do **Catálogo de Serviços** (editável pela STI). As regras de
+`src/lib/roteamento.ts` continuam como reserva para a intenção e casam palavras inteiras sem acento ("carregar" não
+dispara o CAR).
 
 ## Modos de funcionamento
 
@@ -163,6 +166,24 @@ A conversa fica guardada no servidor (tabela `conversas`): o agente lembra o que
 - O usuário pode responder escrevendo: com o RP pendente, "o RP é 245871" vale como o campo preenchido. Outra frase é tratada como assunto novo.
 - **Auditoria** (tabela `auditoria_atendimento`): o que o agente entendeu, o que decidiu e o que executou ou recusou, sem o texto da mensagem.
 
+## Catálogo de serviços
+
+Tabela `catalogo_servicos`, editada pela STI em **Catálogo de Serviços** (`/catalogo`). Para cada serviço: nome, módulo de
+qual sistema, tipo (CAR, sistema, equipamento, rede), **sinônimos** e **expressões populares**, **pergunta de
+esclarecimento**, dados obrigatórios, **ações** que o agente pode oferecer, integração, **setor e equipe responsáveis**,
+**prioridade (SLA)**, para quais perfis aparece como opção, ordem e ativo.
+
+- **Reconhecimento** (`src/lib/catalogo.ts`): palavras inteiras, sem acento, e **tolerância a erros de digitação**
+  ("sisflroa" → SISFLORA, "siga licensiamento" → SIGA - Licenciamento, "sis flora" → SISFLORA). Palavras de até 4 letras
+  só valem exatas, e o nome sozinho não conta ("siga os passos" não é o SIGA). A IA recebe o catálogo e indica o serviço;
+  o código confere com o que o catálogo reconheceu sozinho.
+- **Pergunta de esclarecimento**: falou de um sistema sem dizer qual ("o sistema da fazenda está dando erro") → "Em qual
+  sistema?" com os sistemas ativos do perfil como botões e "Outro sistema". Citou o SIGA sem o módulo → "Em qual módulo do
+  SIGA?" com os 5 módulos e "Não sei o módulo". Responder escrevendo ("hidrico", "SIGA", "outro") vale como o botão.
+- O chamado leva o sistema no assunto ("SIGA - Licenciamento: ...") e o serviço e o responsável na descrição.
+- `GET/POST /api/catalogo`, `PUT /api/catalogo/[id]` e `POST /api/catalogo/testar` (só STI). Não há exclusão: desativar
+  tira o serviço do reconhecimento e dos botões. Uma edição vale no chat em até 30 segundos (cache por instância).
+
 ## Agentes e orquestração
 
 Em Configurações (só STI), a seção "Agentes e orquestração" mostra como uma mensagem do Assistente IA vira atendimento:
@@ -171,7 +192,8 @@ Em Configurações (só STI), a seção "Agentes e orquestração" mostra como u
 |---|---|
 | Assistente IA (Gemini) | Interpreta a mensagem e escreve a resposta (até 8 s) |
 | Regras locais | Reserva: assumem se a IA falhar, demorar ou estiver sem chave |
-| Roteador de SLA | Decide setor e prioridade (o código, nunca a IA) |
+| Catálogo de serviços | Reconhece o serviço (mesmo com erro de digitação) e pergunta o que falta |
+| Roteador de SLA | Decide setor e prioridade pelo catálogo (o código, nunca a IA) |
 | Abertura de chamados | Grava o chamado, exige RP em hardware de equipamento da SEMA, registra o histórico |
 | POP do CAR | Pedido de sincronização, 1 a cada 24h (simulação, sem integração) |
 | Proteções | Limite de tentativas e permissões por perfil |
@@ -179,7 +201,7 @@ Em Configurações (só STI), a seção "Agentes e orquestração" mostra como u
 - **Estado ao vivo** de cada agente (`GET /api/orquestracao`), com a atividade do chat nos últimos 7 dias (quantos a IA interpretou, quantos ficaram com as regras, por setor).
 - **Diagrama** do fluxo, com o caminho do último teste destacado.
 - **Testar a orquestração** (`POST /api/orquestracao/simular`): passa a mensagem pela IA de verdade e pelo mesmo caminho do chat, simulando o perfil escolhido, mas **não cria chamado**. Limite de 10 testes por minuto.
-- A decisão final (POP do CAR, orientar o cidadão sem chamado, pedir RP ou abrir chamado) fica em `src/lib/orquestracao.ts` e é a mesma usada pelo chat: a demonstração não diverge do sistema.
+- A decisão final (POP do CAR, orientar o cidadão sem chamado, perguntar o sistema, pedir RP ou abrir chamado) fica em `src/lib/orquestracao.ts` e é a mesma usada pelo chat: a demonstração não diverge do sistema.
 
 ## Saúde do sistema
 
@@ -216,7 +238,7 @@ src/types/       tipos compartilhados
 | 11 | Agentes e orquestração na Saúde do Sistema (estado ao vivo, diagrama e teste) | 1.7.0 | ✅ |
 | 12 | Equipamento e internet do cidadão: orientação em linguagem simples, sem chamado | 1.8.0 | ✅ |
 | 13 | Conversa com estado: resposta estruturada, ações oferecidas pelo servidor, auditoria | 1.9.0 | ✅ |
-| 14 | Catálogo de serviços configurável e intenções com tolerância a erros | — | Planejada |
+| 14 | Catálogo de serviços configurável, intenções com tolerância a erros e pergunta do sistema | 1.10.0 | ✅ |
 | 15 | Fluxo do CAR (pendências ou mensagem de erro, número do CAR, regra por cadastro) | — | Planejada |
 | 16 | Base de conhecimento e chamado preparado com confirmação | — | Planejada |
 

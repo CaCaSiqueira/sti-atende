@@ -72,7 +72,23 @@ const REGRAS: Regra[] = [
     setor: "CSTI",
     prioridade: "media",
     // Termos genéricos de sistema (depois de rede e hardware: "não consigo acessar a internet" é rede).
-    termos: ["sistema", "travou", "senha", "login", "acesso negado", "nao consigo entrar", "nao consigo acessar", "nao consigo logar"],
+    // Sem o nome do sistema, o atendimento pergunta qual é (catálogo de serviços).
+    termos: [
+      "sistema",
+      "travou",
+      "senha",
+      "login",
+      "acesso negado",
+      "nao consigo entrar",
+      "nao consigo acessar",
+      "nao consigo logar",
+      "nao atualiza",
+      "nao aparece",
+      "nao aparecem",
+      "dando erro",
+      "deu erro",
+      "mensagem de erro",
+    ],
   },
 ];
 

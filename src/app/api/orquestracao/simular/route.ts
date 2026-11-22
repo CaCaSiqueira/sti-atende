@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { sessaoDaApi } from "@/lib/auth";
+import { montarEsclarecimento, resumoServico } from "@/lib/catalogo";
+import { carregarCatalogo } from "@/lib/catalogo-repo";
 import { analisarMensagem, iaConfigurada, modeloIA, TEMPO_LIMITE_IA_MS } from "@/lib/ia";
 import { ipDaRequisicao, permitir } from "@/lib/limite";
 import { decidirAcao, orientacaoExterno } from "@/lib/orquestracao";
@@ -15,7 +17,7 @@ const Entrada = z.object({
 export type EstadoPasso = "ok" | "falhou" | "sem_chave" | "usado" | "reserva";
 
 export interface PassoOrquestracao {
-  etapa: "ia" | "regras" | "roteador" | "acao";
+  etapa: "ia" | "regras" | "catalogo" | "roteador" | "acao";
   titulo: string;
   estado: EstadoPasso;
   detalhe: string;
@@ -41,9 +43,11 @@ export async function POST(req: Request) {
 
     const { mensagem, perfil } = entrada.data;
     const inicio = performance.now();
-    const analise = await analisarMensagem(mensagem);
+    const catalogo = await carregarCatalogo();
+    const analise = await analisarMensagem(mensagem, catalogo);
     const ms = Math.round(performance.now() - inicio);
-    const acao = decidirAcao(analise, perfil);
+    const acao = decidirAcao({ ...analise, servico: resumoServico(catalogo, analise.servico, perfil) }, perfil);
+    const esclarecimento = acao.tipo === "esclarecer_servico" ? montarEsclarecimento(catalogo, analise.servico, perfil) : null;
 
     const ia: PassoOrquestracao = !iaConfigurada()
       ? { etapa: "ia", titulo: "Assistente IA", estado: "sem_chave", detalhe: "Sem chave do Gemini: a mensagem foi direto para as regras locais." }
@@ -70,22 +74,44 @@ export async function POST(req: Request) {
             estado: "reserva",
             detalhe: analise.termo ? `De reserva. Também reconheceram "${analise.termo}" (rede de segurança da IA).` : "De reserva: não precisaram agir.",
           };
+    const passoCatalogo: PassoOrquestracao = analise.servico
+      ? {
+          etapa: "catalogo",
+          titulo: "Catálogo de serviços",
+          estado: "ok",
+          detalhe: `Serviço: ${analise.servico.nome}${analise.aproximado ? " (reconhecido mesmo com erro de digitação)" : ""}. Responsável: ${SETORES[analise.servico.setor].sigla}${analise.servico.equipe ? ` · ${analise.servico.equipe}` : ""}.`,
+        }
+      : {
+          etapa: "catalogo",
+          titulo: "Catálogo de serviços",
+          estado: analise.intencao === "sistemas" ? "ok" : "reserva",
+          detalhe:
+            analise.intencao === "sistemas"
+              ? "Fala de um sistema, mas não diz qual: o catálogo fornece a pergunta e as opções."
+              : "Nenhum serviço do catálogo citado: vale a intenção.",
+        };
     const roteador: PassoOrquestracao = {
       etapa: "roteador",
       titulo: "Roteador de SLA",
       estado: "ok",
-      detalhe: `Intenção "${analise.intencao}" → ${SETORES[analise.setor].sigla}, prioridade ${PRIORIDADES[analise.prioridade].rotulo.toLowerCase()}, prazo de ${acao.prazoHoras}h.`,
+      detalhe: `${analise.servico ? `Pelo catálogo (${analise.servico.nome})` : `Intenção "${analise.intencao}"`} → ${SETORES[analise.setor].sigla}, prioridade ${PRIORIDADES[analise.prioridade].rotulo.toLowerCase()}, prazo de ${acao.prazoHoras}h.`,
     };
     const passoAcao: PassoOrquestracao = { etapa: "acao", titulo: "Ação", estado: "ok", detalhe: acao.descricao };
 
     return Response.json({
-      passos: [ia, regras, roteador, passoAcao],
+      passos: [ia, regras, passoCatalogo, roteador, passoAcao],
       fonte: analise.fonte,
       acao: acao.tipo,
       setor: analise.setor,
       intencao: analise.intencao,
       // O que o usuário veria: a orientação fixa (cidadão) ou o texto da IA; com as regras, o texto padrão do setor.
-      resposta: acao.tipo === "orientar_externo" ? orientacaoExterno(analise.setor) : analise.resposta,
+      resposta:
+        acao.tipo === "orientar_externo"
+          ? orientacaoExterno(analise.setor)
+          : esclarecimento
+            ? `${esclarecimento.pergunta} Opções: ${esclarecimento.opcoes.map((o) => o.rotulo).join(" · ")}.`
+            : analise.resposta,
+      servico: analise.servico ? { id: analise.servico.id, nome: analise.servico.nome } : null,
       ms,
     });
   } catch (e) {

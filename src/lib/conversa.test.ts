@@ -1,6 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CONTEXTO_INICIAL, acaoOferecida, etapaParaDecisao, pedeConsultaDeChamados, rpNaMensagem, type ContextoConversa } from "./conversa.ts";
+import { CATALOGO_PADRAO, montarEsclarecimento, resumoServico, type Servico } from "./catalogo.ts";
+import {
+  CONTEXTO_INICIAL,
+  acaoOferecida,
+  etapaParaDecisao,
+  pedeConsultaDeChamados,
+  respostaDeEscolha,
+  rpNaMensagem,
+  type ContextoConversa,
+} from "./conversa.ts";
 import { decidirAcao } from "./orquestracao.ts";
 import { classificar } from "./roteamento.ts";
 
@@ -61,4 +70,61 @@ test("reconhece pedido de consulta dos chamados", () => {
   assert.equal(pedeConsultaDeChamados("quero ver meus chamados"), true);
   assert.equal(pedeConsultaDeChamados("qual o status do meu chamado?"), true);
   assert.equal(pedeConsultaDeChamados("Meu computador não liga"), false);
+});
+
+/** Etapa com o catálogo, como no atendimento: serviço identificado (ou não) → decisão → pergunta. */
+const etapaCatalogo = (servico: Servico | null, perfil: "externo" | "servidor" | "sti", frase = "o sistema está dando erro") => {
+  const c = servico ? { intencao: servico.intencao, setor: servico.setor, prioridade: servico.prioridade } : classificar(frase);
+  const acao = decidirAcao({ ...c, servico: resumoServico(CATALOGO_PADRAO, servico, perfil) }, perfil);
+  return etapaParaDecisao(acao, { ...c, assunto: frase, resposta: null, fonte: "regras", servico }, frase, montarEsclarecimento(CATALOGO_PADRAO, servico, perfil));
+};
+const doCatalogo = (sid: string) => CATALOGO_PADRAO.find((s) => s.id === sid)!;
+
+test("sistema não dito: pergunta qual, com botões do catálogo (uma pergunta por vez)", () => {
+  const e = etapaCatalogo(null, "externo");
+  assert.equal(e.contexto.estado, "aguardando_servico");
+  assert.equal(e.contexto.esclarecendo, "sistema");
+  assert.ok(e.contexto.acoes.every((a) => a.id === "escolher_servico"));
+  assert.deepEqual(e.contexto.acoes.map((a) => a.parametros?.servico), ["car", "siga", "simlam", "sisflora", "outro"]);
+  assert.match(e.texto, /Em qual sistema/);
+});
+
+test("SIGA sem módulo: pergunta o módulo", () => {
+  const e = etapaCatalogo(doCatalogo("siga"), "externo", "não consigo entrar no SIGA");
+  assert.equal(e.contexto.esclarecendo, "siga");
+  assert.equal(e.contexto.acoes.length, 6);
+  assert.equal(e.texto, "Em qual módulo do SIGA?");
+});
+
+test("escolha só vale entre as opções oferecidas", () => {
+  const e = etapaCatalogo(null, "externo");
+  assert.ok(acaoOferecida(e.contexto, "escolher_servico", "simlam"));
+  assert.equal(acaoOferecida(e.contexto, "escolher_servico", "sigpas"), null, "SIGPAS não é opção para o usuário externo");
+  assert.equal(acaoOferecida(e.contexto, "escolher_servico", undefined), null);
+});
+
+test("resposta escrita à pergunta: nome do botão, módulo, erro de digitação, 'outro' e 'não sei'", () => {
+  const sistema = etapaCatalogo(null, "externo").contexto;
+  assert.deepEqual(respostaDeEscolha(sistema, "SIGA", CATALOGO_PADRAO), { servico: "siga" });
+  assert.deepEqual(respostaDeEscolha(sistema, "é no sisflroa", CATALOGO_PADRAO), { servico: "sisflora" });
+  assert.deepEqual(respostaDeEscolha(sistema, "licenciamento", CATALOGO_PADRAO), { servico: "siga-licenciamento" }, "módulo do sistema oferecido");
+  assert.deepEqual(respostaDeEscolha(sistema, "outro", CATALOGO_PADRAO), { servico: "outro" });
+  const modulo = etapaCatalogo(doCatalogo("siga"), "externo", "não consigo entrar no SIGA").contexto;
+  assert.deepEqual(respostaDeEscolha(modulo, "Hídrico", CATALOGO_PADRAO), { servico: "siga-hidrico" });
+  assert.deepEqual(respostaDeEscolha(modulo, "não sei", CATALOGO_PADRAO), { servico: "siga" });
+});
+
+test("durante a pergunta: outro assunto é assunto novo; resposta vaga pergunta de novo", () => {
+  const sistema = etapaCatalogo(null, "servidor").contexto;
+  assert.equal(respostaDeEscolha(sistema, "esquece, minha impressora não imprime", CATALOGO_PADRAO), null);
+  assert.equal(respostaDeEscolha(sistema, "hmm", CATALOGO_PADRAO), "repetir");
+  assert.equal(respostaDeEscolha(sistema, "preciso de ajuda com uma coisa que aconteceu ontem no setor de protocolo", CATALOGO_PADRAO), null);
+  assert.equal(respostaDeEscolha(CONTEXTO_INICIAL, "SIGA", CATALOGO_PADRAO), null, "sem pergunta em aberto, não é escolha");
+});
+
+test("CAR: só os botões que a STI deixou ligados no catálogo", () => {
+  const soAnalista = { ...doCatalogo("car"), acoes: ["falar_com_analista_car" as const] };
+  const e = etapaCatalogo(soAnalista, "externo", "Erro no CAR");
+  assert.deepEqual(e.contexto.acoes.map((a) => a.id), ["falar_com_analista_car"]);
+  assert.equal(e.aviso, null, "sem o botão de sincronizar, sem o aviso de 24h");
 });
