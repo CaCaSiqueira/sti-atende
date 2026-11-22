@@ -25,6 +25,8 @@ export interface NovoChamado {
   rpEquipamento?: string;
   solicitante?: string;
   solicitanteId?: string;
+  /** Sistema afetado (serviço do catálogo). */
+  servicoId?: string | null;
 }
 
 export interface MudancasChamado {
@@ -66,6 +68,7 @@ interface LinhaChamado {
   rp_equipamento: string | null;
   interno: boolean;
   solucao: string | null;
+  servico_id: string | null;
   chamado_anexos: { count: number }[];
 }
 
@@ -87,7 +90,7 @@ interface LinhaEvento {
 }
 
 const COLUNAS =
-  "id, assunto, descricao, solicitante, solicitante_id, setor, responsavel, responsavel_id, status, prioridade, aberto_em, resolvido_em, rp_equipamento, interno, solucao, chamado_anexos(count)";
+  "id, assunto, descricao, solicitante, solicitante_id, setor, responsavel, responsavel_id, status, prioridade, aberto_em, resolvido_em, rp_equipamento, interno, solucao, servico_id, chamado_anexos(count)";
 
 type Registro = Omit<ChamadoDetalhe, "anexos" | "eventos"> & { origem?: "chat" | "manual"; classificadoPor?: "ia" | "regras" | "usuario" };
 type NovoEvento = Pick<EventoChamado, "tipo"> & Partial<Pick<EventoChamado, "status" | "detalhe">>;
@@ -108,6 +111,7 @@ const mapear = (l: LinhaChamado): Registro => ({
   rpEquipamento: l.rp_equipamento,
   interno: l.interno,
   solucao: l.solucao,
+  servicoId: l.servico_id ?? null,
   totalAnexos: l.chamado_anexos?.[0]?.count ?? 0,
 });
 
@@ -142,23 +146,27 @@ const paraLista = (c: Registro): Chamado => ({
   rpEquipamento: c.rpEquipamento,
   interno: c.interno,
   totalAnexos: c.totalAnexos,
+  servicoId: c.servicoId,
 });
 
 // ---------- Fallback em memória ----------
 const horasAtras = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
-const exemplo = (c: Omit<Registro, "descricao" | "solicitanteId" | "responsavelId" | "totalAnexos" | "solucao"> & { solucao?: string }): Registro => ({
+const exemplo = (
+  c: Omit<Registro, "descricao" | "solicitanteId" | "responsavelId" | "totalAnexos" | "solucao" | "servicoId"> & { solucao?: string; servicoId?: string },
+): Registro => ({
   descricao: null,
   solicitanteId: null,
   responsavelId: null,
   totalAnexos: 0,
   solucao: null,
+  servicoId: null,
   ...c,
 });
 const EXEMPLOS_INICIAIS: Registro[] = [
-  exemplo({ id: "INC-0492", assunto: "Erro de sincronização CAR", solicitante: "João Henrique", setor: "CSTI", responsavel: "Thiago Andrade", status: "em_analise", prioridade: "media", abertoEm: horasAtras(5), resolvidoEm: null, rpEquipamento: null, interno: false }),
+  exemplo({ id: "INC-0492", servicoId: "car", assunto: "Erro de sincronização CAR", solicitante: "João Henrique", setor: "CSTI", responsavel: "Thiago Andrade", status: "em_analise", prioridade: "media", abertoEm: horasAtras(5), resolvidoEm: null, rpEquipamento: null, interno: false }),
   exemplo({ id: "INC-0491", assunto: "Monitor piscando / cabo quebrado", solicitante: "Maria Cristina", setor: "GATI", responsavel: "Pitagoras", status: "resolvido", prioridade: "baixa", abertoEm: horasAtras(24), resolvidoEm: horasAtras(2), rpEquipamento: "245871", interno: true, solucao: "Cabo HDMI substituído e monitor testado com a servidora." }),
   exemplo({ id: "REQ-0102", assunto: "Queda de internet no setor", solicitante: "Carina B. Siqueira", setor: "INFRA", responsavel: "Jadiael", status: "em_analise", prioridade: "urgente", abertoEm: horasAtras(6), resolvidoEm: null, rpEquipamento: null, interno: true }),
-  exemplo({ id: "INC-0490", assunto: "SIGPAS não carrega relatório de licenças", solicitante: "Ana Paula", setor: "CSTI", responsavel: null, status: "aberto", prioridade: "alta", abertoEm: horasAtras(20), resolvidoEm: null, rpEquipamento: null, interno: true }),
+  exemplo({ id: "INC-0490", servicoId: "sigpas", assunto: "SIGPAS não carrega relatório de licenças", solicitante: "Ana Paula", setor: "CSTI", responsavel: null, status: "aberto", prioridade: "alta", abertoEm: horasAtras(20), resolvidoEm: null, rpEquipamento: null, interno: true }),
   exemplo({ id: "INC-0489", assunto: "Impressora do protocolo sem toner", solicitante: "Roberto Lima", setor: "GATI", responsavel: "Fornecedor externo", status: "aguardando_terceiros", prioridade: "media", abertoEm: horasAtras(48), resolvidoEm: null, rpEquipamento: "198430", interno: true }),
 ];
 
@@ -303,6 +311,7 @@ export async function criarChamado(novo: NovoChamado): Promise<Chamado> {
       rpEquipamento: novo.rpEquipamento ?? null,
       interno: novo.interno,
       solucao: null,
+      servicoId: novo.servicoId ?? null,
       totalAnexos: 0,
       origem: novo.origem,
       classificadoPor: novo.classificadoPor,
@@ -322,6 +331,7 @@ export async function criarChamado(novo: NovoChamado): Promise<Chamado> {
       classificado_por: novo.classificadoPor,
       interno: novo.interno,
       ...(novo.rpEquipamento ? { rp_equipamento: novo.rpEquipamento } : {}),
+      ...(novo.servicoId ? { servico_id: novo.servicoId } : {}),
       ...(novo.solicitante ? { solicitante: novo.solicitante.slice(0, 120) } : {}),
       ...(novo.solicitanteId ? { solicitante_id: novo.solicitanteId } : {}),
     })

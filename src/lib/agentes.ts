@@ -1,13 +1,14 @@
 import "server-only";
 import { modoDoSistema } from "./ambiente";
 import { situacaoCatalogo } from "./catalogo-repo";
+import { situacaoConhecimento } from "./conhecimento-repo";
 import { pingBanco } from "./chamados";
 import { TEMPO_LIMITE_IA_MS, iaConfigurada, modeloIA, obterUltimaChamadaIA } from "./ia";
 import { AGENTES, type IdAgente } from "./orquestracao";
 import { PRAZO_SLA_HORAS } from "./sla";
 
 /** Estado de cada agente, para a Saúde do Sistema. */
-export type EstadoAgente = "ativo" | "reserva" | "simulacao" | "falha" | "nao_configurado";
+export type EstadoAgente = "ativo" | "reserva" | "simulacao" | "falha" | "nao_configurado" | "vazio";
 
 export interface AgenteAoVivo {
   id: IdAgente;
@@ -22,7 +23,7 @@ const hora = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { timeZo
 export async function listarAgentes(): Promise<AgenteAoVivo[]> {
   const demonstracao = modoDoSistema() === "demonstracao";
   const ia = obterUltimaChamadaIA();
-  const [banco, catalogo] = await Promise.all([demonstracao ? null : pingBanco(), situacaoCatalogo()]);
+  const [banco, catalogo, conhecimento] = await Promise.all([demonstracao ? null : pingBanco(), situacaoCatalogo(), situacaoConhecimento()]);
   const prazos = `urgente ${PRAZO_SLA_HORAS.urgente}h · alta ${PRAZO_SLA_HORAS.alta}h · média ${PRAZO_SLA_HORAS.media}h · baixa ${PRAZO_SLA_HORAS.baixa}h`;
 
   const estado: Record<IdAgente, Pick<AgenteAoVivo, "estado" | "detalhe">> = {
@@ -44,6 +45,11 @@ export async function listarAgentes(): Promise<AgenteAoVivo[]> {
             detalhe: `${catalogo.ativos} serviço(s) ativo(s)${catalogo.fonte === "memoria" ? " (modo demonstração, em memória)" : ""}. A STI edita em Catálogo de Serviços.`,
           },
     roteador: { estado: "ativo", detalhe: `Prazos do SLA: ${prazos}.` },
+    conhecimento: conhecimento.falhou
+      ? { estado: "falha", detalhe: "O banco não respondeu: o agente segue sem procedimentos (vai direto ao resumo do chamado)." }
+      : conhecimento.ativos
+        ? { estado: "ativo", detalhe: `${conhecimento.ativos} procedimento(s) oficial(is) ativo(s). A STI edita em Base de Conhecimento.` }
+        : { estado: "vazio", detalhe: "Nenhum procedimento cadastrado ainda: o agente vai direto ao resumo do chamado." },
     chamados: demonstracao
       ? { estado: "ativo", detalhe: "Modo demonstração: chamados em memória, nada é salvo." }
       : banco?.ok

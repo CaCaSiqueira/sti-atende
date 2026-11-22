@@ -1,5 +1,14 @@
 import type { Prioridade, Setor } from "../types/chamado";
 import { identificarServico, OUTRO_SISTEMA, prepararTexto, type Esclarecimento, type Servico } from "./catalogo.ts";
+import {
+  RESPOSTA_CANCELA,
+  RESPOSTA_CONFIRMA,
+  RESPOSTA_NAO_RESOLVEU,
+  RESPOSTA_RESOLVEU,
+  RESPOSTA_SEM_MENSAGEM,
+  type ChamadoPreparado,
+} from "./chamado-preparado.ts";
+import type { Procedimento } from "./conhecimento.ts";
 import type { EstadoSync } from "./integracao-car";
 import { classificar, normalizar, type Intencao } from "./roteamento.ts";
 import { orientacaoExterno, type Acao } from "./orquestracao.ts";
@@ -11,7 +20,16 @@ import { SETORES } from "./setores.ts";
  * o navegador apenas exibe o texto, os campos pendentes e os botões que recebe.
  */
 
-export type EstadoConversa = "livre" | "aguardando_servico" | "aguardando_rp" | "pop_car" | "orientado" | "concluido";
+export type EstadoConversa =
+  | "livre"
+  | "aguardando_servico"
+  | "aguardando_rp"
+  | "aguardando_erro"
+  | "procedimento"
+  | "confirmando"
+  | "pop_car"
+  | "orientado"
+  | "concluido";
 
 /** Ações reais que o servidor sabe executar. Botão sem ação real não existe. */
 export type IdAcao =
@@ -20,6 +38,13 @@ export type IdAcao =
   | "solicitar_sincronizacao_car"
   | "falar_com_analista_car"
   | "consultar_chamados"
+  | "informar_mensagem_erro"
+  | "sem_mensagem_erro"
+  | "procedimento_resolveu"
+  | "procedimento_nao_resolveu"
+  | "complementar_chamado"
+  | "confirmar_chamado"
+  | "cancelar_chamado"
   | "responder";
 
 export interface AcaoDisponivel {
@@ -27,8 +52,11 @@ export interface AcaoDisponivel {
   rotulo: string;
   /** Parâmetros fixos (ex.: o texto de uma resposta pronta, o serviço escolhido). */
   parametros?: Record<string, string>;
-  /** Campo que o usuário preenche antes de executar. */
-  requer?: "rp";
+  /**
+   * Campo que o usuário preenche antes de executar. Ações com campo não viram botão: o RP tem campo próprio;
+   * a mensagem de erro e o complemento do resumo são escritos na caixa de mensagem do chat.
+   */
+  requer?: "rp" | "mensagem_erro" | "texto";
 }
 
 export interface CampoPendente {
@@ -63,6 +91,10 @@ export interface RespostaAgente {
   protocolo: string | null;
   resultadoSync?: ResultadoSyncCar;
   chamados?: ResumoChamado[];
+  /** Procedimento oficial oferecido (base de conhecimento). */
+  procedimento?: Pick<Procedimento, "titulo" | "passos" | "fonte">;
+  /** Resumo do chamado para o usuário confirmar antes da abertura. */
+  resumo?: ChamadoPreparado;
 }
 
 export interface ServicoNaConversa {
@@ -86,6 +118,23 @@ export interface ContextoConversa {
   acoes: AcaoDisponivel[];
   /** Chamado aberto nesta etapa: repetir o clique devolve o mesmo, sem duplicar. */
   protocolo?: string | null;
+  // Chamado preparado (Sprint 16)
+  /** Mensagem de erro que o usuário escreveu (copiada, nunca inventada). */
+  mensagemErro?: string | null;
+  /** Já perguntou a mensagem de erro (não pergunta de novo). */
+  perguntouErro?: boolean;
+  /** RP informado (equipamento), guardado até a confirmação. */
+  rp?: string | null;
+  /** O que o usuário acrescentou durante o resumo. */
+  complementos?: string[];
+  /** Procedimentos já oferecidos nesta conversa (não oferece de novo). */
+  tentados?: string[];
+  /** Procedimento oferecido agora. */
+  procedimentoAtual?: string | null;
+  /** O que já foi tentado, em texto, para o resumo e o chamado. */
+  tentativas?: string[];
+  /** Resumo mostrado ao usuário: é exatamente o que vira chamado ao confirmar. */
+  preparado?: ChamadoPreparado | null;
 }
 
 export const CONTEXTO_INICIAL: ContextoConversa = { estado: "livre", acoes: [] };
@@ -191,13 +240,108 @@ export function etapaParaDecisao(
         pendentes: [CAMPO_RP],
       };
     case "abrir_chamado":
+      // Não abre na hora: o atendimento pergunta a mensagem de erro (sistemas), procura um procedimento oficial
+      // e mostra o resumo para o usuário confirmar (prepararChamado, em lib/atendimento.ts).
       return {
-        contexto: { ...base, estado: "concluido", acoes: [ACAO_CONSULTAR] },
+        contexto: { ...base, estado: "livre", acoes: [] },
         texto: analise.resposta ?? TEXTO_PADRAO[analise.intencao],
         aviso: null,
         pendentes: [],
       };
   }
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Chamado preparado: mensagem de erro → procedimento oficial → resumo → confirmar
+// ---------------------------------------------------------------------------------------------------------
+
+export const TEXTO_PERGUNTA_ERRO = "Aparece alguma mensagem de erro na tela? Escreva o que aparece. Se quiser, anexe um print.";
+export const TEXTO_PROCEDIMENTO = "Encontrei um procedimento oficial para isso. Tente estes passos:";
+export const TEXTO_RESUMO = "Confira o resumo antes de eu abrir o chamado. Se quiser acrescentar algo, escreva abaixo.";
+
+export const ACAO_SEM_MENSAGEM: AcaoDisponivel = { id: "sem_mensagem_erro", rotulo: "Não aparece mensagem" };
+const ACAO_INFORMAR_ERRO: AcaoDisponivel = { id: "informar_mensagem_erro", rotulo: "Enviar a mensagem de erro", requer: "mensagem_erro" };
+const ACAO_RESOLVEU: AcaoDisponivel = { id: "procedimento_resolveu", rotulo: "Resolveu" };
+const ACAO_NAO_RESOLVEU: AcaoDisponivel = { id: "procedimento_nao_resolveu", rotulo: "Não resolveu" };
+const ACAO_CONFIRMAR: AcaoDisponivel = { id: "confirmar_chamado", rotulo: "Confirmar e abrir chamado" };
+const ACAO_CANCELAR: AcaoDisponivel = { id: "cancelar_chamado", rotulo: "Cancelar" };
+const ACAO_COMPLEMENTAR: AcaoDisponivel = { id: "complementar_chamado", rotulo: "Acrescentar ao resumo", requer: "texto" };
+
+interface Etapa {
+  contexto: ContextoConversa;
+  texto: string;
+  procedimento?: RespostaAgente["procedimento"];
+  resumo?: ChamadoPreparado;
+}
+
+/** Problema de sistema: pergunta a mensagem de erro uma vez, se o usuário ainda não a escreveu. */
+export const precisaPerguntarErro = (c: ContextoConversa) => c.intencao === "sistemas" && !c.perguntouErro && !c.mensagemErro;
+
+export function etapaPerguntaErro(c: ContextoConversa): Etapa {
+  return { contexto: { ...c, estado: "aguardando_erro", acoes: [ACAO_SEM_MENSAGEM, ACAO_INFORMAR_ERRO] }, texto: TEXTO_PERGUNTA_ERRO };
+}
+
+export function etapaProcedimento(c: ContextoConversa, p: Procedimento): Etapa {
+  return {
+    contexto: { ...c, estado: "procedimento", procedimentoAtual: p.id, acoes: [ACAO_RESOLVEU, ACAO_NAO_RESOLVEU] },
+    texto: TEXTO_PROCEDIMENTO,
+    procedimento: { titulo: p.titulo, passos: p.passos, fonte: p.fonte },
+  };
+}
+
+export function etapaResumo(c: ContextoConversa, preparado: ChamadoPreparado): Etapa {
+  return {
+    contexto: { ...c, estado: "confirmando", preparado, procedimentoAtual: null, acoes: [ACAO_CONFIRMAR, ACAO_CANCELAR, ACAO_COMPLEMENTAR] },
+    texto: TEXTO_RESUMO,
+    resumo: preparado,
+  };
+}
+
+/** A frase cita outro serviço do catálogo (ou pede a lista de chamados): é assunto novo. */
+function ehOutroAssunto(c: ContextoConversa, mensagem: string, catalogo: Servico[]): boolean {
+  if (pedeConsultaDeChamados(mensagem)) return true;
+  const achado = identificarServico(mensagem, catalogo);
+  if (!achado || !c.servico) return Boolean(achado && !c.servico && c.intencao !== achado.servico.intencao);
+  const atual = catalogo.find((s) => s.id === c.servico?.id);
+  // O mesmo sistema, o sistema principal dele ou outro módulo do mesmo sistema: é detalhe, não assunto novo.
+  const parente =
+    achado.servico.id === c.servico.id ||
+    achado.servico.grupo === c.servico.id ||
+    atual?.grupo === achado.servico.id ||
+    (atual?.grupo != null && atual.grupo === achado.servico.grupo);
+  return !parente;
+}
+
+/**
+ * Resposta escrita nas etapas do chamado preparado:
+ * - mensagem de erro: "não aparece" vale como o botão; o resto é a mensagem (copiada como foi escrita);
+ * - procedimento: "resolveu" / "não resolveu";
+ * - resumo: "sim" confirma, "não" cancela; outro texto é acrescentado ao resumo.
+ * Null quando é assunto novo (cita outro serviço) ou não há etapa do chamado em aberto.
+ */
+export function respostaDoChamado(
+  c: ContextoConversa,
+  mensagem: string,
+  catalogo: Servico[],
+): { acao: Exclude<IdAcao, "responder">; valores?: { mensagemErro?: string; texto?: string } } | null {
+  const t = prepararTexto(mensagem);
+  if (c.estado === "aguardando_erro") {
+    if (RESPOSTA_SEM_MENSAGEM.test(t)) return { acao: "sem_mensagem_erro" };
+    if (ehOutroAssunto(c, mensagem, catalogo)) return null;
+    return { acao: "informar_mensagem_erro", valores: { mensagemErro: mensagem.trim().replace(/^["“'‘]|["”'’]$/g, "").slice(0, 500) } };
+  }
+  if (c.estado === "procedimento") {
+    if (RESPOSTA_RESOLVEU.test(t)) return { acao: "procedimento_resolveu" };
+    if (RESPOSTA_NAO_RESOLVEU.test(t)) return { acao: "procedimento_nao_resolveu" };
+    return null;
+  }
+  if (c.estado === "confirmando") {
+    if (RESPOSTA_CONFIRMA.test(t)) return { acao: "confirmar_chamado" };
+    if (RESPOSTA_CANCELA.test(t)) return { acao: "cancelar_chamado" };
+    if (ehOutroAssunto(c, mensagem, catalogo)) return null;
+    return { acao: "complementar_chamado", valores: { texto: mensagem.trim().slice(0, 1000) } };
+  }
+  return null;
 }
 
 /**

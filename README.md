@@ -110,6 +110,7 @@ O perfil fica em `app_metadata` (só o servidor altera), com os valores `externo
 | `/chamados/[id]` | Página do chamado: solução, dados, prints, histórico e, para a STI, Assumir e Status (com RP, print e nota de solução) |
 | `/chamados/novo` | Abertura manual com classificação automática, RP (hardware, usuário interno) e print do erro |
 | `/catalogo` | Catálogo de Serviços (STI): o que o agente reconhece e para onde encaminha, com teste do reconhecimento |
+| `/conhecimento` | Base de Conhecimento (STI): procedimentos oficiais que o agente oferece antes do chamado, com teste |
 | `/configuracoes` | Saúde do Sistema ao vivo (atualiza a cada 15s) + Plano de Entrega (STI) |
 | `/login` | Entrada com acesso rápido às contas de demonstração |
 
@@ -164,7 +165,29 @@ A conversa fica guardada no servidor (tabela `conversas`): o agente lembra o que
 - `POST /api/chat/acao` `{ conversaId, acao, valores? }` executa um botão. O servidor confere que a conversa é de quem chama, que a ação **foi oferecida** na última resposta e que não está em andamento: cinco cliques simultâneos em "Abrir chamado" abrem um chamado só.
 - Ações reais: informar o RP (abre o chamado de equipamento), solicitar a sincronização do CAR, falar com analista do CAR, consultar os chamados e respostas prontas (atalhos).
 - O usuário pode responder escrevendo: com o RP pendente, "o RP é 245871" vale como o campo preenchido. Outra frase é tratada como assunto novo.
+- **Chamado preparado** (Sprint 16): nenhum chamado abre sem o usuário confirmar o resumo.
+  1. Problema de sistema: pergunta a mensagem de erro, uma vez e só se ainda não foi escrita (botão "Não aparece mensagem"
+     e o 📎 para anexar o print).
+  2. Se a STI cadastrou um procedimento oficial para o problema, mostra os passos e a fonte e pergunta "Resolveu?".
+     "Resolveu" encerra sem chamado; "Não resolveu" segue, registrando o que já foi tentado.
+  3. Resumo: sistema afetado, **"Entendi assim"** (escrito pela IA a partir do texto, sem supor causa; com as regras se a IA
+     falhar), descrição, mensagem de erro, o que já foi tentado, RP, setor e prazo. Escrever algo acrescenta à descrição;
+     "Confirmar e abrir chamado" (ou "sim") abre; "Cancelar" (ou "não") não abre nada. O print vai para o chamado ao confirmar.
+  - A mensagem de erro indicada pela IA só vale se estiver, de fato, no texto do usuário. O print não é lido pela IA.
 - **Auditoria** (tabela `auditoria_atendimento`): o que o agente entendeu, o que decidiu e o que executou ou recusou, sem o texto da mensagem.
+
+## Base de conhecimento
+
+Tabela `procedimentos`, editada pela STI em **Base de Conhecimento** (`/conhecimento`). Cada procedimento é ligado a um
+serviço do catálogo (o do sistema principal vale para os módulos) e tem título, **gatilhos** (mensagens de erro ou palavras,
+com tolerância a erros de digitação), **passos**, **fonte oficial** (obrigatória), perfis e ativo.
+
+- Quem escolhe o procedimento é o código, comparando os gatilhos com o relato e a mensagem de erro. A IA não escolhe nem
+  escreve passos. **A base começa vazia**: sem procedimento, o agente vai direto ao resumo do chamado.
+- `GET/POST /api/conhecimento`, `PUT /api/conhecimento/[id]` e `POST /api/conhecimento/testar` (só STI). Sem exclusão:
+  desativar tira do atendimento. Vale no chat em até 30 segundos.
+- O chamado guarda o **Sistema afetado** (`chamados.servico_id`), com filtro "Sistema" na Consulta da STI e campo opcional
+  no chamado manual.
 
 ## Catálogo de serviços
 
@@ -239,8 +262,8 @@ src/types/       tipos compartilhados
 | 12 | Equipamento e internet do cidadão: orientação em linguagem simples, sem chamado | 1.8.0 | ✅ |
 | 13 | Conversa com estado: resposta estruturada, ações oferecidas pelo servidor, auditoria | 1.9.0 | ✅ |
 | 14 | Catálogo de serviços configurável, intenções com tolerância a erros e pergunta do sistema | 1.10.0 | ✅ |
-| 15 | Fluxo do CAR (pendências ou mensagem de erro, número do CAR, regra por cadastro) | — | Planejada |
-| 16 | Base de conhecimento e chamado preparado com confirmação | — | Planejada |
+| 15 | Fluxo do CAR (pendências ou mensagem de erro, número do CAR, regra por cadastro) | — | Próxima etapa do MVP |
+| 16 | Base de conhecimento, chamado preparado com confirmação e sistema afetado | 1.11.0 | ✅ |
 
 A versão **1.0.0** é a primeira estável: plano de entrega concluído e sistema no ar.
 

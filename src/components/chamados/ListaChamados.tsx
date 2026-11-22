@@ -12,7 +12,15 @@ import { Badge } from "@/components/ui/Cabecalho";
  * Visão da STI (tudo, com filtros) ou do usuário (número, assunto, solicitante e status simplificado).
  * `meuId`: quem da STI está logado, para "atribuídos a mim" (null sem login configurado).
  */
-type Props = { visao: "sti"; chamados: Chamado[]; meuId: string | null } | { visao: "usuario"; chamados: ChamadoUsuario[] };
+type Props =
+  | { visao: "sti"; chamados: Chamado[]; meuId: string | null; servicos: ServicoOpcao[] }
+  | { visao: "usuario"; chamados: ChamadoUsuario[] };
+
+/** Serviço do catálogo, para o filtro e o nome do "Sistema afetado". */
+export interface ServicoOpcao {
+  id: string;
+  nome: string;
+}
 
 const OPCOES_STATUS: [FiltroStatus, string][] = [
   ["todos", "Todos os status"],
@@ -24,7 +32,7 @@ const OPCOES_SETOR: ["todos" | Setor, string][] = [
   ...(Object.entries(SETORES) as [Setor, { sigla: string }][]).map(([v, s]): ["todos" | Setor, string] => [v, s.sigla]),
 ];
 
-function BarraFiltros({ filtros, mudar, comMeus }: { filtros: Filtros; mudar: (f: Filtros) => void; comMeus: boolean }) {
+function BarraFiltros({ filtros, mudar, comMeus, servicos }: { filtros: Filtros; mudar: (f: Filtros) => void; comMeus: boolean; servicos: ServicoOpcao[] }) {
   const seletor = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary";
   return (
     <div className="mb-4 flex flex-wrap items-center gap-3" role="group" aria-label="Filtros">
@@ -35,6 +43,12 @@ function BarraFiltros({ filtros, mudar, comMeus }: { filtros: Filtros; mudar: (f
       <label className="sr-only" htmlFor="filtro-setor">Setor</label>
       <select id="filtro-setor" value={filtros.setor} onChange={(e) => mudar({ ...filtros, setor: e.target.value as "todos" | Setor })} className={seletor}>
         {OPCOES_SETOR.map(([v, r]) => <option key={v} value={v}>{r}</option>)}
+      </select>
+      <label className="sr-only" htmlFor="filtro-sistema">Sistema afetado</label>
+      <select id="filtro-sistema" value={filtros.servico} onChange={(e) => mudar({ ...filtros, servico: e.target.value })} className={seletor}>
+        <option value="todos">Todos os sistemas</option>
+        <option value="nao_informado">Sistema não informado</option>
+        {servicos.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
       </select>
       {comMeus && (
         <label className="inline-flex items-center gap-2 text-sm text-gray-700">
@@ -85,7 +99,12 @@ export function ListaChamados(props: Props) {
   const sti = props.visao === "sti";
   const filtrados =
     props.visao === "sti"
-      ? { visao: "sti" as const, chamados: aplicarFiltros(filtrarChamados(props.chamados, busca), filtros, props.meuId), meuId: props.meuId }
+      ? {
+          visao: "sti" as const,
+          chamados: aplicarFiltros(filtrarChamados(props.chamados, busca), filtros, props.meuId),
+          meuId: props.meuId,
+          nomes: new Map(props.servicos.map((s) => [s.id, s.nome])),
+        }
       : { visao: "usuario" as const, chamados: filtrarChamados(props.chamados, busca) };
   const total = filtrados.chamados.length;
   const comFiltro = sti && filtrosAtivos(filtros);
@@ -105,7 +124,7 @@ export function ListaChamados(props: Props) {
         />
       </div>
 
-      {props.visao === "sti" && <BarraFiltros filtros={filtros} mudar={setFiltros} comMeus={props.meuId !== null} />}
+      {props.visao === "sti" && <BarraFiltros filtros={filtros} mudar={setFiltros} comMeus={props.meuId !== null} servicos={props.servicos} />}
 
       <p className={sti && (comFiltro || busca.trim()) ? "mb-3 text-sm text-gray-500" : "sr-only"} aria-live="polite">
         {sti ? `Mostrando ${total} de ${props.chamados.length} chamado(s)` : `${total} chamado(s) encontrado(s)`}
@@ -131,7 +150,7 @@ export function ListaChamados(props: Props) {
           )}
         </div>
       ) : filtrados.visao === "sti" ? (
-        <TabelaSti chamados={filtrados.chamados} meuId={filtrados.meuId} />
+        <TabelaSti chamados={filtrados.chamados} meuId={filtrados.meuId} nomes={filtrados.nomes} />
       ) : (
         <TabelaUsuario chamados={filtrados.chamados} />
       )}
@@ -202,7 +221,11 @@ function Responsavel({ c, meuId }: { c: Chamado; meuId: string | null }) {
   );
 }
 
-function TabelaSti({ chamados, meuId }: { chamados: Chamado[]; meuId: string | null }) {
+/** Sistema afetado, embaixo do assunto (só quando informado). */
+const Sistema = ({ c, nomes }: { c: Chamado; nomes: Map<string, string> }) =>
+  c.servicoId ? <span className="mt-0.5 block text-xs text-gray-500">Sistema: {nomes.get(c.servicoId) ?? c.servicoId}</span> : null;
+
+function TabelaSti({ chamados, meuId, nomes }: { chamados: Chamado[]; meuId: string | null; nomes: Map<string, string> }) {
   return (
     <>
       {/* Celular: cartões */}
@@ -218,6 +241,7 @@ function TabelaSti({ chamados, meuId }: { chamados: Chamado[]; meuId: string | n
                 {c.assunto}
                 <Prints total={c.totalAnexos} />
               </p>
+              <Sistema c={c} nomes={nomes} />
               <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-sm">
                 <dt className="text-gray-500">Solicitante</dt>
                 <dd>{c.solicitante}{c.interno && <Interno />}</dd>
@@ -257,6 +281,7 @@ function TabelaSti({ chamados, meuId }: { chamados: Chamado[]; meuId: string | n
                 <td className="p-4">
                   <Link href={`/chamados/${c.id}`} className="hover:underline">{c.assunto}</Link>
                   <Prints total={c.totalAnexos} />
+                  <Sistema c={c} nomes={nomes} />
                 </td>
                 <td className="p-4">{c.solicitante}{c.interno && <Interno />}</td>
                 <td className="p-4"><Badge classe={SETORES[c.setor].badge}>{SETORES[c.setor].sigla}</Badge></td>

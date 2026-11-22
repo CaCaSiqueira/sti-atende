@@ -7,6 +7,28 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Sprint 16: base de conhecimento e chamado preparado. Exige a migração `supabase/migrations/20261122180000_sprint16.sql`.
+
+### Adicionado
+
+- Chamado preparado: nenhum chamado aberto pelo chat sem o usuário ver e confirmar o resumo (sistema afetado, "Entendi
+  assim", descrição, mensagem de erro, o que já foi tentado, RP, setor e prazo). "Cancelar" não abre nada; escrever algo
+  acrescenta à descrição.
+- Problema de sistema: o agente pergunta a mensagem de erro (uma vez, só se ainda não foi escrita).
+- "Entendi assim": a IA resume o problema pelo texto, sem supor causa (com as regras como reserva). O print não é lido pela IA.
+- Base de conhecimento (`procedimentos`) e a tela **Base de Conhecimento** (STI): procedimentos oficiais com gatilhos, passos
+  e fonte obrigatória; o agente pergunta "Resolveu?" antes do chamado. Começa vazia.
+- Print pelo chat (📎): anexado ao chamado quando o usuário confirma.
+- Sistema afetado no chamado (`chamados.servico_id`): na página do chamado, na lista e no filtro "Sistema" da STI, e como
+  campo opcional no chamado manual.
+- Agente "Base de conhecimento" e os passos "Procedimento oficial" e "Resumo para confirmar" na Saúde do Sistema.
+
+### Alterado
+
+- O chamado não abre mais na hora: sistema, equipamento (depois do RP), rede, triagem, "Outro sistema" e "Falar com
+  analista" do CAR passam pelo resumo. O botão do RP passa a se chamar "Continuar".
+- A descrição do chamado do chat vem em partes (relato, mensagem de erro, entendimento, tentativas e responsável).
+
 ## [1.10.0] - 2026-11-21
 
 Sprint 14: catálogo de serviços e intenções. Exige a migração `supabase/migrations/20261122150000_sprint14.sql`.

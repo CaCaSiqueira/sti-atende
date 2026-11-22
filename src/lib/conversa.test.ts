@@ -1,12 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CATALOGO_PADRAO, montarEsclarecimento, resumoServico, type Servico } from "./catalogo.ts";
+import type { ChamadoPreparado } from "./chamado-preparado.ts";
+import type { Procedimento } from "./conhecimento.ts";
 import {
   CONTEXTO_INICIAL,
   acaoOferecida,
   etapaParaDecisao,
+  etapaPerguntaErro,
+  etapaProcedimento,
+  etapaResumo,
   pedeConsultaDeChamados,
+  precisaPerguntarErro,
   respostaDeEscolha,
+  respostaDoChamado,
   rpNaMensagem,
   type ContextoConversa,
 } from "./conversa.ts";
@@ -39,10 +46,11 @@ test("cidadão com equipamento próprio: orientação e respostas prontas, sem a
   assert.match(e.texto, /não são atendidos pela SEMA/);
 });
 
-test("sistemas: chamado aberto pelo servidor; a etapa só oferece consultar os chamados", () => {
+test("sistemas: não abre na hora; a decisão passa para o chamado preparado (sem botões ainda)", () => {
   const e = etapa("SISFLORA não funciona", "externo");
-  assert.equal(e.contexto.estado, "concluido");
-  assert.deepEqual(e.contexto.acoes.map((a) => a.id), ["consultar_chamados"]);
+  assert.equal(e.contexto.estado, "livre");
+  assert.deepEqual(e.contexto.acoes, []);
+  assert.equal(e.contexto.protocolo, undefined);
 });
 
 test("RP escrito como mensagem responde a pergunta pendente (não pergunta de novo)", () => {
@@ -127,4 +135,73 @@ test("CAR: só os botões que a STI deixou ligados no catálogo", () => {
   const e = etapaCatalogo(soAnalista, "externo", "Erro no CAR");
   assert.deepEqual(e.contexto.acoes.map((a) => a.id), ["falar_com_analista_car"]);
   assert.equal(e.aviso, null, "sem o botão de sincronizar, sem o aviso de 24h");
+});
+
+// ---------- Chamado preparado (Sprint 16) ----------
+
+const sigaLic: ContextoConversa = {
+  ...CONTEXTO_INICIAL,
+  intencao: "sistemas",
+  servico: { id: "siga-licenciamento", nome: "SIGA - Licenciamento" },
+  setor: "CSTI",
+  prioridade: "media",
+  relato: "não consigo entrar no SIGA licenciamento",
+};
+
+const preparado: ChamadoPreparado = {
+  assunto: "SIGA - Licenciamento: não consigo entrar",
+  sistema: { id: "siga-licenciamento", nome: "SIGA - Licenciamento" },
+  descricao: "não consigo entrar no SIGA licenciamento",
+  mensagemErro: "usuário bloqueado",
+  entendimento: "Problema de acesso no SIGA - Licenciamento.",
+  tipo: "acesso",
+  tentativas: [],
+  setor: "CSTI",
+  equipe: null,
+  prioridade: "media",
+  prazoHoras: 24,
+  rp: null,
+};
+
+test("sistema: pergunta a mensagem de erro uma vez, só se o usuário ainda não a escreveu", () => {
+  assert.equal(precisaPerguntarErro(sigaLic), true);
+  assert.equal(precisaPerguntarErro({ ...sigaLic, mensagemErro: "usuário bloqueado" }), false, "já escreveu");
+  assert.equal(precisaPerguntarErro({ ...sigaLic, perguntouErro: true }), false, "já perguntou");
+  assert.equal(precisaPerguntarErro({ ...sigaLic, intencao: "hardware" }), false, "equipamento não tem essa pergunta");
+  const e = etapaPerguntaErro(sigaLic);
+  assert.equal(e.contexto.estado, "aguardando_erro");
+  assert.deepEqual(e.contexto.acoes.filter((a) => !a.requer).map((a) => a.id), ["sem_mensagem_erro"], "só o botão 'Não aparece mensagem'");
+});
+
+test("resposta escrita na pergunta do erro: a mensagem, 'não aparece' ou outro assunto", () => {
+  const c = etapaPerguntaErro(sigaLic).contexto;
+  assert.deepEqual(respostaDoChamado(c, "“Usuário bloqueado”", CATALOGO_PADRAO), { acao: "informar_mensagem_erro", valores: { mensagemErro: "Usuário bloqueado" } });
+  assert.deepEqual(respostaDoChamado(c, "não aparece nada", CATALOGO_PADRAO), { acao: "sem_mensagem_erro" });
+  assert.equal(respostaDoChamado(c, "esquece, minha impressora não imprime", CATALOGO_PADRAO), null, "outro serviço: assunto novo");
+  assert.equal(respostaDoChamado(c, "quero ver meus chamados", CATALOGO_PADRAO), null);
+  assert.equal(respostaDoChamado({ ...c, estado: "livre" }, "usuário bloqueado", CATALOGO_PADRAO), null, "sem etapa em aberto");
+});
+
+test("procedimento oficial: mostra passos e fonte; 'resolveu' e 'não resolveu' escritos valem", () => {
+  const p: Procedimento = { id: "p1", servicoId: "siga", titulo: "Usuário bloqueado", gatilhos: ["usuario bloqueado"], passos: ["Passo 1"], fonte: "POP CSTI nº 1", publico: ["externo"], ativo: true };
+  const e = etapaProcedimento(sigaLic, p);
+  assert.equal(e.contexto.estado, "procedimento");
+  assert.equal(e.contexto.procedimentoAtual, "p1");
+  assert.deepEqual(e.procedimento, { titulo: "Usuário bloqueado", passos: ["Passo 1"], fonte: "POP CSTI nº 1" });
+  assert.deepEqual(e.contexto.acoes.map((a) => a.id), ["procedimento_resolveu", "procedimento_nao_resolveu"]);
+  assert.deepEqual(respostaDoChamado(e.contexto, "resolveu!", CATALOGO_PADRAO), { acao: "procedimento_resolveu" });
+  assert.deepEqual(respostaDoChamado(e.contexto, "não funcionou", CATALOGO_PADRAO), { acao: "procedimento_nao_resolveu" });
+});
+
+test("resumo: confirmar, cancelar e acrescentar; o resumo guardado é o que vira chamado", () => {
+  const e = etapaResumo(sigaLic, preparado);
+  assert.equal(e.contexto.estado, "confirmando");
+  assert.deepEqual(e.contexto.preparado, preparado);
+  assert.deepEqual(e.contexto.acoes.filter((a) => !a.requer).map((a) => a.id), ["confirmar_chamado", "cancelar_chamado"]);
+  assert.deepEqual(respostaDoChamado(e.contexto, "sim, pode abrir", CATALOGO_PADRAO), { acao: "confirmar_chamado" });
+  assert.deepEqual(respostaDoChamado(e.contexto, "Cancelar", CATALOGO_PADRAO), { acao: "cancelar_chamado" });
+  assert.deepEqual(respostaDoChamado(e.contexto, "acontece desde ontem", CATALOGO_PADRAO), { acao: "complementar_chamado", valores: { texto: "acontece desde ontem" } });
+  assert.deepEqual(respostaDoChamado(e.contexto, "também no SIGA Hídrico", CATALOGO_PADRAO), { acao: "complementar_chamado", valores: { texto: "também no SIGA Hídrico" } }, "módulo do mesmo sistema é detalhe, não assunto novo");
+  assert.equal(respostaDoChamado(e.contexto, "na verdade é o SIMLAM que travou", CATALOGO_PADRAO), null, "outro sistema: assunto novo");
+  assert.ok(acaoOferecida(e.contexto, "complementar_chamado"));
 });

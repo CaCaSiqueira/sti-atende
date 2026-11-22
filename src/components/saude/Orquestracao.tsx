@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import {
   ArrowDown,
   BookOpen,
+  BookOpenCheck,
   Bot,
+  ClipboardCheck,
   CircleCheck,
   CircleMinus,
   CircleX,
@@ -32,6 +34,7 @@ const ICONE_AGENTE: Record<IdAgente, LucideIcon> = {
   ia: Bot,
   regras: Workflow,
   catalogo: BookOpen,
+  conhecimento: BookOpenCheck,
   roteador: Route,
   chamados: Ticket,
   car: RefreshCw,
@@ -44,6 +47,7 @@ const ESTILO_AGENTE: Record<EstadoAgente, { rotulo: string; classe: string }> = 
   simulacao: { rotulo: "Simulação", classe: "bg-amber-100 text-amber-800" },
   falha: { rotulo: "Falha", classe: "bg-red-100 text-red-800" },
   nao_configurado: { rotulo: "Sem chave", classe: "bg-gray-100 text-gray-700" },
+  vazio: { rotulo: "Sem conteúdo", classe: "bg-gray-100 text-gray-700" },
 };
 
 const ESTILO_PASSO: Record<EstadoPasso, { icone: LucideIcon; cor: string; rotulo: string }> = {
@@ -81,7 +85,19 @@ interface Resultado {
   perfil: Perfil;
 }
 
-type IdNo = "usuario" | "ia" | "regras" | "catalogo" | "roteador" | "pop_car" | "orientar_externo" | "esclarecer_servico" | "pedir_rp" | "abrir_chamado";
+type IdNo =
+  | "usuario"
+  | "ia"
+  | "regras"
+  | "catalogo"
+  | "roteador"
+  | "pop_car"
+  | "orientar_externo"
+  | "esclarecer_servico"
+  | "pedir_rp"
+  | "abrir_chamado"
+  | "procedimento"
+  | "resumo";
 
 /** Caixa do diagrama. `destaque`: faz parte do caminho do último teste; `falhou`: a IA falhou e as regras assumiram. */
 function No({ icone: Icone, titulo, texto, destaque, falhou, apagado }: { icone: LucideIcon; titulo: string; texto: string; destaque: boolean; falhou?: boolean; apagado: boolean }) {
@@ -112,6 +128,7 @@ function Diagrama({ resultado }: { resultado: Resultado | null }) {
   const caminho = new Set<IdNo>();
   if (resultado) {
     caminho.add("usuario").add("catalogo").add("roteador").add(resultado.acao);
+    if (resultado.acao === "abrir_chamado" || resultado.acao === "pedir_rp") caminho.add("procedimento").add("resumo");
     caminho.add(resultado.fonte === "ia" ? "ia" : "regras");
   }
   const iaFalhou = resultado?.passos.find((p) => p.etapa === "ia")?.estado === "falhou";
@@ -143,7 +160,14 @@ function Diagrama({ resultado }: { resultado: Resultado | null }) {
           <No icone={Info} titulo="Orientar, sem chamado" texto="Equipamento ou internet do cidadão: não é atendido pela SEMA." {...props("orientar_externo")} />
           <No icone={MessageCircleQuestion} titulo="Perguntar o sistema" texto="Sistema não dito (ou sem o módulo): pergunta com as opções do catálogo." {...props("esclarecer_servico")} />
           <No icone={Ticket} titulo="Pedir RP → GATI" texto="Hardware de usuário interno ou STI: só abre com o RP." {...props("pedir_rp")} />
-          <No icone={Network} titulo="Abrir chamado" texto="CSTI, GATI, Infraestrutura ou Triagem N1." {...props("abrir_chamado")} />
+          <No icone={Network} titulo="Preparar chamado" texto="Sistemas: pergunta a mensagem de erro. CSTI, GATI, Infraestrutura ou Triagem N1." {...props("abrir_chamado")} />
+        </div>
+      </li>
+      <li>
+        <Seta texto="antes de abrir" />
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <No icone={BookOpenCheck} titulo="Procedimento oficial" texto="Se a STI cadastrou um para o problema: “Resolveu?” (nunca inventa passos)." {...props("procedimento")} />
+          <No icone={ClipboardCheck} titulo="Resumo para confirmar" texto="“Entendi assim”, sistema, erro, setor e prazo. Só abre com o OK do usuário." {...props("resumo")} />
         </div>
       </li>
     </ol>

@@ -307,6 +307,23 @@ function maior(a: number[], b: number[]): boolean {
   return false;
 }
 
+/**
+ * O melhor termo de uma lista que aparece no texto (exato antes de aproximado, depois o mais longo).
+ * Mesma tolerância a erros de digitação do catálogo. Usado também pela base de conhecimento (gatilhos).
+ */
+export function encontrarTermo(texto: string, termos: string[]): { termo: string; aproximado: boolean; trecho: string; pontos: number[] } | null {
+  const palavras = prepararTexto(texto).split(" ").filter(Boolean);
+  if (!palavras.length) return null;
+  let melhor: { termo: string; aproximado: boolean; trecho: string; pontos: number[] } | null = null;
+  for (const termo of termos.map(prepararTexto).filter((t) => t.length >= 2)) {
+    const achado = procurar(palavras, termo);
+    if (!achado) continue;
+    const pontos = [achado.aproximado ? 0 : 1, termo.length];
+    if (!melhor || maior(pontos, melhor.pontos)) melhor = { termo, ...achado, pontos };
+  }
+  return melhor;
+}
+
 // ---------------------------------------------------------------------------------------------------------
 // Perguntas de esclarecimento: qual sistema, qual módulo.
 // ---------------------------------------------------------------------------------------------------------

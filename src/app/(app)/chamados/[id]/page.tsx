@@ -6,6 +6,7 @@ import { ArrowLeft, CircleCheckBig, History, ImageOff } from "lucide-react";
 import { PainelAtualizacao } from "@/components/chamados/PainelAtualizacao";
 import { Badge, Cabecalho } from "@/components/ui/Cabecalho";
 import { obterUsuario } from "@/lib/auth";
+import { listarCatalogo } from "@/lib/catalogo-repo";
 import { obterChamado } from "@/lib/chamados";
 import { descreverEvento, linhaDoTempoUsuario } from "@/lib/historico";
 import { formatarTamanho } from "@/lib/imagem";
@@ -117,6 +118,7 @@ export default async function PaginaChamado({ params }: PageProps<"/chamados/[id
   };
   const status = sti ? STATUS[chamado.status] : STATUS_USUARIO[statusParaUsuario(chamado.status)];
   const mostraRP = Boolean(chamado.rpEquipamento) || permissoes.rp;
+  const sistema = chamado.servicoId ? ((await listarCatalogo()).find((s) => s.id === chamado.servicoId)?.nome ?? chamado.servicoId) : null;
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
@@ -148,6 +150,7 @@ export default async function PaginaChamado({ params }: PageProps<"/chamados/[id
                 {sti && <span className="ml-2 text-xs text-gray-500">({chamado.interno ? "chamado interno" : "chamado externo"})</span>}
               </Item>
               <Item rotulo="Número">#{chamado.id}</Item>
+              <Item rotulo="Sistema afetado">{sistema ?? <span className="text-gray-400">Não informado</span>}</Item>
               {sti && <Item rotulo="Setor responsável">{SETORES[chamado.setor].nome}</Item>}
               {sti && <Item rotulo="Responsável">{chamado.responsavel ?? <span className="text-gray-400">Na fila</span>}</Item>}
               {chamado.resolvidoEm && chamado.status === "resolvido" && <Item rotulo="Resolvido em">{dataHora(chamado.resolvidoEm)}</Item>}

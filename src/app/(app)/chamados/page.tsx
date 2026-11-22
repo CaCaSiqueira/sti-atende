@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { ListaChamados } from "@/components/chamados/ListaChamados";
 import { Cabecalho } from "@/components/ui/Cabecalho";
 import { obterUsuario } from "@/lib/auth";
+import { listarCatalogo } from "@/lib/catalogo-repo";
 import { listarChamados } from "@/lib/chamados";
 import { ehSti } from "@/lib/permissoes";
 import { statusParaUsuario } from "@/lib/setores";
@@ -29,7 +30,7 @@ export default async function Chamados() {
     return (
       <div className="p-4 sm:p-6 lg:p-8">
         <Cabecalho titulo="Consulta de Chamados" descricao="Status, responsável e RP de cada chamado. Filtre a fila e clique no número para atender." />
-        <ListaChamados visao="sti" chamados={chamados} meuId={usuario?.id ?? null} />
+        <ListaChamados visao="sti" chamados={chamados} meuId={usuario?.id ?? null} servicos={(await listarCatalogo()).map((s) => ({ id: s.id, nome: s.nome }))} />
       </div>
     );
   }

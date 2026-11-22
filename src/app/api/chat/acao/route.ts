@@ -5,12 +5,29 @@ import { ipDaRequisicao, permitir } from "@/lib/limite";
 
 const Entrada = z.object({
   conversaId: z.string().uuid(),
-  acao: z.enum(["escolher_servico", "informar_rp", "solicitar_sincronizacao_car", "falar_com_analista_car", "consultar_chamados"]),
+  acao: z.enum([
+    "escolher_servico",
+    "informar_rp",
+    "solicitar_sincronizacao_car",
+    "falar_com_analista_car",
+    "consultar_chamados",
+    "informar_mensagem_erro",
+    "sem_mensagem_erro",
+    "procedimento_resolveu",
+    "procedimento_nao_resolveu",
+    "complementar_chamado",
+    "confirmar_chamado",
+    "cancelar_chamado",
+  ]),
   valores: z
     .object({
       rp: z.string().max(40).optional(),
       /** Opção escolhida em "em qual sistema/módulo?" (código do catálogo ou "outro"). */
       servico: z.string().regex(/^[a-z0-9-]{2,40}$/).optional(),
+      /** Mensagem de erro escrita pelo usuário (etapa "aparece alguma mensagem?"). */
+      mensagemErro: z.string().trim().max(500).optional(),
+      /** O que o usuário acrescenta ao resumo do chamado. */
+      texto: z.string().trim().max(1000).optional(),
     })
     .optional(),
 });

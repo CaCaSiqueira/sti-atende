@@ -2,17 +2,26 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { Bot, Paperclip, RefreshCw, Send, Sparkles, TriangleExclamationPoint, User, Workflow } from "lucide-react";
+import { BookOpenCheck, Bot, ClipboardList, Paperclip, RefreshCw, Send, Sparkles, TriangleExclamationPoint, User, Workflow } from "lucide-react";
+import { SeletorPrints } from "@/components/chamados/SeletorPrints";
+import { enviarPrints } from "@/components/chamados/prints";
 import { useUsuario } from "@/components/layout/usuario";
-import type { AcaoDisponivel, RespostaAgente, ResultadoSyncCar, ResumoChamado } from "@/lib/conversa";
-import { rpValido } from "@/lib/permissoes";
+import { TIPOS_PROBLEMA, type ChamadoPreparado } from "@/lib/chamado-preparado";
+import type { AcaoDisponivel, EstadoConversa, RespostaAgente, ResultadoSyncCar, ResumoChamado } from "@/lib/conversa";
+import { MAX_ANEXOS, rpValido } from "@/lib/permissoes";
+import { PRIORIDADES, SETORES } from "@/lib/setores";
 
 /**
  * O navegador só exibe o que o servidor devolve (RespostaAgente): texto, aviso, campos pendentes e ações.
  * A conversa (o que já foi perguntado e respondido) fica no servidor; só a última resposta tem botões ativos.
  */
 
-type ItemBot = { tipo: "saudacao" } | { tipo: "erro"; texto: string } | { tipo: "agente"; r: RespostaAgente };
+type ItemBot = { tipo: "saudacao" } | { tipo: "erro"; texto: string } | { tipo: "info"; texto: string } | { tipo: "agente"; r: RespostaAgente };
+
+/** Etapas em que o usuário pode anexar o print do erro (vai para o chamado quando ele confirmar). */
+const ACEITA_PRINT: EstadoConversa[] = ["aguardando_erro", "confirmando"];
+/** Etapas em que os prints escolhidos continuam valendo para o chamado em preparo. */
+const MANTEM_PRINTS: EstadoConversa[] = ["aguardando_erro", "procedimento", "confirmando", "aguardando_rp"];
 
 type Mensagem = { id: number; autor: "usuario"; texto: string } | { id: number; autor: "bot"; item: ItemBot };
 
@@ -23,6 +32,56 @@ const ERRO_PADRAO = "Não consegui processar agora. Tente de novo em instantes o
 
 type AcaoExecutavel = Exclude<AcaoDisponivel["id"], "responder">;
 type ValoresAcao = { rp?: string; servico?: string };
+
+/** Procedimento oficial da base de conhecimento, com a fonte. */
+function CartaoProcedimento({ p }: { p: NonNullable<RespostaAgente["procedimento"]> }) {
+  return (
+    <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm">
+      <p className="flex items-center gap-2 font-semibold text-emerald-900">
+        <BookOpenCheck className="size-4 shrink-0" aria-hidden /> {p.titulo}
+      </p>
+      <ol className="mt-2 list-decimal space-y-1 pl-5 text-gray-800">
+        {p.passos.map((passo, i) => <li key={i}>{passo}</li>)}
+      </ol>
+      <p className="mt-2 text-xs text-emerald-800">Fonte oficial: {p.fonte}</p>
+    </div>
+  );
+}
+
+/** Resumo do chamado: é exatamente o que vai ser aberto quando o usuário confirmar. */
+function CartaoResumo({ r, prints }: { r: ChamadoPreparado; prints: number }) {
+  const linhas: [string, ReactNode][] = [
+    ["Sistema afetado", r.sistema?.nome ?? "Não informado"],
+    [
+      "Entendi assim",
+      <>
+        {r.entendimento} <span className="ml-1 whitespace-nowrap rounded bg-white px-1.5 py-0.5 text-xs text-gray-600">{TIPOS_PROBLEMA[r.tipo]}</span>
+      </>,
+    ],
+    ["Descrição", <span key="d" className="whitespace-pre-line">{r.descricao}</span>],
+  ];
+  if (r.mensagemErro) linhas.push(["Mensagem de erro", `“${r.mensagemErro}”`]);
+  if (r.tentativas.length) linhas.push(["O que já foi tentado", r.tentativas.join("; ")]);
+  if (r.rp) linhas.push(["RP do equipamento", <span key="rp" className="font-mono">{r.rp}</span>]);
+  linhas.push(["Vai para", `${SETORES[r.setor].sigla}${r.equipe ? ` · ${r.equipe}` : ""}`]);
+  linhas.push(["Prazo de atendimento", `até ${r.prazoHoras}h (prioridade ${PRIORIDADES[r.prioridade].rotulo.toLowerCase()})`]);
+  if (prints > 0) linhas.push(["Prints", `${prints} (vão anexados ao chamado)`]);
+  return (
+    <div className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm" aria-label="Resumo do chamado">
+      <p className="mb-2 flex items-center gap-2 font-semibold text-gray-800">
+        <ClipboardList className="size-4 shrink-0 text-brand-primary" aria-hidden /> {r.assunto}
+      </p>
+      <dl className="grid gap-x-3 gap-y-1.5 sm:grid-cols-[auto_1fr]">
+        {linhas.map(([rotulo, valor]) => (
+          <div key={rotulo} className="contents">
+            <dt className="text-gray-500">{rotulo}</dt>
+            <dd className="text-gray-800">{valor}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
 
 async function postJson<T>(url: string, corpo: unknown): Promise<{ status: number; dados: T & { erro?: string; campo?: string } }> {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
@@ -119,7 +178,7 @@ function PedidoRP({ ativo, ocupado, aoAbrir }: { ativo: boolean; ocupado: boolea
           className={`w-full rounded-lg border bg-white p-2 font-mono focus:outline-none focus:ring-2 focus:ring-brand-primary disabled:bg-gray-100 sm:w-48 ${erro ? "border-red-400" : "border-gray-300"}`}
         />
         <button type="submit" disabled={ocupado || !ativo} className="rounded bg-blue-600 px-4 py-2 font-medium text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50">
-          Abrir chamado
+          Continuar
         </button>
       </div>
       <p id="ajuda-rp-chat" className={`mt-1 text-xs ${erro ? "text-red-600" : "text-gray-500"}`} role={erro ? "alert" : undefined}>
@@ -192,10 +251,15 @@ const estiloBotao: Partial<Record<AcaoDisponivel["id"], string>> = {
   consultar_chamados: "rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 transition hover:bg-gray-50 disabled:opacity-50",
   responder: "rounded-full border border-brand-primary/30 bg-white px-3 py-1 text-sm text-brand-primary transition hover:bg-brand-light disabled:opacity-60",
   escolher_servico: "rounded-full border border-brand-primary/40 bg-white px-3 py-1.5 text-sm font-medium text-brand-primary transition hover:bg-brand-light disabled:opacity-60",
+  sem_mensagem_erro: "rounded-full border border-brand-primary/40 bg-white px-3 py-1.5 text-sm font-medium text-brand-primary transition hover:bg-brand-light disabled:opacity-60",
+  confirmar_chamado: "rounded bg-blue-600 px-4 py-2 font-medium text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50",
+  cancelar_chamado: "rounded bg-gray-200 px-4 py-2 font-medium text-gray-800 transition hover:bg-gray-300 disabled:opacity-50",
+  procedimento_resolveu: "rounded bg-emerald-600 px-4 py-2 font-medium text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50",
+  procedimento_nao_resolveu: "rounded bg-gray-200 px-4 py-2 font-medium text-gray-800 transition hover:bg-gray-300 disabled:opacity-50",
 };
 
 /** Botões em linha (chips) para respostas e escolhas; empilhados para as ações maiores. */
-const emLinha = (id: AcaoDisponivel["id"]) => id === "responder" || id === "escolher_servico";
+const emLinha = (id: AcaoDisponivel["id"]) => id === "responder" || id === "escolher_servico" || id === "sem_mensagem_erro";
 
 /** Uma resposta do agente. `ativa`: só a última resposta aceita cliques (uma pergunta por vez). */
 function RespostaDoAgente({
@@ -204,12 +268,16 @@ function RespostaDoAgente({
   ocupado,
   aoAcao,
   aoEnviar,
+  prints,
+  aoMudarPrints,
 }: {
   r: RespostaAgente;
   ativa: boolean;
   ocupado: boolean;
   aoAcao: (acao: AcaoExecutavel, valores?: ValoresAcao) => Promise<string | null>;
   aoEnviar: (mensagem: string) => void;
+  prints: File[];
+  aoMudarPrints: React.Dispatch<React.SetStateAction<File[]>>;
 }) {
   const botoes = r.acoes.filter((a) => !a.requer);
   const pedeRP = r.pendentes.some((p) => p.campo === "rp") && r.acoes.some((a) => a.id === "informar_rp");
@@ -223,6 +291,14 @@ function RespostaDoAgente({
         </div>
       )}
       {r.chamados && <ListaChamadosChat chamados={r.chamados} />}
+      {r.procedimento && <CartaoProcedimento p={r.procedimento} />}
+      {r.resumo && <CartaoResumo r={r.resumo} prints={ativa ? prints.length : 0} />}
+      {ativa && ACEITA_PRINT.includes(r.estado) && (
+        <div className="mt-3">
+          <p className="mb-1 text-sm font-medium text-gray-700">Print do erro (opcional)</p>
+          <SeletorPrints id="prints-chat" arquivos={prints} aoMudar={aoMudarPrints} max={MAX_ANEXOS} desabilitado={ocupado} />
+        </div>
+      )}
       {r.intencao === "infraestrutura" && r.protocolo && <p className="mt-2 text-sm">Prioridade de SLA: <strong className="text-red-700">Urgente</strong>.</p>}
       {r.protocolo && r.servico && r.intencao === "sistemas" && (
         <p className="mt-2 text-sm text-gray-600">
@@ -264,13 +340,18 @@ export function Chat() {
   const [mensagens, setMensagens] = useState<Mensagem[]>([{ id: 0, autor: "bot", item: { tipo: "saudacao" } }]);
   const [texto, setTexto] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  // Prints do chamado em preparo: ficam aqui até o usuário confirmar o resumo, e então vão para o chamado.
+  const [prints, setPrints] = useState<File[]>([]);
   const proximoId = useRef(1);
   const conversaId = useRef<string | undefined>(undefined);
   const fimRef = useRef<HTMLDivElement>(null);
   const usuario = useUsuario();
   // Enquanto o perfil carrega, nenhuma sugestão (para não mostrar as do perfil errado).
   const sugestoes = usuario === undefined ? [] : usuario?.perfil === "externo" ? SUGESTOES_EXTERNAS : SUGESTOES_INTERNAS;
-  const idUltimaResposta = [...mensagens].reverse().find((m) => m.autor === "bot")?.id;
+  const ultimaDoBot = [...mensagens].reverse().find((m) => m.autor === "bot");
+  const idUltimaResposta = ultimaDoBot?.id;
+  const estadoAtual = ultimaDoBot?.autor === "bot" && ultimaDoBot.item.tipo === "agente" ? ultimaDoBot.item.r.estado : null;
+  const aceitaPrint = estadoAtual !== null && ACEITA_PRINT.includes(estadoAtual);
 
   useEffect(() => {
     fimRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -283,6 +364,21 @@ export function Chat() {
     adicionar({ tipo: "agente", r });
   }
 
+  /** Depois da resposta: com o chamado aberto, anexa os prints escolhidos; fora do preparo, descarta. */
+  async function depoisDaResposta(r: RespostaAgente, anexos: File[]) {
+    receber(r);
+    if (!anexos.length) return;
+    if (r.protocolo && r.estado === "concluido") {
+      setPrints([]);
+      const falhas = await enviarPrints(r.protocolo, anexos);
+      const enviados = anexos.length - falhas.length;
+      if (enviados) adicionar({ tipo: "info", texto: `${enviados === 1 ? "1 print anexado" : `${enviados} prints anexados`} ao chamado #${r.protocolo}.` });
+      if (falhas.length) adicionar({ tipo: "erro", texto: `Não consegui anexar: ${falhas.join(" ")} Você pode anexar na página do chamado.` });
+    } else if (!MANTEM_PRINTS.includes(r.estado)) {
+      setPrints([]);
+    }
+  }
+
   async function enviar(mensagem: string) {
     const limpo = mensagem.trim();
     if (!limpo || ocupado) return;
@@ -291,7 +387,7 @@ export function Chat() {
     setOcupado(true);
     try {
       const { status, dados } = await postJson<RespostaAgente>("/api/chat", { mensagem: limpo, conversaId: conversaId.current });
-      if (status === 200) receber(dados);
+      if (status === 200) await depoisDaResposta(dados, prints);
       else adicionar({ tipo: "erro", texto: dados.erro ?? ERRO_PADRAO });
     } catch {
       adicionar({ tipo: "erro", texto: ERRO_PADRAO });
@@ -307,7 +403,7 @@ export function Chat() {
     try {
       const { status, dados } = await postJson<RespostaAgente>("/api/chat/acao", { conversaId: conversaId.current, acao: id, valores });
       if (status === 200) {
-        receber(dados);
+        await depoisDaResposta(dados, prints);
         return null;
       }
       if (dados.campo) return dados.erro ?? ERRO_PADRAO;
@@ -358,8 +454,18 @@ export function Chat() {
                 </>
               ) : m.item.tipo === "erro" ? (
                 <p className="text-red-700">{m.item.texto}</p>
+              ) : m.item.tipo === "info" ? (
+                <p className="text-sm text-gray-600">{m.item.texto}</p>
               ) : (
-                <RespostaDoAgente r={m.item.r} ativa={m.id === idUltimaResposta} ocupado={ocupado} aoAcao={acao} aoEnviar={enviar} />
+                <RespostaDoAgente
+                  r={m.item.r}
+                  ativa={m.id === idUltimaResposta}
+                  ocupado={ocupado}
+                  aoAcao={acao}
+                  aoEnviar={enviar}
+                  prints={prints}
+                  aoMudarPrints={setPrints}
+                />
               )}
             </Balao>
           ),
@@ -393,7 +499,14 @@ export function Chat() {
 
       <div className="border-t border-gray-200 bg-white p-3 sm:p-4">
         <form onSubmit={aoEnviar} className="mx-auto flex max-w-4xl items-center gap-2 sm:gap-3">
-          <button type="button" disabled title="Anexos em breve" aria-label="Anexar arquivo (em breve)" className="p-2 text-gray-300">
+          <button
+            type="button"
+            disabled={!aceitaPrint || ocupado}
+            onClick={() => document.getElementById("prints-chat")?.click()}
+            title={aceitaPrint ? "Anexar print do erro" : "O print pode ser anexado quando o assistente perguntar pela mensagem de erro"}
+            aria-label="Anexar print do erro"
+            className="p-2 text-brand-primary transition hover:text-brand-accent disabled:text-gray-300"
+          >
             <Paperclip className="size-5" aria-hidden />
           </button>
           <label htmlFor="mensagem" className="sr-only">Descreva seu problema</label>
@@ -403,7 +516,15 @@ export function Chat() {
             onChange={(e) => setTexto(e.target.value)}
             autoComplete="off"
             maxLength={1000}
-            placeholder={usuario?.perfil === "externo" ? "Ex.: “SISFLORA não funciona”, “Erro no CAR”..." : "Ex.: “Erro no CAR”, “Meu computador não liga”..."}
+            placeholder={
+              estadoAtual === "aguardando_erro"
+                ? "Escreva a mensagem de erro que aparece na tela..."
+                : estadoAtual === "confirmando"
+                  ? "Quer acrescentar algo ao resumo? Escreva aqui..."
+                  : usuario?.perfil === "externo"
+                    ? "Ex.: “SISFLORA não funciona”, “Erro no CAR”..."
+                    : "Ex.: “Erro no CAR”, “Meu computador não liga”..."
+            }
             className="min-w-0 flex-1 rounded-full border border-transparent bg-gray-100 px-4 py-3 focus:border-brand-primary focus:bg-white focus:outline-none sm:px-6"
           />
           <button

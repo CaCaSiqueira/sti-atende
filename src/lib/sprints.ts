@@ -101,14 +101,14 @@ export const SPRINTS: Sprint[] = [
   },
   {
     numero: 15,
-    titulo: "Fluxo do CAR",
-    entrega: "Etapas do atendimento do CAR (pendências de sincronização ou mensagem de erro), número do CAR validado e regra por cadastro.",
+    titulo: "Fluxo do CAR (próxima etapa do MVP)",
+    entrega: "Etapas do CAR, número do CAR validado e regra por cadastro. Aguarda o formato oficial do número e a decisão sobre a sincronização sem integração.",
     status: "pendente",
   },
   {
     numero: 16,
     titulo: "Base de conhecimento e chamado preparado",
-    entrega: "Procedimentos oficiais cadastrados pela STI e chamado com resumo confirmado pelo usuário antes de abrir.",
-    status: "pendente",
+    entrega: "Pergunta a mensagem de erro, oferece o procedimento oficial cadastrado e só abre o chamado depois que o usuário confirma o resumo.",
+    status: "concluida",
   },
 ];

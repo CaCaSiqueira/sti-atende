@@ -22,6 +22,8 @@ export interface Chamado {
   totalAnexos: number;
   /** Quem da STI assumiu (para o filtro "atribuídos a mim"). */
   responsavelId: string | null;
+  /** Sistema afetado: serviço do catálogo (null = não informado). */
+  servicoId: string | null;
 }
 
 /** Chamado como o usuário vê na lista: só número, assunto, solicitante e status simplificado. */

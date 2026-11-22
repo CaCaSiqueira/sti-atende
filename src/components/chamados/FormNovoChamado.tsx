@@ -23,10 +23,18 @@ interface Enviado {
 
 const MIN_DESCRICAO = 10;
 
+/** Serviço do catálogo que o perfil pode escolher como "Sistema afetado". */
+export interface OpcaoSistema {
+  id: string;
+  nome: string;
+  setor: Setor;
+}
+
 /** `perfil` null = sem login configurado (desenvolvimento local). */
-export function FormNovoChamado({ perfil }: { perfil: Perfil | null }) {
+export function FormNovoChamado({ perfil, sistemas = [] }: { perfil: Perfil | null; sistemas?: OpcaoSistema[] }) {
   const [assunto, setAssunto] = useState("");
   const [categoria, setCategoria] = useState<Categoria>("");
+  const [sistema, setSistema] = useState("");
   const [descricao, setDescricao] = useState("");
   const [rp, setRp] = useState("");
   const [prints, setPrints] = useState<File[]>([]);
@@ -38,7 +46,7 @@ export function FormNovoChamado({ perfil }: { perfil: Perfil | null }) {
   const [enviado, setEnviado] = useState<Enviado | null>(null);
 
   // Mesmas regras do servidor: o campo de RP aparece (e é obrigatório) quando o chamado é, ou parece ser, de hardware.
-  const setorPrevisto: Setor = categoria || classificar(`${assunto} ${descricao}`).setor;
+  const setorPrevisto: Setor = categoria || sistemas.find((s) => s.id === sistema)?.setor || classificar(`${assunto} ${descricao}`).setor;
   const mostraRP = aceitaRPNaAbertura(perfil, setorPrevisto);
 
   async function enviar(e: FormEvent) {
@@ -61,6 +69,7 @@ export function FormNovoChamado({ perfil }: { perfil: Perfil | null }) {
           assunto,
           descricao,
           ...(categoria ? { categoria } : {}),
+          ...(sistema ? { servico: sistema } : {}),
           ...(mostraRP && rp.trim() ? { rp: rp.trim() } : {}),
         }),
       });
@@ -91,6 +100,7 @@ export function FormNovoChamado({ perfil }: { perfil: Perfil | null }) {
   function novo() {
     setAssunto("");
     setCategoria("");
+    setSistema("");
     setDescricao("");
     setRp("");
     setPrints([]);
@@ -162,6 +172,18 @@ export function FormNovoChamado({ perfil }: { perfil: Perfil | null }) {
           {!externo && <option value="INFRA">Rede / infraestrutura</option>}
         </select>
       </div>
+
+      {sistemas.length > 0 && (
+        <div>
+          <label htmlFor="sistema" className="mb-1 block text-sm font-medium text-gray-700">
+            Sistema afetado <span className="font-normal text-gray-500">(opcional)</span>
+          </label>
+          <select id="sistema" value={sistema} onChange={(e) => setSistema(e.target.value)} className={`${campo} border-gray-300 bg-white`}>
+            <option value="">Não sei / não se aplica</option>
+            {sistemas.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
+          </select>
+        </div>
+      )}
 
       <div>
         <label htmlFor="descricao" className="mb-1 block text-sm font-medium text-gray-700">Descrição detalhada</label>

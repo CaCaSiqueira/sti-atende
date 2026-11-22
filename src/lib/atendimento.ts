@@ -1,30 +1,40 @@
 import "server-only";
-import { assuntoComServico, linhaDoServico, montarEsclarecimento, OUTRO_SISTEMA, resumoServico, type ResumoServico, type Servico } from "./catalogo";
+import { assuntoComServico, montarEsclarecimento, OUTRO_SISTEMA, resumoServico, type ResumoServico, type Servico } from "./catalogo";
 import { carregarCatalogo } from "./catalogo-repo";
+import { descricaoDoChamado, type ChamadoPreparado } from "./chamado-preparado";
 import { criarChamado, listarChamados } from "./chamados";
+import { escolherProcedimento } from "./conhecimento";
+import { carregarProcedimentos } from "./conhecimento-repo";
 import {
   ACAO_CONSULTAR,
   acaoOferecida,
   etapaParaDecisao,
+  etapaPerguntaErro,
+  etapaProcedimento,
+  etapaResumo,
   pedeConsultaDeChamados,
+  precisaPerguntarErro,
   respostaDeEscolha,
+  respostaDoChamado,
   rpNaMensagem,
   TEXTO_REPETIR_ESCOLHA,
   type IdAcao,
   type RespostaAgente,
 } from "./conversa";
 import { auditar, carregarConversa, criarConversa, destravarEtapa, salvarConversa, travarEtapa, type Conversa } from "./conversas";
-import { analisarMensagem, type Analise } from "./ia";
+import { analisarMensagem, entenderProblema, type Analise } from "./ia";
 import { decidirAcao } from "./orquestracao";
 import type { Usuario } from "./perfil";
-import { chamadoInterno, ehSti, rpValido } from "./permissoes";
+import { chamadoInterno, ehSti, exigeRPNaAbertura, rpValido } from "./permissoes";
 import { SETORES, STATUS, STATUS_USUARIO, statusParaUsuario } from "./setores";
+import { PRAZO_SLA_HORAS } from "./sla";
 import { solicitarSincronizacaoCar } from "./sync-car";
 
 /**
  * Orquestrador do atendimento (ConversationOrchestrator): mensagem → interpretação (IA ou regras, com o
  * catálogo de serviços) → decisão (lib/orquestracao.ts) → próxima etapa da conversa, guardada no servidor.
- * As ações só são executadas se foram oferecidas nesta conversa, a quem é dono dela, com trava contra clique duplo.
+ * Nenhum chamado é aberto sem o usuário ver e confirmar o resumo (chamado preparado). As ações só são
+ * executadas se foram oferecidas nesta conversa, a quem é dono dela, com trava contra clique duplo.
  */
 
 export type ResultadoAtendimento = { ok: true; resposta: RespostaAgente } | { ok: false; status: number; erro: string; campo?: "rp" };
@@ -32,7 +42,11 @@ export type ResultadoAtendimento = { ok: true; resposta: RespostaAgente } | { ok
 export interface ValoresAcao {
   rp?: string;
   servico?: string;
+  mensagemErro?: string;
+  texto?: string;
 }
+
+type AcaoExecutavel = Exclude<IdAcao, "responder">;
 
 const falha = (status: number, erro: string, campo?: "rp"): ResultadoAtendimento => ({ ok: false, status, erro, campo });
 
@@ -52,9 +66,6 @@ function montar(conversa: Conversa, r: Partial<RespostaAgente> & Pick<RespostaAg
 
 const autor = (u: Usuario | null) => ({ solicitante: u?.nome, solicitanteId: u?.id });
 
-/** Relato do usuário e, quando identificado, o serviço e o responsável cadastrados no catálogo. */
-const descricaoCom = (relato: string, servico: Servico | null | undefined) => (servico ? `${relato}\n\n${linhaDoServico(servico)}` : relato);
-
 async function consultarChamados(usuario: Usuario | null, conversa: Conversa): Promise<RespostaAgente> {
   const lista = (await listarChamados(usuario)).slice(0, 5);
   const sti = ehSti(usuario);
@@ -72,9 +83,66 @@ async function consultarChamados(usuario: Usuario | null, conversa: Conversa): P
 }
 
 /**
- * Da interpretação à próxima etapa: decide (orquestração), pergunta o que falta (catálogo) ou abre o chamado.
- * Grava a conversa no fim, o que também libera a trava de uma ação em andamento.
+ * Chamado preparado: pergunta a mensagem de erro (sistemas, uma vez), oferece um procedimento oficial da base
+ * de conhecimento (se houver) e, por fim, mostra o resumo para confirmar. Grava a conversa no fim, o que também
+ * libera a trava de uma ação em andamento.
  */
+async function prepararChamado(usuario: Usuario | null, conversa: Conversa, catalogo: Servico[], fonte: RespostaAgente["fonte"]): Promise<RespostaAgente> {
+  const ctx = conversa.contexto;
+  const usuarioId = usuario?.id ?? null;
+  const perfil = usuario?.perfil ?? null;
+  const servico = ctx.servico ? (catalogo.find((s) => s.id === ctx.servico?.id) ?? null) : null;
+
+  if (precisaPerguntarErro(ctx)) {
+    const etapa = etapaPerguntaErro(ctx);
+    conversa.contexto = etapa.contexto;
+    await salvarConversa(conversa);
+    return montar(conversa, { texto: etapa.texto, fonte });
+  }
+
+  const textoDoProblema = [ctx.relato, ctx.mensagemErro, ...(ctx.complementos ?? [])].filter(Boolean).join(" ");
+  const escolhido = escolherProcedimento(textoDoProblema, servico, await carregarProcedimentos(), perfil, ctx.tentados ?? []);
+  if (escolhido) {
+    const etapa = etapaProcedimento({ ...ctx, tentados: [...(ctx.tentados ?? []), escolhido.procedimento.id] }, escolhido.procedimento);
+    conversa.contexto = etapa.contexto;
+    await salvarConversa(conversa);
+    await auditar(conversa.id, usuarioId, "decisao", { acao: "oferecer_procedimento", procedimento: escolhido.procedimento.id, termo: escolhido.termo });
+    return montar(conversa, { texto: etapa.texto, fonte: "sistema", procedimento: etapa.procedimento });
+  }
+
+  const preparado = await montarResumo(conversa, servico);
+  const etapa = etapaResumo(ctx, preparado);
+  conversa.contexto = etapa.contexto;
+  await salvarConversa(conversa);
+  await auditar(conversa.id, usuarioId, "decisao", { acao: "mostrar_resumo", setor: preparado.setor, servico: preparado.sistema?.id ?? null, tipo: preparado.tipo });
+  return montar(conversa, { texto: etapa.texto, fonte, resumo: preparado });
+}
+
+/** O resumo é exatamente o que vira chamado ao confirmar. O "Entendi assim" vem da IA ou das regras. */
+async function montarResumo(conversa: Conversa, servico: Servico | null): Promise<ChamadoPreparado> {
+  const ctx = conversa.contexto;
+  const complementos = ctx.complementos ?? [];
+  const relato = ctx.relato?.trim() || ctx.assunto || "Pedido feito pelo Assistente IA.";
+  const intencao = ctx.intencao ?? "desconhecido";
+  const entendimento = await entenderProblema({ relato, mensagemErro: ctx.mensagemErro ?? null, complementos, sistema: servico?.nome ?? null, intencao });
+  const prioridade = ctx.prioridade ?? "baixa";
+  return {
+    assunto: assuntoComServico(ctx.assunto || relato.slice(0, 80), servico),
+    sistema: servico ? { id: servico.id, nome: servico.nome } : null,
+    descricao: [relato, ...complementos].join("\n"),
+    mensagemErro: ctx.mensagemErro ?? null,
+    entendimento: entendimento.entendimento,
+    tipo: entendimento.tipo,
+    tentativas: ctx.tentativas ?? [],
+    setor: ctx.setor ?? "TRIAGEM",
+    equipe: servico?.equipe ?? null,
+    prioridade,
+    prazoHoras: PRAZO_SLA_HORAS[prioridade],
+    rp: ctx.rp ?? null,
+  };
+}
+
+/** Da interpretação à próxima etapa: decide (orquestração), pergunta o que falta (catálogo) ou prepara o chamado. */
 async function avancar(
   usuario: Usuario | null,
   conversa: Conversa,
@@ -96,25 +164,12 @@ async function avancar(
 
   const esclarecimento = acao.tipo === "esclarecer_servico" ? montarEsclarecimento(catalogo, analise.servico, perfil) : null;
   const etapa = etapaParaDecisao(acao, analise, relato, esclarecimento);
-  let protocolo: string | null = null;
-  if (acao.tipo === "abrir_chamado") {
-    const chamado = await criarChamado({
-      assunto: assuntoComServico(analise.assunto, analise.servico),
-      descricao: descricaoCom(relato, analise.servico),
-      setor: analise.setor,
-      prioridade: analise.prioridade,
-      origem: "chat",
-      classificadoPor: analise.fonte,
-      interno: chamadoInterno(perfil),
-      ...autor(usuario),
-    });
-    protocolo = chamado.id;
-    etapa.contexto.protocolo = protocolo;
-    await auditar(conversa.id, usuarioId, "acao_executada", { acao: "abrir_chamado", protocolo, setor: chamado.setor, servico: analise.servico?.id ?? null });
-  }
-  conversa.contexto = etapa.contexto;
+  // A mensagem de erro que o usuário já escreveu é guardada: não pergunta de novo.
+  const mensagemErro = analise.mensagemErro ?? conversa.contexto.mensagemErro ?? null;
+  conversa.contexto = { ...etapa.contexto, mensagemErro, perguntouErro: Boolean(mensagemErro) };
+  if (acao.tipo === "abrir_chamado") return prepararChamado(usuario, conversa, catalogo, analise.fonte);
   await salvarConversa(conversa);
-  return montar(conversa, { texto: etapa.texto, aviso: etapa.aviso, fonte: analise.fonte, pendentes: etapa.pendentes, protocolo });
+  return montar(conversa, { texto: etapa.texto, aviso: etapa.aviso, fonte: analise.fonte, pendentes: etapa.pendentes });
 }
 
 export async function processarMensagem(usuario: Usuario | null, conversaId: string | undefined, mensagem: string): Promise<ResultadoAtendimento> {
@@ -132,9 +187,13 @@ export async function processarMensagem(usuario: Usuario | null, conversaId: str
   if (escolha === "repetir") return { ok: true, resposta: montar(conversa, { texto: TEXTO_REPETIR_ESCOLHA, fonte: "sistema" }) };
   if (escolha) return executarAcao(usuario, conversa.id, "escolher_servico", { servico: escolha.servico });
 
+  // Chamado preparado: mensagem de erro, "resolveu?", confirmar, cancelar ou acrescentar ao resumo.
+  const doChamado = respostaDoChamado(conversa.contexto, mensagem, catalogo);
+  if (doChamado) return executarAcao(usuario, conversa.id, doChamado.acao, doChamado.valores);
+
   if (pedeConsultaDeChamados(mensagem)) return { ok: true, resposta: await consultarChamados(usuario, conversa) };
 
-  // Assunto novo (ou mudança de assunto): interpreta de novo.
+  // Assunto novo (ou mudança de assunto): começa do zero e interpreta de novo.
   const analise = await analisarMensagem(mensagem, catalogo);
   await auditar(conversa.id, usuarioId, "classificacao", {
     intencao: analise.intencao,
@@ -144,24 +203,24 @@ export async function processarMensagem(usuario: Usuario | null, conversaId: str
     termo: analise.termo,
     servico: analise.servico?.id ?? null,
     aproximado: analise.aproximado,
+    mensagemErro: Boolean(analise.mensagemErro),
   });
+  conversa.contexto = { estado: conversa.contexto.estado, acoes: conversa.contexto.acoes };
   const resumo = resumoServico(catalogo, analise.servico, perfil);
   return { ok: true, resposta: await avancar(usuario, conversa, analise, mensagem, catalogo, resumo) };
 }
 
-/** Texto depois de escolher o sistema: o chamado é aberto com o sistema certo. */
+/** Texto depois de escolher o sistema que não precisa de mais nada (vai para o chamado preparado). */
 function textoDaEscolha(escolhido: Servico | null): string | null {
-  if (!escolhido) return `Certo. Abri o chamado para a ${SETORES.CSTI.sigla}, que vai identificar o sistema e cuidar do seu caso.`;
-  return escolhido.intencao === "sistemas" ? `Certo: ${escolhido.nome}. Abri o chamado para a ${SETORES[escolhido.setor].sigla}, que vai cuidar do seu caso.` : null;
+  if (!escolhido) return "Certo, outro sistema.";
+  return escolhido.intencao === "sistemas" ? `Certo: ${escolhido.nome}.` : null;
 }
 
-export async function executarAcao(
-  usuario: Usuario | null,
-  conversaId: string,
-  id: Exclude<IdAcao, "responder">,
-  valores: ValoresAcao = {},
-): Promise<ResultadoAtendimento> {
+const ACOES_SEM_TRAVA: AcaoExecutavel[] = ["consultar_chamados"];
+
+export async function executarAcao(usuario: Usuario | null, conversaId: string, id: AcaoExecutavel, valores: ValoresAcao = {}): Promise<ResultadoAtendimento> {
   const usuarioId = usuario?.id ?? null;
+  const perfil = usuario?.perfil ?? null;
   const conversa = await carregarConversa(conversaId, usuarioId);
   if (!conversa) return falha(404, "Conversa não encontrada. Comece uma nova mensagem.");
 
@@ -170,12 +229,12 @@ export async function executarAcao(
     return falha(status, erro, campo);
   };
 
-  if (id === "consultar_chamados") {
+  if (ACOES_SEM_TRAVA.includes(id)) {
     if (!acaoOferecida(conversa.contexto, id)) return recusar(409, "nao_oferecida", "Essa ação não está disponível nesta etapa da conversa.");
     return { ok: true, resposta: await consultarChamados(usuario, conversa) };
   }
 
-  // Clique repetido depois de concluído: devolve o mesmo chamado, sem abrir outro.
+  // Clique repetido depois de aberto: devolve o mesmo chamado, sem abrir outro.
   if (id !== "solicitar_sincronizacao_car" && conversa.contexto.estado === "concluido" && conversa.contexto.protocolo) {
     return { ok: true, resposta: montar(conversa, { texto: "Esse chamado já foi aberto.", fonte: "sistema", protocolo: conversa.contexto.protocolo }) };
   }
@@ -190,6 +249,8 @@ export async function executarAcao(
       return recusar(400, "rp_invalido", rp ? "Use só números, como na etiqueta de patrimônio." : "Informe o RP para abrir o chamado.", "rp");
     }
   }
+  if (id === "informar_mensagem_erro" && !valores.mensagemErro?.trim()) return recusar(400, "mensagem_vazia", "Escreva a mensagem de erro.");
+  if (id === "complementar_chamado" && !valores.texto?.trim()) return recusar(400, "texto_vazio", "Escreva o que quer acrescentar.");
   const catalogo = await carregarCatalogo();
   const escolhido = id === "escolher_servico" && valores.servico !== OUTRO_SISTEMA.id ? (catalogo.find((s) => s.id === valores.servico && s.ativo) ?? null) : null;
   if (id === "escolher_servico" && valores.servico !== OUTRO_SISTEMA.id && !escolhido) {
@@ -199,12 +260,12 @@ export async function executarAcao(
     return recusar(409, "em_andamento", "Já estou cuidando desse pedido. Aguarde um instante.");
   }
 
+  const executada = (detalhe: Record<string, unknown> = {}) => auditar(conversa.id, usuarioId, "acao_executada", { acao: id, ...detalhe });
+
   try {
     const ctx = conversa.contexto;
-    const servicoDoContexto = ctx.servico ? (catalogo.find((s) => s.id === ctx.servico?.id) ?? null) : null;
 
     if (id === "escolher_servico") {
-      const perfil = usuario?.perfil ?? null;
       // "Não sei o módulo" escolhe o próprio sistema principal: segue com ele, sem perguntar de novo.
       const naoSabeModulo = escolhido !== null && ctx.esclarecendo === escolhido.id;
       const resumo: ResumoServico | null = !escolhido
@@ -212,7 +273,7 @@ export async function executarAcao(
         : naoSabeModulo
           ? { id: escolhido.id, nome: escolhido.nome, modulos: 0 }
           : resumoServico(catalogo, escolhido, perfil);
-      await auditar(conversa.id, usuarioId, "acao_executada", { acao: id, servico: valores.servico });
+      await executada({ servico: valores.servico });
       const analise: Analise = {
         intencao: escolhido?.intencao ?? "sistemas",
         setor: escolhido?.setor ?? "CSTI",
@@ -223,59 +284,100 @@ export async function executarAcao(
         fonte: ctx.fonte ?? "regras",
         servico: escolhido,
         aproximado: false,
+        mensagemErro: ctx.mensagemErro ?? null,
       };
       return { ok: true, resposta: await avancar(usuario, conversa, analise, ctx.relato ?? "", catalogo, resumo) };
     }
 
     if (id === "informar_rp") {
-      const rp = valores.rp!.trim();
-      const chamado = await criarChamado({
-        assunto: ctx.assunto ?? "Equipamento com defeito",
-        descricao: descricaoCom(`Pedido feito pelo Assistente IA. Relato do usuário: ${ctx.relato ?? ""}`, servicoDoContexto),
-        setor: ctx.setor ?? "GATI",
-        prioridade: ctx.prioridade ?? "media",
-        origem: "chat",
-        classificadoPor: ctx.fonte ?? "regras",
-        interno: chamadoInterno(usuario?.perfil),
-        rpEquipamento: rp,
-        ...autor(usuario),
-      });
-      conversa.contexto = { ...ctx, estado: "concluido", protocolo: chamado.id, acoes: [ACAO_CONSULTAR] };
-      await salvarConversa(conversa);
-      await auditar(conversa.id, usuarioId, "acao_executada", { acao: id, protocolo: chamado.id, setor: chamado.setor });
-      return {
-        ok: true,
-        resposta: montar(conversa, { texto: `Chamado aberto para a ${SETORES[chamado.setor].sigla} com o RP ${rp}.`, fonte: "sistema", protocolo: chamado.id }),
-      };
+      // Com o RP, o chamado de equipamento vai para o resumo (o usuário confirma antes de abrir).
+      conversa.contexto = { ...ctx, rp: valores.rp!.trim() };
+      await executada();
+      return { ok: true, resposta: await prepararChamado(usuario, conversa, catalogo, "sistema") };
     }
 
     if (id === "falar_com_analista_car") {
-      const chamado = await criarChamado({
+      const car = catalogo.find((s) => s.intencao === "pop_car" && s.ativo);
+      conversa.contexto = {
+        ...ctx,
         assunto: "Erro no CAR: atendimento com analista",
-        descricao: descricaoCom(`Pedido feito pelo Assistente IA. Relato do usuário: ${ctx.relato ?? "Erro no CAR"}`, servicoDoContexto),
-        setor: "CSTI",
-        prioridade: ctx.prioridade ?? "media",
+        relato: ctx.relato || "Erro no CAR",
+        setor: car?.setor ?? "CSTI",
+        prioridade: car?.prioridade ?? ctx.prioridade ?? "media",
+        servico: ctx.servico ?? (car ? { id: car.id, nome: car.nome } : null),
+      };
+      await executada();
+      return { ok: true, resposta: await prepararChamado(usuario, conversa, catalogo, "sistema") };
+    }
+
+    if (id === "informar_mensagem_erro" || id === "sem_mensagem_erro") {
+      conversa.contexto = { ...ctx, perguntouErro: true, mensagemErro: id === "informar_mensagem_erro" ? valores.mensagemErro!.trim() : null };
+      await executada();
+      return { ok: true, resposta: await prepararChamado(usuario, conversa, catalogo, "sistema") };
+    }
+
+    if (id === "procedimento_resolveu") {
+      conversa.contexto = { ...ctx, estado: "concluido", procedimentoAtual: null, acoes: [] };
+      await salvarConversa(conversa);
+      await executada({ procedimento: ctx.procedimentoAtual ?? null });
+      return { ok: true, resposta: montar(conversa, { texto: "Que bom que resolveu! Se precisar de novo, é só escrever.", fonte: "sistema" }) };
+    }
+
+    if (id === "procedimento_nao_resolveu") {
+      const procedimento = (await carregarProcedimentos()).find((p) => p.id === ctx.procedimentoAtual);
+      const tentativa = procedimento ? `procedimento “${procedimento.titulo}” (${procedimento.fonte}): não resolveu` : "procedimento oficial: não resolveu";
+      conversa.contexto = { ...ctx, procedimentoAtual: null, tentativas: [...(ctx.tentativas ?? []), tentativa] };
+      await executada({ procedimento: ctx.procedimentoAtual ?? null });
+      return { ok: true, resposta: await prepararChamado(usuario, conversa, catalogo, "sistema") };
+    }
+
+    if (id === "complementar_chamado") {
+      conversa.contexto = { ...ctx, complementos: [...(ctx.complementos ?? []), valores.texto!.trim()] };
+      const servico = ctx.servico ? (catalogo.find((s) => s.id === ctx.servico?.id) ?? null) : null;
+      const preparado = await montarResumo(conversa, servico);
+      const etapa = etapaResumo(conversa.contexto, preparado);
+      conversa.contexto = etapa.contexto;
+      await salvarConversa(conversa);
+      await executada();
+      return { ok: true, resposta: montar(conversa, { texto: "Acrescentei ao resumo. Confira de novo:", fonte: "sistema", resumo: preparado }) };
+    }
+
+    if (id === "cancelar_chamado") {
+      conversa.contexto = { ...ctx, estado: "concluido", preparado: null, acoes: [] };
+      await salvarConversa(conversa);
+      await executada();
+      return { ok: true, resposta: montar(conversa, { texto: "Tudo bem, não abri o chamado. Se mudar de ideia, é só descrever o problema de novo.", fonte: "sistema" }) };
+    }
+
+    if (id === "confirmar_chamado") {
+      const p = ctx.preparado;
+      if (!p) throw new Error("Resumo do chamado não encontrado na conversa.");
+      // Regra de negócio no servidor: equipamento da SEMA só abre com o RP.
+      if (exigeRPNaAbertura(perfil, p.setor) && !p.rp) throw new Error("Chamado de equipamento sem RP.");
+      const chamado = await criarChamado({
+        assunto: p.assunto,
+        descricao: descricaoDoChamado(p),
+        setor: p.setor,
+        prioridade: p.prioridade,
         origem: "chat",
         classificadoPor: ctx.fonte ?? "regras",
-        interno: chamadoInterno(usuario?.perfil),
+        interno: chamadoInterno(perfil),
+        rpEquipamento: p.rp ?? undefined,
+        servicoId: p.sistema?.id ?? null,
         ...autor(usuario),
       });
       conversa.contexto = { ...ctx, estado: "concluido", protocolo: chamado.id, acoes: [ACAO_CONSULTAR] };
       await salvarConversa(conversa);
-      await auditar(conversa.id, usuarioId, "acao_executada", { acao: id, protocolo: chamado.id, setor: "CSTI" });
-      return { ok: true, resposta: montar(conversa, { texto: "Pronto. Encaminhei seu caso para um analista da CSTI.", fonte: "sistema", protocolo: chamado.id }) };
+      await executada({ protocolo: chamado.id, setor: chamado.setor, servico: p.sistema?.id ?? null });
+      const texto = p.rp ? `Chamado aberto para a ${SETORES[chamado.setor].sigla} com o RP ${p.rp}.` : `Chamado aberto para a ${SETORES[chamado.setor].sigla}.`;
+      return { ok: true, resposta: montar(conversa, { texto, fonte: "sistema", protocolo: chamado.id }) };
     }
 
     // solicitar_sincronizacao_car: a regra de 24h é decidida no banco (lib/sync-car.ts).
     const r = await solicitarSincronizacaoCar(usuarioId ?? `conversa:${conversa.id}`);
     conversa.contexto = { ...ctx, estado: "pop_car", acoes: ctx.acoes.filter((a) => a.id === "falar_com_analista_car") };
     await salvarConversa(conversa);
-    await auditar(conversa.id, usuarioId, "acao_executada", {
-      acao: id,
-      aceita: r.aceita,
-      ...(r.aceita ? { status: r.status, simulacao: r.simulacao } : {}),
-      liberaEm: new Date(r.liberaEm).toISOString(),
-    });
+    await executada({ aceita: r.aceita, ...(r.aceita ? { status: r.status, simulacao: r.simulacao } : {}), liberaEm: new Date(r.liberaEm).toISOString() });
     return {
       ok: true,
       resposta: montar(conversa, {

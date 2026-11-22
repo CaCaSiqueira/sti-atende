@@ -72,12 +72,17 @@ export function decidirAcao(
     };
   }
   if (exigeRPNaAbertura(perfil, c.setor)) {
-    return { ...base, tipo: "pedir_rp", descricao: `Pede o RP do equipamento e só então abre o chamado na ${SETORES[c.setor].sigla}.` };
+    return {
+      ...base,
+      tipo: "pedir_rp",
+      descricao: `Pede o RP do equipamento e, com ele, mostra o resumo do chamado na ${SETORES[c.setor].sigla} para o usuário confirmar.`,
+    };
   }
+  const investigacao = c.intencao === "sistemas" ? "Pergunta a mensagem de erro, procura um procedimento oficial e prepara" : "Prepara";
   return {
     ...base,
     tipo: "abrir_chamado",
-    descricao: `Abre o chamado na ${SETORES[c.setor].nome}, prioridade ${PRIORIDADES[c.prioridade].rotulo.toLowerCase()} (prazo de ${base.prazoHoras}h).`,
+    descricao: `${investigacao} o chamado na ${SETORES[c.setor].nome}, prioridade ${PRIORIDADES[c.prioridade].rotulo.toLowerCase()} (prazo de ${base.prazoHoras}h): só abre depois que o usuário confirmar o resumo.`,
   };
 }
 
@@ -91,7 +96,16 @@ export const AGENTES = [
     papel: "Reconhece o sistema, o equipamento ou a rede pelos sinônimos e expressões que a STI cadastra, mesmo com erro de digitação, e pergunta o que falta.",
   },
   { id: "roteador", nome: "Roteador de SLA", papel: "Decide o setor e a prioridade pelo catálogo (ou pela intenção). Quem decide é o código, nunca a IA." },
-  { id: "chamados", nome: "Abertura de chamados", papel: "Grava o chamado, exige o RP em hardware de equipamento da SEMA e registra o histórico." },
+  {
+    id: "conhecimento",
+    nome: "Base de conhecimento",
+    papel: "Oferece o procedimento oficial cadastrado pela STI para o problema, antes do chamado. Nunca inventa passos.",
+  },
+  {
+    id: "chamados",
+    nome: "Abertura de chamados",
+    papel: "Mostra o resumo e só abre o chamado depois que o usuário confirma. Exige o RP em equipamento da SEMA e registra o histórico.",
+  },
   { id: "car", nome: "POP do CAR", papel: "Recebe pedidos de sincronização do CAR, 1 a cada 24h por solicitante." },
   { id: "protecoes", nome: "Proteções", papel: "Limite de tentativas por minuto e permissões por perfil em cada etapa." },
 ] as const;

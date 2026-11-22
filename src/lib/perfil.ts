@@ -36,7 +36,7 @@ export function perfilDe(appMetadata: Record<string, unknown> | undefined): Perf
 }
 
 /** Rotas exclusivas da equipe da STI. */
-export const ROTAS_STI = ["/visao-geral", "/configuracoes", "/catalogo", "/api/orquestracao", "/api/catalogo"];
+export const ROTAS_STI = ["/visao-geral", "/configuracoes", "/catalogo", "/conhecimento", "/api/orquestracao", "/api/catalogo", "/api/conhecimento"];
 
 /** Rotas abertas sem login. */
 export const ROTAS_PUBLICAS = ["/login", "/api/auth/login", "/api/health"];
