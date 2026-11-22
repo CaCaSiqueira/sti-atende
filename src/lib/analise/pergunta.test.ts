@@ -173,6 +173,13 @@ test("resposta: tempo médio, SLA, agente, analista e lista", () => {
   assert.match(responder("qual o tempo médio de resolução do SIMLAM este mês?").resposta.texto, /tempo médio de resolução foi de 27 h \(média de 2 chamados resolvidos, em horas corridas\)/);
   assert.match(responder("como está o SLA do SIMLAM este mês?").resposta.texto, /SLA cumprido foi de 33,3%: 1 chamado no prazo e 2 fora/);
   assert.match(responder("quantos casos a IA resolveu sem abrir chamado este mês?").resposta.texto, /2 atendimentos: 1 resolvido sem abrir chamado, 0 orientações ao cidadão, 1 virou chamado/);
+  const r2 = resolverPergunta(ler("quantos casos a IA resolveu sem abrir chamado este mês?"), ctx);
+  assert.ok(r2.ok);
+  if (r2.ok) {
+    const at2 = [...AT, { ...AT[1], chamadoId: "B1", iniciadoEm: "2026-11-12T09:50:00-04:00", atualizadoEm: "2026-11-12T10:00:00-04:00" }];
+    const resultado = calcularAnalise(BASE, at2, r2.filtros, PARAMETROS_PADRAO, AGORA);
+    assert.match(redigirResposta(r2, { resultado, anterior: null, rotulos: ROTULOS, parametros: PARAMETROS_PADRAO, truncado: false }).texto, /2 viraram chamado/, "plural certo (não “virouaram”)");
+  }
   assert.match(responder("Quantos chamados a Ana resolveu este mês?").resposta.texto, /: 2 chamados \(2 resolvidos\)\./);
   const l = responder("quais chamados do CAR estão abertos este mês?").resposta;
   assert.deepEqual(l.chamados?.map((c) => c.id), ["B2"]);

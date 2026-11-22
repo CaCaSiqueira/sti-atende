@@ -46,22 +46,26 @@ export async function responderPergunta(pergunta: string, usuario: Usuario | nul
   const porRegras = interpretarPorRegras(pergunta, ctx);
   let origem: "ia" | "regras" = "regras";
   let resolvida: Resolvida = resolverPergunta(porRegras, ctx);
+  /** Por que valeram as regras e não a IA (para o registro; nunca o texto da pergunta). */
+  let reservaIa: string | null = null;
 
   // Rede de segurança: pedido de alterar, apagar, dado pessoal ou comando de banco é recusado antes de chamar a IA.
-  if (!pareceForaDoEscopo(pergunta)) {
+  if (pareceForaDoEscopo(pergunta)) reservaIa = "recusada_antes_da_ia";
+  else {
     const pelaIa = await interpretarComIa(pergunta, ctx);
-    if (pelaIa) {
-      const r = resolverPergunta(pelaIa, ctx);
+    if (!pelaIa.ok) reservaIa = pelaIa.motivo;
+    else {
+      const r = resolverPergunta(pelaIa.pergunta, ctx);
       // Vale a IA; se ela não entendeu (ou indicou algo que não existe) e as regras entenderam, valem as regras.
       if (r.ok || !resolvida.ok || r.motivo === "fora_do_escopo") {
         resolvida = r;
         origem = "ia";
-      }
+      } else reservaIa = `nao_resolveu: ${r.motivo}${r.motivo === "valor_desconhecido" ? ` (${r.mensagem})` : ""}`.slice(0, 200);
     }
   }
 
   const registrar = (resultado: "respondida" | "nao_entendida" | "fora_do_escopo") =>
-    registrarConsulta({ usuarioId: usuario?.id ?? null, origem, resultado, interpretacao: paraRegistro(resolvida), duracaoMs: performance.now() - inicio });
+    registrarConsulta({ usuarioId: usuario?.id ?? null, origem, resultado, interpretacao: { ...paraRegistro(resolvida), reservaIa }, duracaoMs: performance.now() - inicio });
 
   if (!resolvida.ok) {
     const situacao = resolvida.motivo === "fora_do_escopo" ? "fora_do_escopo" : "nao_entendida";

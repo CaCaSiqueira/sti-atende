@@ -7,6 +7,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Ajustes da Sprint 20 vistos na conferência em produção. Não exige migração.
+
+### Corrigido
+
+- Plural na resposta sobre o Assistente IA ("70 viraram chamado").
+
+### Adicionado
+
+- O registro das perguntas guarda por que valeram as regras e não a IA (código do erro, campo fora do formato ou valor
+  desconhecido), sem o texto da pergunta.
+
 ## [1.15.0] - 2026-11-22
 
 Sprint 20: perguntas em linguagem natural. Exige a migração `supabase/migrations/20261123120000_sprint20.sql`.

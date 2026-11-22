@@ -560,7 +560,7 @@ export function redigirResposta(r: Extract<Resolvida, { ok: true }>, d: DadosRes
       if (a) detalhes.unshift(`No período anterior (${ant}): ${plural(a.agente.resolvidosSemChamado, "resolvido", "resolvidos")} sem chamado — ${variacao(ag.resolvidosSemChamado, a.agente.resolvidosSemChamado)}.`);
       detalhes.push("Resolvido pela IA = o usuário tocou em “Resolveu” num procedimento oficial. Orientações ao cidadão contam à parte.");
       return resposta(
-        `${per}, o Assistente IA fez ${plural(ag.atendimentos, "atendimento", "atendimentos")}: ${plural(ag.resolvidosSemChamado, "resolvido", "resolvidos")} sem abrir chamado, ${plural(ag.orientacoes, "orientação", "orientações")} ao cidadão, ${num(ag.viraramChamado)} virou${ag.viraramChamado === 1 ? "" : "aram"} chamado, ${plural(ag.cancelados, "cancelado", "cancelados")} e ${plural(ag.abandonados, "abandonado", "abandonados")}.`,
+        `${per}, o Assistente IA fez ${plural(ag.atendimentos, "atendimento", "atendimentos")}: ${plural(ag.resolvidosSemChamado, "resolvido", "resolvidos")} sem abrir chamado, ${plural(ag.orientacoes, "orientação", "orientações")} ao cidadão, ${num(ag.viraramChamado)} ${ag.viraramChamado === 1 ? "virou" : "viraram"} chamado, ${plural(ag.cancelados, "cancelado", "cancelados")} e ${plural(ag.abandonados, "abandonado", "abandonados")}.`,
       );
     }
     case "reabertos": {
