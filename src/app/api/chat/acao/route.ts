@@ -1,0 +1,33 @@
+import { z } from "zod";
+import { executarAcao } from "@/lib/atendimento";
+import { sessaoDaApi } from "@/lib/auth";
+import { ipDaRequisicao, permitir } from "@/lib/limite";
+
+const Entrada = z.object({
+  conversaId: z.string().uuid(),
+  acao: z.enum(["informar_rp", "solicitar_sincronizacao_car", "falar_com_analista_car", "consultar_chamados"]),
+  valores: z.object({ rp: z.string().max(40).optional() }).optional(),
+});
+
+/**
+ * Executa um botão da conversa. O servidor confere: a conversa é de quem chama, a ação foi oferecida
+ * na última resposta e não está em andamento (clique duplo não abre dois chamados). Tudo vai para a auditoria.
+ */
+export async function POST(req: Request) {
+  if (!(await permitir(`acao:${ipDaRequisicao(req)}`, 20, 60_000))) {
+    return Response.json({ erro: "Muitas ações em pouco tempo. Aguarde um minuto." }, { status: 429 });
+  }
+  const entrada = Entrada.safeParse(await req.json().catch(() => null));
+  if (!entrada.success) return Response.json({ erro: "Ação inválida." }, { status: 400 });
+
+  try {
+    const sessao = await sessaoDaApi();
+    if ("negado" in sessao) return sessao.negado;
+    const { conversaId, acao, valores } = entrada.data;
+    const r = await executarAcao(sessao.usuario, conversaId, acao, valores);
+    return r.ok ? Response.json(r.resposta) : Response.json({ erro: r.erro, campo: r.campo }, { status: r.status });
+  } catch (e) {
+    console.error("[api/chat/acao]", e);
+    return Response.json({ erro: "Não foi possível concluir agora. Tente novamente." }, { status: 500 });
+  }
+}

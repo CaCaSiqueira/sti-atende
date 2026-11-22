@@ -55,6 +55,17 @@ export interface BancoDeTeste {
   apagar: () => Promise<void>;
 }
 
+/**
+ * Pool de conexões para os testes (uma conexão por "instância" simultânea).
+ * Ao apagar o banco no fim, o PostgreSQL derruba as conexões ociosas: o ouvinte de erro evita que isso vire
+ * exceção solta (recomendação da biblioteca pg para todo pool).
+ */
+export function criarPool(banco: BancoDeTeste, max = 20): pg.Pool {
+  const pool = new pg.Pool({ connectionString: banco.url, max });
+  pool.on("error", () => {});
+  return pool;
+}
+
 /** Cria um banco novo, com a estrutura mínima do Supabase e todas as migrações aplicadas em ordem. */
 export async function criarBancoDeTeste(): Promise<BancoDeTeste> {
   const base = new URL(URL_BANCO_TESTE!);

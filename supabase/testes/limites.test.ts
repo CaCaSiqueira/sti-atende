@@ -1,7 +1,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import pg from "pg";
-import { SEM_BANCO, criarBancoDeTeste, type BancoDeTeste } from "./banco.ts";
+import { SEM_BANCO, criarBancoDeTeste, criarPool, type BancoDeTeste } from "./banco.ts";
 
 let banco: BancoDeTeste;
 let pool: pg.Pool;
@@ -10,7 +10,7 @@ before(async () => {
   if (SEM_BANCO) return;
   banco = await criarBancoDeTeste();
   // Uma conexão por requisição simultânea, como instâncias diferentes da Vercel.
-  pool = new pg.Pool({ connectionString: banco.url, max: 20 });
+  pool = criarPool(banco);
 });
 after(async () => {
   if (SEM_BANCO) return;

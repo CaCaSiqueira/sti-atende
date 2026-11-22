@@ -87,4 +87,28 @@ export const SPRINTS: Sprint[] = [
     entrega: "Equipamento e internet do usuário externo não viram chamado: o sistema orienta em linguagem simples.",
     status: "concluida",
   },
+  {
+    numero: 13,
+    titulo: "Conversa com estado",
+    entrega: "O agente lembra a conversa, responde de forma estruturada, só executa ações que ofereceu e registra auditoria.",
+    status: "concluida",
+  },
+  {
+    numero: 14,
+    titulo: "Catálogo de serviços e intenções",
+    entrega: "Catálogo configurável pela STI (sinônimos, perguntas, ações, responsáveis, SLA) e intenções com tolerância a erros de digitação.",
+    status: "pendente",
+  },
+  {
+    numero: 15,
+    titulo: "Fluxo do CAR",
+    entrega: "Etapas do atendimento do CAR (pendências de sincronização ou mensagem de erro), número do CAR validado e regra por cadastro.",
+    status: "pendente",
+  },
+  {
+    numero: 16,
+    titulo: "Base de conhecimento e chamado preparado",
+    entrega: "Procedimentos oficiais cadastrados pela STI e chamado com resumo confirmado pelo usuário antes de abrir.",
+    status: "pendente",
+  },
 ];

@@ -153,6 +153,16 @@ O assistente oferece o POP de sincronização quando reconhece erro no CAR. A re
 
 Para ligar a integração, implemente `AdaptadorCar` (`src/lib/integracao-car.ts`) e devolva-o em `obterAdaptadorCar` (`src/lib/sync-car.ts`). O pedido simulado também conta para a regra de 24h.
 
+## Conversa do Assistente IA
+
+A conversa fica guardada no servidor (tabela `conversas`): o agente lembra o que já perguntou e não pergunta de novo.
+
+- `POST /api/chat` `{ mensagem, conversaId? }` devolve uma **resposta estruturada**: texto, aviso, intenção, estado da conversa, dados pendentes (ex.: RP) e **ações disponíveis**. O navegador só exibe o que recebe.
+- `POST /api/chat/acao` `{ conversaId, acao, valores? }` executa um botão. O servidor confere que a conversa é de quem chama, que a ação **foi oferecida** na última resposta e que não está em andamento: cinco cliques simultâneos em "Abrir chamado" abrem um chamado só.
+- Ações reais: informar o RP (abre o chamado de equipamento), solicitar a sincronização do CAR, falar com analista do CAR, consultar os chamados e respostas prontas (atalhos).
+- O usuário pode responder escrevendo: com o RP pendente, "o RP é 245871" vale como o campo preenchido. Outra frase é tratada como assunto novo.
+- **Auditoria** (tabela `auditoria_atendimento`): o que o agente entendeu, o que decidiu e o que executou ou recusou, sem o texto da mensagem.
+
 ## Agentes e orquestração
 
 Em Configurações (só STI), a seção "Agentes e orquestração" mostra como uma mensagem do Assistente IA vira atendimento:
@@ -205,6 +215,10 @@ src/types/       tipos compartilhados
 | 10 | Ajustes do teste: sugestões por perfil, sistemas do público, RP obrigatório em hardware, legendas | 1.6.0 | ✅ |
 | 11 | Agentes e orquestração na Saúde do Sistema (estado ao vivo, diagrama e teste) | 1.7.0 | ✅ |
 | 12 | Equipamento e internet do cidadão: orientação em linguagem simples, sem chamado | 1.8.0 | ✅ |
+| 13 | Conversa com estado: resposta estruturada, ações oferecidas pelo servidor, auditoria | 1.9.0 | ✅ |
+| 14 | Catálogo de serviços configurável e intenções com tolerância a erros | — | Planejada |
+| 15 | Fluxo do CAR (pendências ou mensagem de erro, número do CAR, regra por cadastro) | — | Planejada |
+| 16 | Base de conhecimento e chamado preparado com confirmação | — | Planejada |
 
 A versão **1.0.0** é a primeira estável: plano de entrega concluído e sistema no ar.
 

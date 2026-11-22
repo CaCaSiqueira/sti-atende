@@ -7,6 +7,27 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Sprint 13: conversa com estado. Exige a migração `supabase/migrations/20261122120000_sprint13.sql`.
+
+### Adicionado
+
+- Conversa guardada no servidor: o agente lembra o que já perguntou (ex.: "o RP é 245871" escrito no chat vale como o
+  campo preenchido) e trata outra frase como assunto novo.
+- Resposta estruturada do `/api/chat` (texto, aviso, intenção, estado, pendências e ações) e `/api/chat/acao`, que só
+  executa ações oferecidas naquela conversa, ao dono dela, com trava contra clique duplo.
+- "Ver meus chamados" no chat (também por mensagem: "meus chamados", "status do meu chamado").
+- Auditoria das decisões e operações do agente (`auditoria_atendimento`).
+- Sprints 14, 15 e 16 planejadas no Plano de Entrega.
+
+### Alterado
+
+- O chat exibe apenas o que o servidor devolve; só a última resposta tem botões ativos (uma pergunta por vez).
+
+### Removido
+
+- Rota `/api/car/sync`: o pedido de sincronização passa só pelo atendimento (`/api/chat/acao`), com conferência e
+  auditoria.
+
 ## [1.8.0] - 2026-11-21
 
 Sprint 12: equipamento e internet do cidadão. Sem migração.
