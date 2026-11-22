@@ -121,7 +121,7 @@ export const SPRINTS: Sprint[] = [
     numero: 18,
     titulo: "Inteligência de Chamados: tela",
     entrega: "Filtros, 8 cartões, 5 gráficos interativos e tabela detalhada (ordenação, paginação e busca).",
-    status: "pendente",
+    status: "concluida",
   },
   {
     numero: 19,

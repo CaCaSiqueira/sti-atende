@@ -111,6 +111,7 @@ O perfil fica em `app_metadata` (só o servidor altera), com os valores `externo
 | `/chamados/novo` | Abertura manual com classificação automática, RP (hardware, usuário interno) e print do erro |
 | `/catalogo` | Catálogo de Serviços (STI): o que o agente reconhece e para onde encaminha, com teste do reconhecimento |
 | `/conhecimento` | Base de Conhecimento (STI): procedimentos oficiais que o agente oferece antes do chamado, com teste |
+| `/inteligencia` | Inteligência de Chamados (STI): filtros, 8 indicadores, gráficos interativos, problemas recorrentes e tabela detalhada |
 | `/configuracoes` | Saúde do Sistema ao vivo (atualiza a cada 15s) + Plano de Entrega (STI) |
 | `/login` | Entrada com acesso rápido às contas de demonstração |
 
@@ -218,6 +219,20 @@ uma base conhecida e contra consultas SQL de referência (`supabase/testes/anali
   resposta. Período de até 2 anos e até 5.000 chamados por consulta (com aviso de corte); 30 consultas por minuto.
 - O chamado do chat guarda o tipo de problema, a mensagem de erro e a conversa de origem.
 
+**Tela** (`/inteligencia`, menu "Inteligência de Chamados", só STI):
+
+- Filtros em uma linha, acima de tudo o que afetam: período (7, 30, 90 dias, este mês, mês passado ou datas), sistema,
+  tipo de erro, situação, prioridade, setor, analista, origem e busca por texto. Cada filtro aparece como etiqueta
+  removível; "Limpar filtros" volta aos últimos 30 dias.
+- 8 cartões (total, abertos, em andamento, resolvidos, tempo médio, SLA cumprido, erros recorrentes e resolvidos pela
+  IA sem chamado), cada um com a regra de cálculo no ícone de informação.
+- Gráficos: chamados por sistema, erros mais frequentes, evolução no período, situação, desempenho por setor e
+  problemas recorrentes. **Clicar filtra a tela toda** (clicar de novo tira o filtro). Cada gráfico tem "Ver dados em
+  tabela". Cores validadas para daltonismo e contraste.
+- Tabela com ordenação por coluna, páginas de 20 e link para o chamado; no celular, vira lista.
+- Ao mudar um filtro, a tela anterior fica visível (mais clara) até chegar a nova. Mensagens de erro e de "sem
+  chamados" com o que fazer.
+
 ## Catálogo de serviços
 
 Tabela `catalogo_servicos`, editada pela STI em **Catálogo de Serviços** (`/catalogo`). Para cada serviço: nome, módulo de
@@ -294,7 +309,7 @@ src/types/       tipos compartilhados
 | 15 | Fluxo do CAR (pendências ou mensagem de erro, número do CAR, regra por cadastro) | — | Próxima etapa do MVP |
 | 16 | Base de conhecimento, chamado preparado com confirmação e sistema afetado | 1.11.0 | ✅ |
 | 17 | Inteligência de Chamados: modelo analítico (regras, atendimentos do agente, API) | 1.12.0 | ✅ |
-| 18 | Inteligência de Chamados: tela (filtros, cartões, gráficos, tabela) | — | Planejada |
+| 18 | Inteligência de Chamados: tela (filtros, cartões, gráficos, tabela) | 1.13.0 | ✅ |
 | 19 | Erros e recorrência (categorias técnicas, correção humana, parecidos) | — | Planejada |
 | 20 | Perguntas em linguagem natural sobre os chamados | — | Planejada |
 | 21 | Efetividade do agente e validação (desempenho e segurança) | — | Planejada |

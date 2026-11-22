@@ -7,6 +7,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Sprint 18: tela Inteligência de Chamados. Não exige migração.
+
+### Adicionado
+
+- Tela **Inteligência de Chamados** (menu da STI): filtros de período, sistema, tipo de erro, situação, prioridade,
+  setor, analista, origem e texto; 8 cartões com a regra de cada um; gráficos por sistema, erros mais frequentes,
+  evolução, situação, desempenho por setor e problemas recorrentes (clicar filtra a tela toda); "Ver dados em tabela";
+  tabela detalhada com ordenação, páginas e link para o chamado; versão para celular.
+
 ### Adicionado
 
 - `CLAUDE.md`: regras de trabalho combinadas, regras de negócio, mapa do código, banco, testes e processo de publicação

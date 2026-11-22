@@ -81,7 +81,7 @@ Next.js 16 (App Router, Turbopack, `proxy.ts`), React 19, Tailwind, Supabase (Po
 
 | Onde | O quê |
 |---|---|
-| `src/app/(app)/` | Telas: `assistente`, `visao-geral`, `chamados` (lista, `[id]`, `novo`), `catalogo`, `conhecimento`, `configuracoes` |
+| `src/app/(app)/` | Telas: `assistente`, `visao-geral`, `chamados` (lista, `[id]`, `novo`), `catalogo`, `conhecimento`, `inteligencia`, `configuracoes` |
 | `src/app/api/` | APIs: `chat` e `chat/acao`, `chamados`, `anexos`, `catalogo`, `conhecimento`, `inteligencia`, `orquestracao`, `health`, `auth`, `eu` |
 | `src/proxy.ts` | Login obrigatório, rotas só da STI (`ROTAS_STI` em `perfil.ts`) e bloqueio quando falta configuração |
 | `src/lib/atendimento.ts` | Orquestrador da conversa (mensagem → interpretação → decisão → etapa → chamado preparado) |
@@ -96,7 +96,7 @@ Next.js 16 (App Router, Turbopack, `proxy.ts`), React 19, Tailwind, Supabase (Po
 | `src/lib/permissoes.ts` | Quem vê, gerencia, anexa e informa RP |
 | `src/lib/ambiente.ts` / `supabase.ts` / `auth.ts` | Modo do sistema, cliente com chave secreta, sessão |
 | `src/lib/sprints.ts` | Plano de Entrega (aparece em Configurações) |
-| `src/components/` | `chat`, `chamados`, `catalogo`, `conhecimento`, `saude`, `layout`, `ui` (`Cabecalho`, `Badge`, `Esqueleto`) |
+| `src/components/` | `chat`, `chamados`, `catalogo`, `conhecimento`, `inteligencia` (filtros, gráficos em HTML, tabela), `saude`, `layout`, `ui` (`Cabecalho`, `Badge`, `Esqueleto`) |
 
 **Modos** (`src/lib/ambiente.ts`): `normal` (Supabase configurado), `demonstracao` (sem nenhuma chave e fora da Vercel:
 dados de exemplo em memória, `PERFIL_LOCAL=externo|servidor|sti` simula o login) e `bloqueado` (configuração incompleta
@@ -175,8 +175,10 @@ BANCO_TESTE_URL=postgres://usuario@localhost:5432/postgres npm run test:banco   
 ## 9. Estado e próximos passos
 
 Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). Em 22/11/2026:
-- Publicado até a v1.12.0 (Sprint 17: modelo analítico da Inteligência de Chamados).
-- Próxima: Sprint 18 (tela Inteligência de Chamados: filtros, 8 cartões, 5 gráficos, tabela). Depois: 19 (erros e
-  recorrência), 20 (perguntas em linguagem natural) e 21 (efetividade do agente e validação).
+- Publicado até a v1.13.0 (Sprint 18: tela Inteligência de Chamados).
+- Próxima: Sprint 19 (erros e recorrência: categorias técnicas validadas pela STI). Depois: 20 (perguntas em
+  linguagem natural) e 21 (efetividade do agente e validação).
+- Gráficos: siga o guia de visualização (barras finas, uma cor por série, "Ver dados em tabela", cores validadas para
+  daltonismo). Não há biblioteca de gráficos: são componentes HTML em `src/components/inteligencia/graficos.tsx`.
 - Sprint 15 (fluxo do CAR) e os POPs da CSTI ficaram para a próxima etapa do MVP.
 - Tags de versão: a responsável cria pelo Codespaces (o envio de tags é bloqueado no ambiente remoto).
