@@ -7,6 +7,27 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Sprint 21: efetividade do agente e validação. Exige a migração `supabase/migrations/20261123150000_sprint21.sql`.
+
+### Adicionado
+
+- Aba **"Assistente IA"** na Inteligência de Chamados: desfechos dos atendimentos, perguntas por atendimento, IA x
+  regras, efetividade de cada procedimento oficial, acerto da sugestão de categoria e perguntas em linguagem natural
+  (com o motivo de a IA não ter sido usada). Regras dos indicadores na versão 3.
+- Consulta de Chamados e Meus Chamados em páginas, com busca e filtros feitos no banco.
+- Relatório da revisão de segurança (`docs/revisao-seguranca.md`) e scripts do teste de desempenho com 5.000 chamados.
+
+### Alterado
+
+- Cabeçalhos de proteção do navegador em todas as páginas; cookie da sessão só lido pelo servidor; limite de uso nas
+  leituras de prints, opções da Inteligência e orquestração.
+- Perguntas como "quantos a Ana resolveu" contam só os resolvidos também quando a IA interpreta.
+
+### Corrigido
+
+- A Visão Geral e a lista de analistas ficavam incompletas acima de 1.000 chamados (limite por pedido do Supabase).
+- A Consulta de Chamados só encontrava chamados entre os 200 mais recentes.
+
 ## [1.15.1] - 2026-11-22
 
 Ajustes da Sprint 20 vistos na conferência em produção. Não exige migração.

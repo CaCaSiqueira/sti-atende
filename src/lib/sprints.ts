@@ -139,6 +139,6 @@ export const SPRINTS: Sprint[] = [
     numero: 21,
     titulo: "Efetividade do agente e validação",
     entrega: "Indicadores do agente, teste de desempenho com 5 mil chamados e revisão de segurança.",
-    status: "pendente",
+    status: "concluida",
   },
 ];

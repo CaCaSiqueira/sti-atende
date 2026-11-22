@@ -106,7 +106,7 @@ O perfil fica em `app_metadata` (só o servidor altera), com os valores `externo
 |---|---|
 | `/assistente` | Assistente IA (entrada padrão) com POP do CAR e roteamento N1 |
 | `/visao-geral` | Indicadores e volume por setor (STI) |
-| `/chamados` | Meus Chamados (usuários) ou Consulta de Chamados (STI), com busca e, para a STI, filtros |
+| `/chamados` | Meus Chamados (usuários) ou Consulta de Chamados (STI), em páginas de 50, com busca e filtros feitos no banco |
 | `/chamados/[id]` | Página do chamado: solução, dados, prints, histórico e, para a STI, Assumir e Status (com RP, print e nota de solução), categoria técnica e chamados parecidos |
 | `/chamados/novo` | Abertura manual com classificação automática, RP (hardware, usuário interno) e print do erro |
 | `/catalogo` | Catálogo de Serviços (STI): o que o agente reconhece e para onde encaminha, com teste do reconhecimento |
@@ -200,7 +200,8 @@ com tolerância a erros de digitação), **passos**, **fonte oficial** (obrigat�
 
 ## Inteligência de Chamados: regras dos indicadores
 
-Só a equipe da STI, vendo tudo. Regras na versão "2 (Sprint 19)", em `src/lib/analise/indicadores.ts`, com testes contra
+Só a equipe da STI, vendo tudo. Regras na versão "3 (Sprint 21)", em `src/lib/analise/indicadores.ts` e
+`src/lib/analise/agente.ts`, com testes contra
 uma base conhecida e contra consultas SQL de referência (`supabase/testes/analise.test.ts`).
 
 | Regra | Definição |
@@ -218,6 +219,10 @@ uma base conhecida e contra consultas SQL de referência (`supabase/testes/anali
 | Categoria técnica | Uma por chamado, cadastrada pela STI. **Sugerida** (pelas regras, com confiança e gatilho) ou **validada** (confirmada ou corrigida pela STI). Sem categoria = "Não classificado", nunca descartado. Com "Só classificações validadas", a sugerida conta como "Não classificado" |
 | Atendimento | Cada assunto dentro de uma conversa do agente (tabela `atendimentos`), com o desfecho: chamado aberto, resolvido por procedimento, orientado, cancelado, sincronização do CAR ou em andamento. Em andamento parado há mais de 24h (configurável) = abandonado |
 | Resolvido pela IA | Só o atendimento em que o usuário tocou em "Resolveu" num procedimento oficial. Orientação ao cidadão conta à parte |
+| Desfechos do agente | Cada atendimento tem um desfecho só; as taxas (resolvido pela IA, orientado, virou chamado, cancelado, abandonado, em andamento) são sobre todos os atendimentos do período e somam 100%. "Sem abrir chamado" = resolvidos + orientados |
+| Perguntas por atendimento | Média das perguntas de esclarecimento do agente nos atendimentos encerrados (sem os em andamento e abandonados) |
+| Procedimento oferecido | Resolveu (tocou em "Resolveu"), não resolveu (o atendimento seguiu para o chamado) ou sem resposta (cancelou ou abandonou). Taxa = resolveu ÷ (resolveu + não resolveu) |
+| Acerto da sugestão de categoria | Primeira sugestão das regras em cada chamado filtrado e a primeira decisão da STI depois dela: confirmada (mesma categoria), corrigida ou retirada. Acerto = confirmadas ÷ (confirmadas + corrigidas + retiradas); as que aguardam não entram |
 | Sem duplicação | Chamado conta pela tabela de chamados. O atendimento que gerou chamado aponta para ele (um chamado nasce de no máximo um atendimento) |
 | Filtros do agente | Nos atendimentos valem período, sistema e tipo de erro; situação, prioridade, setor, analista, origem e texto são de chamado |
 | Busca de texto | Título, descrição e mensagem de erro; cada palavra (3+ letras) tem de aparecer, sem acento e tolerando erro de digitação |
@@ -247,6 +252,26 @@ uma base conhecida e contra consultas SQL de referência (`supabase/testes/anali
   chamado; no celular, vira lista.
 - Ao mudar um filtro, a tela anterior fica visível (mais clara) até chegar a nova. Mensagens de erro e de "sem
   chamados" com o que fazer.
+
+## Efetividade do Assistente IA
+
+Aba **"Assistente IA"** da Inteligência de Chamados (só STI), com o mesmo período e os filtros de sistema e tipo de erro:
+atendimentos, resolvidos pela IA, sem abrir chamado, viraram chamado, abandonados, perguntas por atendimento,
+interpretados pela IA (x regras) e acerto da sugestão de categoria; gráfico dos desfechos; tabela dos procedimentos
+oficiais (oferecido, resolveu, não resolveu, sem resposta, taxa); sugestão automática de categoria (confirmadas,
+corrigidas, retiradas, aguardando); perguntas em linguagem natural (IA x regras, recusas e **por que a IA não foi
+usada**: sobrecarga do Google, limite de uso, demora, formato). Regras na tabela acima; `POST /api/inteligencia/agente`.
+
+## Escala, desempenho e segurança (Sprint 21)
+
+- **Consulta de Chamados e Meus Chamados** em páginas de 50, com busca (número, assunto, solicitante e RP, sem acento)
+  e filtros feitos **no banco** (`GET /api/chamados/lista`; coluna `busca` calculada pelo banco). Antes, a lista trazia
+  só os 200 mais recentes e buscava entre eles.
+- **Visão Geral** e a lista de analistas leem o banco inteiro em páginas (antes: limite de 1.000 linhas por pedido).
+- **Teste com 5.000 chamados** em produção (temporário, `scripts/desempenho/`): resultados em `docs/revisao-seguranca.md`.
+- **Revisão de segurança:** relatório em `docs/revisao-seguranca.md`. Cabeçalhos de proteção do navegador (sem moldura
+  de outro site, nosniff, referrer, permissões, HTTPS), cookie da sessão só no servidor (httpOnly, secure, lax) e limite
+  de uso em todas as leituras sensíveis.
 
 ## Perguntas em linguagem natural
 
@@ -372,7 +397,7 @@ src/types/       tipos compartilhados
 | 18 | Inteligência de Chamados: tela (filtros, cartões, gráficos, tabela) | 1.13.0 | ✅ |
 | 19 | Erros e recorrência (categorias técnicas, correção humana, parecidos) | 1.14.0 | ✅ |
 | 20 | Perguntas em linguagem natural sobre os chamados | 1.15.0 | ✅ |
-| 21 | Efetividade do agente e validação (desempenho e segurança) | — | Planejada |
+| 21 | Efetividade do agente e validação (desempenho e segurança) | 1.16.0 | ✅ |
 
 A versão **1.0.0** é a primeira estável: plano de entrega concluído e sistema no ar.
 

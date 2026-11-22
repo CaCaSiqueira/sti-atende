@@ -103,7 +103,7 @@ Next.js 16 (App Router, Turbopack, `proxy.ts`), React 19, Tailwind, Supabase (Po
 | `src/lib/roteamento.ts` | Regras locais de intenção (reserva da IA) |
 | `src/lib/catalogo*.ts` / `conhecimento*.ts` | Regras puras, repositório (banco ou memória, cache de 30 s) e entrada das APIs |
 | `src/lib/chamado-preparado.ts` | Resumo do chamado, tipo do problema, mensagem de erro, descrição em partes |
-| `src/lib/chamados.ts` | Acesso a chamados, prints (bucket privado `prints`), histórico e leitura para a análise |
+| `src/lib/chamados.ts` | Acesso a chamados, prints (bucket privado `prints`), histórico, leitura para a análise e `buscarChamados` (lista em páginas, busca na coluna `busca` do banco) |
 | `src/lib/analise/` | Indicadores, classificação, semelhança e pergunta (puros), parâmetros, `classificar.ts` (sugestão, correção, parecidos), `perguntas.ts` + `pergunta-ia.ts` (linguagem natural) e serviço da Inteligência de Chamados |
 | `src/lib/categorias-repo.ts` / `categorias-api.ts` | Categorias técnicas e histórico de classificação (banco ou memória) e entrada das APIs |
 | `src/lib/permissoes.ts` | Quem vê, gerencia, anexa e informa RP |
@@ -138,6 +138,8 @@ ou Vercel sem chaves: nada abre, exceto `/api/health`). **Em produção a memór
 - Tabelas: `chamados`, `chamado_eventos`, `chamado_anexos`, `car_sincronizacoes`, `limites_requisicao`, `conversas`,
   `auditoria_atendimento`, `catalogo_servicos`, `procedimentos`, `atendimentos`, `parametros`, `categorias_problema`,
   `classificacoes_chamado`, `consultas_inteligencia`.
+- Cabeçalhos de segurança em `next.config.ts` e cookie da sessão `httpOnly` (`OPCOES_COOKIE_SESSAO` em `auth.ts`,
+  repetido no `proxy.ts`). Relatório da revisão: `docs/revisao-seguranca.md`.
 - A API do Supabase devolve no máximo **1.000 linhas por pedido**. Leitura que pode passar disso usa `lerEmPaginas`
   (`src/lib/supabase.ts`) com ordem fixa e desempate pelo id.
 
@@ -191,8 +193,10 @@ BANCO_TESTE_URL=postgres://usuario@localhost:5432/postgres npm run test:banco   
 ## 9. Estado e próximos passos
 
 Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). Em 22/11/2026:
-- Publicado até a v1.15.0 (Sprint 20: perguntas em linguagem natural na Inteligência de Chamados).
-- Próxima: Sprint 21 (efetividade do agente e validação: indicadores do agente, teste de desempenho e revisão de segurança).
+- Publicado até a v1.16.0 (Sprint 21: aba Assistente IA, busca no banco em páginas, revisão de segurança e teste com
+  5.000 chamados). O plano da Inteligência de Chamados (Sprints 17 a 21) está concluído.
+- Pendências: Sprint 15 (CAR), POPs da CSTI, exportação, e as recomendações de `docs/revisao-seguranca.md` (senhas
+  vazadas, cadastro aberto no Supabase, duração da sessão).
 - Gráficos: siga o guia de visualização (barras finas, uma cor por série, "Ver dados em tabela", cores validadas para
   daltonismo). Não há biblioteca de gráficos: são componentes HTML em `src/components/inteligencia/graficos.tsx`.
 - Sprint 15 (fluxo do CAR) e os POPs da CSTI ficaram para a próxima etapa do MVP.
