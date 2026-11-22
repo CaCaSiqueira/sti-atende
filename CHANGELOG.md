@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [1.13.0] - 2026-11-22
+
 Sprint 18: tela Inteligência de Chamados. Não exige migração.
 
 ### Adicionado
