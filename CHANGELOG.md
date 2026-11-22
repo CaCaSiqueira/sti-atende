@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [1.11.0] - 2026-11-21
+
 Sprint 16: base de conhecimento e chamado preparado. Exige a migração `supabase/migrations/20261122180000_sprint16.sql`.
 
 ### Adicionado
