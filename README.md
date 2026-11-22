@@ -111,7 +111,7 @@ O perfil fica em `app_metadata` (só o servidor altera), com os valores `externo
 | `/chamados/novo` | Abertura manual com classificação automática, RP (hardware, usuário interno) e print do erro |
 | `/catalogo` | Catálogo de Serviços (STI): o que o agente reconhece e para onde encaminha, com teste do reconhecimento |
 | `/conhecimento` | Base de Conhecimento (STI): procedimentos oficiais que o agente oferece antes do chamado, com teste |
-| `/inteligencia` | Inteligência de Chamados (STI): filtros, 8 indicadores, gráficos interativos, problemas recorrentes e tabela detalhada |
+| `/inteligencia` | Inteligência de Chamados (STI): perguntas em linguagem natural, filtros, 8 indicadores, gráficos interativos, problemas recorrentes e tabela detalhada |
 | `/categorias` | Categorias Técnicas (STI): classificação dos erros validada pela STI, teste da sugestão e sugestão em lote |
 | `/configuracoes` | Saúde do Sistema ao vivo (atualiza a cada 15s) + Plano de Entrega (STI) |
 | `/login` | Entrada com acesso rápido às contas de demonstração |
@@ -248,6 +248,27 @@ uma base conhecida e contra consultas SQL de referência (`supabase/testes/anali
 - Ao mudar um filtro, a tela anterior fica visível (mais clara) até chegar a nova. Mensagens de erro e de "sem
   chamados" com o que fazer.
 
+## Perguntas em linguagem natural
+
+No topo da Inteligência de Chamados (só STI): **"O que você deseja saber sobre os chamados?"** (ex.: "Qual sistema teve
+mais chamados este mês?", "Como está o SLA da CSTI?", "O tempo médio melhorou em relação ao mês passado?").
+
+- **A IA só interpreta.** O Gemini preenche um formulário fixo (saída estruturada): o que medir (quantidade, tempo médio,
+  SLA, ranking, evolução, recorrências, Assistente IA, reabertos, lista), período, sistemas, categorias, situação,
+  prioridade, setor, analista, origem e comparação com o período anterior. **Nunca escreve SQL** e não acessa o banco.
+- **O código confere** cada campo (só sistemas, categorias e analistas que existem; período de até 2 anos e não futuro).
+  Valor desconhecido vira "não encontrei", nunca "todos".
+- **A conta é a da tela** (`analisar` em `src/lib/analise/servico.ts`) e **a resposta é escrita pelo código**
+  (`redigirResposta`): a IA nunca escreve números. "Como entendi a pergunta" mostra os filtros aplicados e de onde veio a
+  interpretação; "Aplicar na tela" leva os filtros para o painel; clicar no gráfico da resposta também filtra.
+- **Recusa** pedidos de alterar, apagar, fechar, criar ou atribuir chamados, dados pessoais e comandos de banco (a
+  recusa vale mesmo antes de chamar a IA).
+- **Sem IA** (sem chave, erro, resposta fora do formato ou mais de 8 s): regras locais entendem as perguntas comuns.
+- **Registro** (tabela `consultas_inteligencia`): quem perguntou, quando, como o sistema entendeu e o resultado, **sem o
+  texto da pergunta** (a busca por texto fica só como "sim/não").
+- `POST /api/inteligencia/pergunta` `{ pergunta }` (3 a 300 letras), só STI, 12 perguntas por minuto.
+- Regras em `src/lib/analise/pergunta.ts` (puras, testadas com as perguntas de referência).
+
 ## Categorias técnicas e chamados parecidos
 
 Tabela `categorias_problema`, editada pela STI em **Categorias Técnicas** (`/categorias`): nome (o código é gerado do
@@ -350,7 +371,7 @@ src/types/       tipos compartilhados
 | 17 | Inteligência de Chamados: modelo analítico (regras, atendimentos do agente, API) | 1.12.0 | ✅ |
 | 18 | Inteligência de Chamados: tela (filtros, cartões, gráficos, tabela) | 1.13.0 | ✅ |
 | 19 | Erros e recorrência (categorias técnicas, correção humana, parecidos) | 1.14.0 | ✅ |
-| 20 | Perguntas em linguagem natural sobre os chamados | — | Planejada |
+| 20 | Perguntas em linguagem natural sobre os chamados | 1.15.0 | ✅ |
 | 21 | Efetividade do agente e validação (desempenho e segurança) | — | Planejada |
 
 A versão **1.0.0** é a primeira estável: plano de entrega concluído e sistema no ar.

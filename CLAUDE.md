@@ -80,6 +80,12 @@ chamado e ficam "sugerida" com confiança e gatilho; a STI confirma, corrige ou 
 passa por cima disso. Tudo vai para o histórico. A recorrência agrupa pela categoria (sem ela, sistema + tipo). Chamados
 parecidos (`semelhanca.ts`) mostram o motivo: **semelhança não é causa confirmada**. Classificação e parecidos: só STI.
 
+**Perguntas em linguagem natural** (Sprint 20, `src/lib/analise/pergunta.ts`): a IA só preenche um formulário fixo
+(`EsquemaPergunta`, saída estruturada com as listas permitidas), **nunca SQL**; o código confere (`resolverPergunta`),
+calcula com `analisar` (a mesma conta da tela) e **escreve a resposta** (`redigirResposta`): número nunca vem da IA.
+Pedidos de alterar/apagar, dados pessoais e comandos de banco são recusados antes da IA. Registro em
+`consultas_inteligencia` **sem o texto da pergunta**. Só STI.
+
 ## 3. Stack e mapa do código
 
 Next.js 16 (App Router, Turbopack, `proxy.ts`), React 19, Tailwind, Supabase (Postgres, Auth, Storage), Gemini
@@ -98,7 +104,7 @@ Next.js 16 (App Router, Turbopack, `proxy.ts`), React 19, Tailwind, Supabase (Po
 | `src/lib/catalogo*.ts` / `conhecimento*.ts` | Regras puras, repositório (banco ou memória, cache de 30 s) e entrada das APIs |
 | `src/lib/chamado-preparado.ts` | Resumo do chamado, tipo do problema, mensagem de erro, descrição em partes |
 | `src/lib/chamados.ts` | Acesso a chamados, prints (bucket privado `prints`), histórico e leitura para a análise |
-| `src/lib/analise/` | Indicadores, classificação e semelhança (puros), parâmetros, `classificar.ts` (sugestão, correção, parecidos) e serviço da Inteligência de Chamados |
+| `src/lib/analise/` | Indicadores, classificação, semelhança e pergunta (puros), parâmetros, `classificar.ts` (sugestão, correção, parecidos), `perguntas.ts` + `pergunta-ia.ts` (linguagem natural) e serviço da Inteligência de Chamados |
 | `src/lib/categorias-repo.ts` / `categorias-api.ts` | Categorias técnicas e histórico de classificação (banco ou memória) e entrada das APIs |
 | `src/lib/permissoes.ts` | Quem vê, gerencia, anexa e informa RP |
 | `src/lib/ambiente.ts` / `supabase.ts` / `auth.ts` | Modo do sistema, cliente com chave secreta, sessão |
@@ -131,7 +137,7 @@ ou Vercel sem chaves: nada abre, exceto `/api/health`). **Em produção a memór
   avisos de segurança (`get_advisors`). O aviso "RLS enabled no policy" é esperado (é o padrão do projeto).
 - Tabelas: `chamados`, `chamado_eventos`, `chamado_anexos`, `car_sincronizacoes`, `limites_requisicao`, `conversas`,
   `auditoria_atendimento`, `catalogo_servicos`, `procedimentos`, `atendimentos`, `parametros`, `categorias_problema`,
-  `classificacoes_chamado`.
+  `classificacoes_chamado`, `consultas_inteligencia`.
 - A API do Supabase devolve no máximo **1.000 linhas por pedido**. Leitura que pode passar disso usa `lerEmPaginas`
   (`src/lib/supabase.ts`) com ordem fixa e desempate pelo id.
 
@@ -185,9 +191,8 @@ BANCO_TESTE_URL=postgres://usuario@localhost:5432/postgres npm run test:banco   
 ## 9. Estado e próximos passos
 
 Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). Em 22/11/2026:
-- Publicado até a v1.14.0 (Sprint 19: categorias técnicas, correção humana, recorrência por categoria e parecidos).
-- Próxima: Sprint 20 (perguntas em linguagem natural: a IA monta consulta estruturada e validada, nunca SQL). Depois:
-  21 (efetividade do agente e validação).
+- Publicado até a v1.15.0 (Sprint 20: perguntas em linguagem natural na Inteligência de Chamados).
+- Próxima: Sprint 21 (efetividade do agente e validação: indicadores do agente, teste de desempenho e revisão de segurança).
 - Gráficos: siga o guia de visualização (barras finas, uma cor por série, "Ver dados em tabela", cores validadas para
   daltonismo). Não há biblioteca de gráficos: são componentes HTML em `src/components/inteligencia/graficos.tsx`.
 - Sprint 15 (fluxo do CAR) e os POPs da CSTI ficaram para a próxima etapa do MVP.

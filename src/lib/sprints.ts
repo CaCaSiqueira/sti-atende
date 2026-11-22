@@ -133,7 +133,7 @@ export const SPRINTS: Sprint[] = [
     numero: 20,
     titulo: "Perguntas em linguagem natural",
     entrega: "“O que você deseja saber sobre os chamados?”: a IA monta uma consulta estruturada e validada, nunca SQL.",
-    status: "pendente",
+    status: "concluida",
   },
   {
     numero: 21,

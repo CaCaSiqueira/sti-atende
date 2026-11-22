@@ -7,6 +7,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Sprint 20: perguntas em linguagem natural. Exige a migração `supabase/migrations/20261123120000_sprint20.sql`.
+
+### Adicionado
+
+- **"O que você deseja saber sobre os chamados?"** no topo da Inteligência de Chamados (só STI). A IA só preenche um
+  formulário fixo (nunca SQL); o sistema confere, calcula com as mesmas regras da tela e escreve a resposta, com gráfico,
+  "Como entendi a pergunta", "Aplicar na tela" e comparação com o período anterior.
+- Perguntas por analista, ranking, evolução, recorrências, Assistente IA, reabertos e lista de chamados.
+- Recusa de pedidos de alterar ou apagar, de dados pessoais e de comandos de banco; regras locais quando a IA não responde.
+- Registro das perguntas (`consultas_inteligencia`): quem, quando, como foi entendida e o resultado, sem o texto.
+
 ## [1.14.1] - 2026-11-22
 
 Preparação para a apresentação do MVP. Não exige migração.
