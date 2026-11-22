@@ -1,6 +1,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import type pg from "pg";
+import { calcularEfetividade } from "../../src/lib/analise/agente.ts";
 import { PARAMETROS_PADRAO, calcularAnalise, type ChamadoAnalise, type Filtros } from "../../src/lib/analise/indicadores.ts";
 import { SEM_BANCO, criarBancoDeTeste, type BancoDeTeste } from "./banco.ts";
 
@@ -146,6 +147,48 @@ test("categoria técnica (Sprint 19): contagem por categoria e recorrência por 
   } finally {
     await c.query(`update public.chamados set categoria_id = null, categoria_situacao = null, categoria_origem = null, categoria_confianca = null, solucao = null where id like 'TST-%'`);
     await c.query(`delete from public.categorias_problema where id = 'lentidao-geral'`);
+  }
+});
+
+test("efetividade do agente (Sprint 21): desfechos, procedimentos e perguntas batem com o SQL de referência", { skip: SEM_BANCO }, async () => {
+  const { rows: proc } = await c.query(`insert into public.procedimentos (servico_id, titulo, gatilhos, passos, fonte, publico) values ('simlam', 'SIMLAM lento', '{lento}', '{passo}', 'POP teste', '{externo}') returning id`);
+  const p = proc[0].id;
+  const ins = (inicio: string, desfecho: string, extra = "null::uuid", perguntas = 2, fonte = "ia") =>
+    c.query(`insert into public.atendimentos (iniciado_em, atualizado_em, servico_id, tipo_problema, desfecho, procedimento_id, perguntas, fonte) values ($1::timestamptz, $1::timestamptz, 'simlam', 'lentidao', $2, ${extra}, $3, $4)`, [`${inicio}-04:00`, desfecho, perguntas, fonte]);
+  await ins("2030-03-02T10:00:00", "resolvido_procedimento", `'${p}'::uuid`, 1);
+  await ins("2030-03-03T10:00:00", "resolvido_procedimento", `'${p}'::uuid`, 3);
+  await ins("2030-03-04T10:00:00", "chamado_aberto", `'${p}'::uuid`, 2, "regras");
+  await ins("2030-03-05T10:00:00", "orientado");
+  await ins("2030-03-06T10:00:00", "em_andamento"); // parado: abandonado (AGORA é 15/04)
+  await ins("2030-02-20T10:00:00", "resolvido_procedimento", `'${p}'::uuid`); // fora do período
+  await c.query(`insert into public.consultas_inteligencia (origem, resultado, interpretacao, criado_em) values ('ia', 'respondida', '{}', '2030-03-10T12:00:00Z'), ('regras', 'respondida', '{"reservaIa": "http_503"}', '2030-03-11T12:00:00Z')`);
+  try {
+    const at = (await c.query(`select iniciado_em, atualizado_em, servico_id, tipo_problema, desfecho, chamado_id, fonte, perguntas, procedimento_id from public.atendimentos`)).rows.map((l) => ({
+      iniciadoEm: l.iniciado_em.toISOString(), atualizadoEm: l.atualizado_em.toISOString(), servicoId: l.servico_id, tipoProblema: l.tipo_problema, desfecho: l.desfecho, chamadoId: l.chamado_id, fonte: l.fonte, perguntas: l.perguntas, procedimentoId: l.procedimento_id,
+    }));
+    const cons = (await c.query(`select origem, resultado, interpretacao, criado_em from public.consultas_inteligencia`)).rows.map((l) => ({ origem: l.origem, resultado: l.resultado, reservaIa: l.interpretacao.reservaIa ?? null, criadoEm: l.criado_em.toISOString() }));
+    const e = calcularEfetividade({ atendimentos: at, chamadosFiltrados: new Set(), classificacoes: [], consultas: cons, procedimentos: [{ id: p, titulo: "SIMLAM lento", ativo: true }] }, FILTROS, PARAMETROS_PADRAO, AGORA);
+    const ref = (await c.query(`
+      select count(*)::int total,
+             count(*) filter (where desfecho = 'resolvido_procedimento')::int resolvidos,
+             count(*) filter (where desfecho in ('resolvido_procedimento', 'orientado'))::int sem_chamado,
+             count(*) filter (where desfecho = 'em_andamento' and $1::timestamptz - atualizado_em > interval '24 hours')::int abandonados,
+             round(avg(perguntas) filter (where desfecho <> 'em_andamento'), 1)::float media,
+             count(*) filter (where procedimento_id is not null)::int oferecidos,
+             count(*) filter (where procedimento_id is not null and desfecho = 'resolvido_procedimento')::int proc_resolveu,
+             count(*) filter (where procedimento_id is not null and desfecho = 'chamado_aberto')::int proc_nao
+        from public.atendimentos where iniciado_em >= $2 and iniciado_em < $3`, [new Date(AGORA).toISOString(), DE, ATE])).rows[0];
+    assert.equal(e.atendimentos, ref.total);
+    assert.equal(e.desfechos.find((d) => d.chave === "resolvido_procedimento")?.total, ref.resolvidos);
+    assert.equal(e.semChamado.total, ref.sem_chamado);
+    assert.equal(e.desfechos.find((d) => d.chave === "abandonado")?.total, ref.abandonados);
+    assert.equal(e.mediaPerguntas, ref.media);
+    assert.deepEqual([e.procedimentos[0].oferecido, e.procedimentos[0].resolveu, e.procedimentos[0].naoResolveu], [ref.oferecidos, ref.proc_resolveu, ref.proc_nao]);
+    assert.deepEqual([e.perguntas.total, e.perguntas.ia, e.perguntas.reservas], [2, 1, [{ motivo: "http_503", total: 1 }]]);
+  } finally {
+    await c.query(`delete from public.atendimentos where chamado_id is null`);
+    await c.query(`delete from public.consultas_inteligencia`);
+    await c.query(`delete from public.procedimentos where id = $1`, [p]);
   }
 });
 

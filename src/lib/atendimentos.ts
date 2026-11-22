@@ -111,14 +111,14 @@ export async function listarAtendimentosParaAnalise(de: string, ate: string, lim
     return memoria()
       .filter((a) => a.iniciadoEm >= de && a.iniciadoEm < ate)
       .slice(0, limite)
-      .map(({ iniciadoEm, atualizadoEm, servicoId, tipoProblema, desfecho, chamadoId }) => ({ iniciadoEm, atualizadoEm, servicoId, tipoProblema, desfecho, chamadoId }));
+      .map(({ iniciadoEm, atualizadoEm, servicoId, tipoProblema, desfecho, chamadoId, fonte, perguntas, procedimentoId }) => ({ iniciadoEm, atualizadoEm, servicoId, tipoProblema, desfecho, chamadoId, fonte, perguntas, procedimentoId }));
   }
-  type Linha = { iniciado_em: string; atualizado_em: string; servico_id: string | null; tipo_problema: TipoProblema | null; desfecho: Desfecho; chamado_id: string | null };
+  type Linha = { iniciado_em: string; atualizado_em: string; servico_id: string | null; tipo_problema: TipoProblema | null; desfecho: Desfecho; chamado_id: string | null; fonte: "ia" | "regras" | null; perguntas: number; procedimento_id: string | null };
   const linhas = await lerEmPaginas<Linha>(
     (i, f) =>
       db
         .from("atendimentos")
-        .select("iniciado_em, atualizado_em, servico_id, tipo_problema, desfecho, chamado_id")
+        .select("iniciado_em, atualizado_em, servico_id, tipo_problema, desfecho, chamado_id, fonte, perguntas, procedimento_id")
         .gte("iniciado_em", de)
         .lt("iniciado_em", ate)
         .order("iniciado_em", { ascending: false })
@@ -135,5 +135,8 @@ export async function listarAtendimentosParaAnalise(de: string, ate: string, lim
     tipoProblema: l.tipo_problema,
     desfecho: l.desfecho,
     chamadoId: l.chamado_id,
+    fonte: l.fonte,
+    perguntas: l.perguntas,
+    procedimentoId: l.procedimento_id,
   }));
 }

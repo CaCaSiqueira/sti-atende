@@ -267,3 +267,47 @@ export function ListaEquipes({ linhas, ativo, aoClicar }: { linhas: LinhaEquipe[
     </ul>
   );
 }
+
+/** Paleta categórica validada (daltonismo e visão normal), na ordem fixa. Contraste baixo de 3 cores: sempre com rótulo e tabela. */
+export const CORES_CATEGORICAS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6"] as const;
+const TEXTO_NAS_CORES: Record<string, string> = { "#eda100": "#0b0b0b", "#e87ba4": "#0b0b0b", "#1baf7a": "#0b0b0b" };
+
+export interface Parte {
+  chave: string;
+  rotulo: string;
+  total: number;
+  cor: string;
+}
+
+/** Uma barra dividida em partes (cada uma com cor fixa por categoria), com a legenda de número e percentual. */
+export function BarraPartes({ partes }: { partes: Parte[] }) {
+  const total = partes.reduce((s, p) => s + p.total, 0);
+  if (!total) return <Vazio />;
+  const pct = (n: number) => `${(Math.round((n / total) * 1000) / 10).toLocaleString("pt-BR")}%`;
+  return (
+    <div>
+      <div className="flex h-7 gap-[2px]" role="img" aria-label={partes.map((p) => `${p.rotulo}: ${p.total} (${pct(p.total)})`).join("; ")}>
+        {partes
+          .filter((p) => p.total > 0)
+          .map((p) => {
+            const largura = (p.total / total) * 100;
+            return (
+              <div key={p.chave} className="flex items-center rounded px-2 text-xs font-semibold" style={{ width: `${largura}%`, background: p.cor, color: TEXTO_NAS_CORES[p.cor] ?? "#ffffff" }} title={`${p.rotulo}: ${p.total} (${pct(p.total)})`}>
+                {largura >= 8 ? p.total : ""}
+              </div>
+            );
+          })}
+      </div>
+      <ul className="mt-3 grid grid-cols-1 gap-1 sm:grid-cols-2">
+        {partes.map((p) => (
+          <li key={p.chave} className="flex items-center gap-2 px-1.5 py-1 text-sm text-gray-700">
+            <span className="size-3 shrink-0 rounded-sm" style={{ background: p.cor }} aria-hidden />
+            <span className="min-w-0 flex-1 truncate">{p.rotulo}</span>
+            <span className="font-semibold tabular-nums text-gray-800">{p.total}</span>
+            <span className="w-12 text-right text-xs tabular-nums text-gray-500">{pct(p.total)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

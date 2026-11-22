@@ -2,8 +2,10 @@ import "server-only";
 import { z } from "zod";
 import { listarAtendimentosParaAnalise } from "../atendimentos";
 import { listarCatalogo } from "../catalogo-repo";
-import { listarCategorias } from "../categorias-repo";
-import { carregarProcedimentos } from "../conhecimento-repo";
+import { listarCategorias, listarClassificacoesParaAnalise } from "../categorias-repo";
+import { carregarProcedimentos, listarProcedimentos } from "../conhecimento-repo";
+import { listarConsultasParaAnalise } from "../consultas-repo";
+import { calcularEfetividade, type EfetividadeAgente } from "./agente";
 import { TIPOS_PROBLEMA, type TipoProblema } from "../chamado-preparado";
 import { listarChamados, listarParaAnalise } from "../chamados";
 import type { Usuario } from "../perfil";
@@ -17,6 +19,7 @@ import {
   intervaloDoPeriodo,
   montarTabela,
   reabertos,
+  type AtendimentoAnalise,
   type ChamadoAnalise,
   type ColunaOrdem,
   type Filtros,
@@ -107,7 +110,7 @@ export async function rotulos(): Promise<RespostaConsulta["rotulos"]> {
  * Lê os chamados e atendimentos do período (com os limites de proteção) e calcula tudo com as regras de
  * indicadores.ts. Usado pela tela (consultarAnalise) e pelas perguntas em linguagem natural: mesmos números.
  */
-export async function analisar(filtros: Filtros, agora = Date.now()): Promise<{ r: ReturnType<typeof calcularAnalise>; truncado: boolean; parametros: Awaited<ReturnType<typeof carregarParametros>> }> {
+export async function analisar(filtros: Filtros, agora = Date.now()): Promise<{ r: ReturnType<typeof calcularAnalise>; truncado: boolean; parametros: Awaited<ReturnType<typeof carregarParametros>>; atendimentos: AtendimentoAnalise[] }> {
   const { de, ate } = intervaloDoPeriodo(filtros.inicio, filtros.fim);
   const deIso = new Date(de).toISOString();
   const ateIso = new Date(ate).toISOString();
@@ -136,7 +139,7 @@ export async function analisar(filtros: Filtros, agora = Date.now()): Promise<{ 
     categoriaSituacao: l.categoriaSituacao,
     temSolucao: l.temSolucao,
   }));
-  return { r: calcularAnalise(chamados, atendimentos, filtros, parametros, agora), truncado: base.truncado, parametros };
+  return { r: calcularAnalise(chamados, atendimentos, filtros, parametros, agora), truncado: base.truncado, parametros, atendimentos };
 }
 
 export async function consultarAnalise(entrada: EntradaConsulta, agora = Date.now()): Promise<RespostaConsulta> {
@@ -164,4 +167,30 @@ export async function listarAnalistas(usuario: Usuario | null): Promise<{ id: st
   return [...new Map(chamados.filter((c) => c.responsavelId && c.responsavel).map((c) => [c.responsavelId!, c.responsavel!])).entries()]
     .map(([id, nome]) => ({ id, nome }))
     .sort((a, b) => a.nome.localeCompare(b.nome));
+}
+
+export interface RespostaAgente {
+  versaoRegras: string;
+  filtros: Filtros;
+  truncado: boolean;
+  efetividade: EfetividadeAgente;
+  parametros: { abandonoHoras: number };
+}
+
+/** Aba "Assistente IA": efetividade do agente com os mesmos filtros e limites da tela. */
+export async function consultarEfetividade(filtros: Filtros, agora = Date.now()): Promise<RespostaAgente> {
+  const { de, ate } = intervaloDoPeriodo(filtros.inicio, filtros.fim);
+  const [{ r, truncado, parametros, atendimentos }, classificacoes, consultas, procedimentos] = await Promise.all([
+    analisar(filtros, agora),
+    listarClassificacoesParaAnalise(new Date(de).toISOString()),
+    listarConsultasParaAnalise(new Date(de).toISOString(), new Date(ate).toISOString()),
+    listarProcedimentos(),
+  ]);
+  const efetividade = calcularEfetividade(
+    { atendimentos, chamadosFiltrados: new Set(r.filtrados.map((c) => c.id)), classificacoes, consultas, procedimentos: procedimentos.map((p) => ({ id: p.id, titulo: p.titulo, ativo: p.ativo })) },
+    filtros,
+    parametros,
+    agora,
+  );
+  return { versaoRegras: r.versaoRegras, filtros, truncado, efetividade, parametros: { abandonoHoras: parametros.abandonoHoras } };
 }

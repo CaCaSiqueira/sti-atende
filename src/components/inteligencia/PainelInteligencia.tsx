@@ -6,6 +6,7 @@ import { CircleAlert, Info, Lightbulb, RefreshCw, Search, X } from "lucide-react
 import type { Filtros } from "@/lib/analise/indicadores";
 import type { RecorrenciaComSugestao, RespostaConsulta } from "@/lib/analise/servico";
 import { BarraSituacao, BarrasRanking, CartaoGrafico, ColunasEvolucao, ListaEquipes, TabelaDados, type ParteSituacao } from "./graficos";
+import { PainelAgente } from "./PainelAgente";
 import { PerguntaInteligencia } from "./PerguntaInteligencia";
 import { PRESETS, formatarHoras, periodoDaColuna, periodoDoPreset, rotuloDaChave, textoPeriodo, type Preset } from "./periodo";
 import { TabelaChamados, type OrdemTabela } from "./tabela";
@@ -75,6 +76,7 @@ export function PainelInteligencia() {
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [errosPor, setErrosPor] = useState<"categoria" | "tipo">("categoria");
+  const [aba, setAba] = useState<"chamados" | "agente">("chamados");
   const pedido = useRef<AbortController | null>(null);
 
   // Opções dos filtros e período padrão (últimos 30 dias, no horário de Cuiabá).
@@ -253,6 +255,34 @@ export function PainelInteligencia() {
         </div>
       </section>
 
+      <div role="tablist" aria-label="O que analisar" className="flex gap-1 border-b border-gray-200">
+        {(
+          [
+            ["chamados", "Chamados"],
+            ["agente", "Assistente IA"],
+          ] as const
+        ).map(([v, r]) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            id={`aba-${v}`}
+            aria-selected={aba === v}
+            aria-controls={`painel-${v}`}
+            onClick={() => setAba(v)}
+            className={`-mb-px rounded-t-lg border-b-2 px-4 py-2 text-sm font-semibold transition ${aba === v ? "border-brand-primary text-brand-primary" : "border-transparent text-gray-500 hover:text-gray-800"}`}
+          >
+            {r}
+          </button>
+        ))}
+      </div>
+
+      {aba === "agente" ? (
+        <div role="tabpanel" id="painel-agente" aria-labelledby="aba-agente">
+          <PainelAgente filtros={filtros} />
+        </div>
+      ) : (
+      <div role="tabpanel" id="painel-chamados" aria-labelledby="aba-chamados" className="space-y-6">
       {erro && <Alerta texto={erro} aoTentar={consultar} />}
       {dados?.truncado && <Alerta texto="O período tem mais de 5.000 chamados: os números consideram os 5.000 mais recentes. Diminua o período para ver tudo." />}
 
@@ -481,6 +511,8 @@ export function PainelInteligencia() {
             </ul>
           </details>
         </div>
+      )}
+      </div>
       )}
     </div>
   );

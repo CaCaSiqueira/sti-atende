@@ -1,5 +1,6 @@
 import "server-only";
-import { obterSupabase } from "./supabase";
+import type { ConsultaAnalise } from "./analise/agente";
+import { lerEmPaginas, obterSupabase } from "./supabase";
 
 /**
  * Registro das perguntas da Inteligência de Chamados (tabela consultas_inteligencia): quem, quando, como o sistema
@@ -29,4 +30,16 @@ export async function registrarConsulta(r: RegistroConsulta): Promise<void> {
   } catch (e) {
     console.error("[consultas] registro da pergunta falhou:", e instanceof Error ? e.message : e);
   }
+}
+
+/** Perguntas feitas em [de, ate): origem, resultado e o motivo da reserva (para a aba Assistente IA). */
+export async function listarConsultasParaAnalise(de: string, ate: string, limite = 20_000): Promise<ConsultaAnalise[]> {
+  const db = obterSupabase();
+  const reserva = (i: Record<string, unknown>) => (typeof i.reservaIa === "string" ? i.reservaIa : null);
+  if (!db) return (escopo.__stiAtendeConsultas ?? []).filter((c) => c.criadoEm >= de && c.criadoEm < ate).map((c) => ({ origem: c.origem, resultado: c.resultado, reservaIa: reserva(c.interpretacao), criadoEm: c.criadoEm }));
+  type Linha = { origem: "ia" | "regras"; resultado: ConsultaAnalise["resultado"]; interpretacao: Record<string, unknown>; criado_em: string };
+  const linhas = await lerEmPaginas<Linha>((i, f) => db.from("consultas_inteligencia").select("origem, resultado, interpretacao, criado_em").gte("criado_em", de).lt("criado_em", ate).order("id").range(i, f), limite).catch((e: Error) => {
+    throw new Error(`Falha ao ler o registro das perguntas: ${e.message}`);
+  });
+  return linhas.map((l) => ({ origem: l.origem, resultado: l.resultado, reservaIa: reserva(l.interpretacao ?? {}), criadoEm: l.criado_em }));
 }

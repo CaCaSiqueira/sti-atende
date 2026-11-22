@@ -9,7 +9,7 @@ import { PRAZO_SLA_HORAS } from "../sla.ts";
  * referência (supabase/testes/analise.test.ts). As regras estão descritas no README ("Regras dos indicadores").
  */
 
-export const VERSAO_REGRAS = "2 (Sprint 19)";
+export const VERSAO_REGRAS = "3 (Sprint 21)";
 
 const HORA_MS = 3_600_000;
 const DIA_MS = 24 * HORA_MS;
@@ -58,6 +58,10 @@ export interface AtendimentoAnalise {
   tipoProblema: TipoProblema | null;
   desfecho: Desfecho;
   chamadoId: string | null;
+  /** Efetividade do agente (Sprint 21): quem interpretou, perguntas feitas e o procedimento oferecido. */
+  fonte?: "ia" | "regras" | null;
+  perguntas?: number;
+  procedimentoId?: string | null;
 }
 
 export interface Filtros {
@@ -185,6 +189,11 @@ export function filtrarAtendimentos(atendimentos: AtendimentoAnalise[], f: Filtr
     const t = Date.parse(a.iniciadoEm);
     return t >= de && t < ate && vazioOuInclui(f.servicos, a.servicoId ?? NAO_INFORMADO) && vazioOuInclui(f.tipos, a.tipoProblema ?? NAO_INFORMADO);
   });
+}
+
+/** Desfecho para a análise: atendimento em andamento parado há mais que o parâmetro conta como abandonado. */
+export function desfechoEfetivo(a: Pick<AtendimentoAnalise, "desfecho" | "atualizadoEm">, p: Pick<Parametros, "abandonoHoras">, agora: number): Desfecho | "abandonado" {
+  return a.desfecho === "em_andamento" && agora - Date.parse(a.atualizadoEm) > p.abandonoHoras * HORA_MS ? "abandonado" : a.desfecho;
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -360,8 +369,7 @@ export function calcularAnalise(
   const tempos = resolvidosLista.map(tempoResolucaoHoras).filter((x): x is number => x !== null);
 
   const atend = filtrarAtendimentos(atendimentos, f);
-  const desfecho = (a: AtendimentoAnalise) =>
-    a.desfecho === "em_andamento" && agora - Date.parse(a.atualizadoEm) > p.abandonoHoras * HORA_MS ? "abandonado" : a.desfecho;
+  const desfecho = (a: AtendimentoAnalise) => desfechoEfetivo(a, p, agora);
   const d = contar(atend, desfecho);
 
   const g = granularidadePara(f.inicio, f.fim);

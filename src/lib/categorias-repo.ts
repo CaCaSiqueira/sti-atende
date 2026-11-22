@@ -1,4 +1,5 @@
 import "server-only";
+import type { ClassificacaoAnalise } from "./analise/agente";
 import type { Categoria } from "./analise/classificacao";
 import { lerEmPaginas, obterSupabase } from "./supabase";
 
@@ -148,4 +149,15 @@ export async function chamadosDecididosPelaSti(ids: string[]): Promise<Set<strin
     for (const l of linhas) decididos.add(l.chamado_id);
   }
   return decididos;
+}
+
+/** Histórico de classificação desde `de` (para o acerto da sugestão de categoria na Inteligência de Chamados). */
+export async function listarClassificacoesParaAnalise(de: string, limite = 20_000): Promise<ClassificacaoAnalise[]> {
+  const db = obterSupabase();
+  if (!db) return memoria().historico.filter((h) => h.criadoEm >= de).map((h) => ({ chamadoId: h.chamadoId, categoriaId: h.categoriaId, acao: h.acao, origem: h.origem, criadoEm: h.criadoEm }));
+  type Linha = { chamado_id: string; categoria_id: string | null; acao: AcaoClassificacao; origem: "regras" | "pessoa"; criado_em: string };
+  const linhas = await lerEmPaginas<Linha>((i, f) => db.from("classificacoes_chamado").select("chamado_id, categoria_id, acao, origem, criado_em").gte("criado_em", de).order("id").range(i, f), limite).catch((e: Error) => {
+    throw new Error(`Falha ao ler o histórico de classificação: ${e.message}`);
+  });
+  return linhas.map((l) => ({ chamadoId: l.chamado_id, categoriaId: l.categoria_id, acao: l.acao, origem: l.origem, criadoEm: l.criado_em }));
 }
