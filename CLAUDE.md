@@ -1,0 +1,182 @@
+# STI Atende (SEMA-MT): instruções para o Claude Code
+
+Central de suporte de TI da SEMA-MT com um agente de IA de nível 1: atende em linguagem natural, orienta, oferece
+procedimentos oficiais e abre chamados roteados pelo SLA. Produção: https://sti-atende.vercel.app
+
+@AGENTS.md
+
+Leia também: `README.md` (funcionalidades, APIs e **regras dos indicadores**), `CHANGELOG.md`, `src/lib/sprints.ts`
+(Plano de Entrega) e `docs/prompt_claude.md` (prompt original do projeto, Sprints 0 a 4).
+
+---
+
+## 1. Regras de trabalho (combinadas com a responsável pelo projeto)
+
+1. **Planeje antes de implementar.** Para pedido novo: diagnóstico do que existe, plano em sprints com critérios de
+   aceite e as decisões que dependem dela. **Só implemente depois da aprovação explícita** ("pode continuar", "sim").
+2. **Trabalhe por sprints.** Uma sprint = um branch `sprint-N`, testes, documentação, publicação e conferência no ar.
+3. **Mostre o script do banco antes de aplicar.** Toda migração é apresentada (SQL completo) e só é aplicada com o ok.
+   Alteração de dados em produção (ex.: cadastrar um procedimento de teste) só quando ela pedir.
+4. **Nunca apresente simulação como resultado de produção** e nunca invente resultado de consulta, integração ou
+   procedimento. Se algo é simulado (ex.: sincronização do CAR), diga claramente.
+5. **Não substitua funcionalidades existentes sem necessidade.** Reaproveite componentes, regras e serviços.
+6. **Mostre evidências.** Ao fim de cada fase, diga o que foi testado e onde: no ambiente local, nos testes
+   automatizados ou em produção. O que não foi conferido em produção tem de ser dito.
+7. **Conferência em produção sem abrir chamados de verdade:** vá até o resumo e cancele; confira no banco (auditoria,
+   atendimentos) com consultas só de leitura.
+8. **Comunicação em português do Brasil, simples e direta.** A responsável não é da área técnica: explique o impacto,
+   evite jargão e traga recomendação junto com as opções.
+9. **Privacidade:** não coloque nome, e-mail ou dado pessoal de ninguém em commits, URLs ou serviços externos. Commits
+   usam o e-mail noreply do GitHub. Consultas ao banco de produção: só os campos necessários, sem dados pessoais.
+10. **Não contorne bloqueios.** Ex.: o envio de tags pelo ambiente remoto é bloqueado; passe o comando para a
+    responsável rodar no GitHub Codespaces (uma tag por envio, para o GitHub criar a Release de cada versão).
+11. **Decisões de negócio não se presumem** (regras de acesso, formato do número do CAR, conteúdo de POP, prazos):
+    pergunte e registre a resposta.
+
+## 2. Regras de negócio (o código garante; não quebre)
+
+**Perfis** (`src/lib/perfil.ts`, perfil em `app_metadata`, que só a chave secreta altera):
+
+| Perfil | Quem é | Pode |
+|---|---|---|
+| `externo` | Público de fora da SEMA | Abrir e acompanhar os próprios chamados. **Nunca informa RP** (o equipamento não é da SEMA) |
+| `servidor` | Usuário interno (servidor da SEMA) | Como o externo, e informa o RP do equipamento nos chamados de hardware |
+| `sti` | Equipe da STI | Vê todos os chamados, assume, muda status, Visão Geral, Configurações, Catálogo, Base de Conhecimento e Inteligência de Chamados (vendo tudo) |
+
+Perfis como gestor, coordenador e analista **não existem**: dependem das regras oficiais de acesso da SEMA.
+
+**Atendimento do agente** (`src/lib/atendimento.ts`):
+- **A IA interpreta e redige; o código decide** setor, prioridade e ação (`decidirAcao` em `src/lib/orquestracao.ts`,
+  a mesma usada pelo "Testar a orquestração"). Se a IA falha ou demora (8 s), as regras locais assumem.
+- **Catálogo de serviços** (`src/lib/catalogo.ts`, tabela `catalogo_servicos`, editado pela STI): reconhece sistemas por
+  sinônimos e expressões, tolera erro de digitação, define setor e prioridade. "SIGA" sozinho também é verbo: só conta
+  com contexto. Sistema não dito → "Em qual sistema?"; SIGA sem módulo → "Em qual módulo do SIGA?".
+- **Equipamento e internet do cidadão (externo) não viram chamado**: orientação em linguagem simples.
+- **RP obrigatório** em chamado de equipamento de `servidor` e `sti`; só números.
+- **Nenhum chamado do chat abre sem o usuário confirmar o resumo** (sistema afetado, "Entendi assim", descrição,
+  mensagem de erro, o que já foi tentado, RP, setor e prazo). "Cancelar" não abre nada.
+- Problema de sistema: pergunta a **mensagem de erro** uma vez (só se ainda não foi escrita). A mensagem indicada pela
+  IA só vale se estiver no texto do usuário. **O print não é lido pela IA** (vai anexado ao chamado ao confirmar).
+- **Base de conhecimento** (`src/lib/conhecimento.ts`, tabela `procedimentos`): procedimento oficial com **fonte
+  obrigatória**; quem escolhe é o código (gatilhos), nunca a IA. Começa vazia. "Resolveu" encerra sem chamado.
+- **Ações do chat** só executam se foram oferecidas na última resposta, para o dono da conversa, com trava contra
+  clique duplo (update condicional em `conversas`). Tudo vai para `auditoria_atendimento`, **sem o texto da mensagem**.
+- **CAR:** o pedido de sincronização é **simulado** (só registra), 1 a cada 24h por solicitante, decidido no banco
+  (`solicitar_sincronizacao_car`). A Sprint 15 (fluxo do CAR) aguarda duas decisões: formato oficial do número do CAR e
+  o que fazer sem integração (recomendação feita: tirar a simulação do ar).
+
+**SLA:** horas corridas; urgente 4h, alta 8h, média 24h, baixa 72h (`src/lib/sla.ts`). Fuso de Cuiabá (UTC-4).
+
+**Inteligência de Chamados:** regras versionadas em `src/lib/analise/indicadores.ts` e descritas no README
+("Regras dos indicadores"). Mudou uma regra? Atualize a versão, o README e os testes de referência. Pontos-chave:
+"não informado" nunca é descartado; reaberto conta uma vez; resolvido pela IA = só "Resolveu" num procedimento
+oficial; um chamado nasce de no máximo um atendimento (sem contagem dupla); recorrência e abandono ficam na tabela
+`parametros`. Exportação ficou para depois. Busca vetorial só com mais de 500 chamados ou se a semelhança por termos
+não bastar.
+
+## 3. Stack e mapa do código
+
+Next.js 16 (App Router, Turbopack, `proxy.ts`), React 19, Tailwind, Supabase (Postgres, Auth, Storage), Gemini
+(`@google/genai`, modelo em `GEMINI_MODEL`), zod e lucide-react. Tudo em camadas gratuitas; publicado na Vercel.
+
+| Onde | O quê |
+|---|---|
+| `src/app/(app)/` | Telas: `assistente`, `visao-geral`, `chamados` (lista, `[id]`, `novo`), `catalogo`, `conhecimento`, `configuracoes` |
+| `src/app/api/` | APIs: `chat` e `chat/acao`, `chamados`, `anexos`, `catalogo`, `conhecimento`, `inteligencia`, `orquestracao`, `health`, `auth`, `eu` |
+| `src/proxy.ts` | Login obrigatório, rotas só da STI (`ROTAS_STI` em `perfil.ts`) e bloqueio quando falta configuração |
+| `src/lib/atendimento.ts` | Orquestrador da conversa (mensagem → interpretação → decisão → etapa → chamado preparado) |
+| `src/lib/conversa.ts` | Tipos da resposta estruturada (`RespostaAgente`) e regras puras das etapas |
+| `src/lib/conversas.ts` / `atendimentos.ts` | Conversa e trava no banco; auditoria; atendimentos e desfechos |
+| `src/lib/ia.ts` | Gemini: análise da mensagem (com catálogo) e "Entendi assim"; reserva pelas regras |
+| `src/lib/roteamento.ts` | Regras locais de intenção (reserva da IA) |
+| `src/lib/catalogo*.ts` / `conhecimento*.ts` | Regras puras, repositório (banco ou memória, cache de 30 s) e entrada das APIs |
+| `src/lib/chamado-preparado.ts` | Resumo do chamado, tipo do problema, mensagem de erro, descrição em partes |
+| `src/lib/chamados.ts` | Acesso a chamados, prints (bucket privado `prints`), histórico e leitura para a análise |
+| `src/lib/analise/` | Indicadores (puro), parâmetros e serviço da Inteligência de Chamados |
+| `src/lib/permissoes.ts` | Quem vê, gerencia, anexa e informa RP |
+| `src/lib/ambiente.ts` / `supabase.ts` / `auth.ts` | Modo do sistema, cliente com chave secreta, sessão |
+| `src/lib/sprints.ts` | Plano de Entrega (aparece em Configurações) |
+| `src/components/` | `chat`, `chamados`, `catalogo`, `conhecimento`, `saude`, `layout`, `ui` (`Cabecalho`, `Badge`, `Esqueleto`) |
+
+**Modos** (`src/lib/ambiente.ts`): `normal` (Supabase configurado), `demonstracao` (sem nenhuma chave e fora da Vercel:
+dados de exemplo em memória, `PERFIL_LOCAL=externo|servidor|sti` simula o login) e `bloqueado` (configuração incompleta
+ou Vercel sem chaves: nada abre, exceto `/api/health`). **Em produção a memória nunca substitui o banco.**
+
+## 4. Next.js 16: armadilhas já encontradas
+
+- Leia a documentação em `node_modules/next/dist/docs/` antes de usar API nova (ver `AGENTS.md`).
+- `params` é `Promise`. Em rota de API use `RouteContext<"/api/x/[id]">`; os tipos vêm do `next typegen`
+  (`npm run typecheck`). Rota nova sem typegen dá erro de tipo no `tsc` puro.
+- Páginas com dados do banco chamam `await connection()` (sem pré-render); com `cacheComponents`, use `loading.tsx`.
+- O antigo middleware é `src/proxy.ts`.
+- Módulos de servidor começam com `import "server-only"`. Não importe esses módulos em componente de cliente nem em teste.
+- `next dev` reescreve o `AGENTS.md`: não apague o bloco dele.
+
+## 5. Banco de dados (Supabase)
+
+- **RLS ligado e sem políticas em todas as tabelas**: o navegador não lê nada direto. Só o servidor, com a chave
+  secreta (`SUPABASE_SECRET_KEY`), lê e grava. Funções sensíveis têm `revoke` de `anon` e `authenticated`.
+- Migrações em `supabase/migrations/AAAAMMDDHHMMSS_sprintN.sql`, em ordem, só adicionando (preserve os dados).
+  Não preencha campos de registros antigos por suposição: use "não informado".
+- Toda migração tem teste em `supabase/testes/` (aplica todas as migrações num banco vazio). Se mudar o catálogo
+  inicial, o teste confere que o seed é igual a `CATALOGO_PADRAO`. Tabela nova entra na lista de `migracoes.test.ts`.
+- Aplicação em produção: Supabase MCP (`apply_migration`), **só depois do ok**, e então confira a tabela e os
+  avisos de segurança (`get_advisors`). O aviso "RLS enabled no policy" é esperado (é o padrão do projeto).
+- Tabelas: `chamados`, `chamado_eventos`, `chamado_anexos`, `car_sincronizacoes`, `limites_requisicao`, `conversas`,
+  `auditoria_atendimento`, `catalogo_servicos`, `procedimentos`, `atendimentos`, `parametros`.
+
+## 6. Como rodar e testar
+
+```bash
+npm install
+npm run dev          # sem .env.local = modo demonstração
+npm test             # regras puras (node --test, TypeScript nativo)
+npm run typecheck    # next typegen + tsc
+npm run lint
+npm run build
+BANCO_TESTE_URL=postgres://usuario@localhost:5432/postgres npm run test:banco   # qualquer Postgres vazio
+```
+
+- Os testes rodam TypeScript direto no Node: módulos importados por teste usam **extensão `.ts` nos imports**
+  (ex.: `import { normalizar } from "./roteamento.ts"`) e não podem ser `server-only`. Mantenha as regras em módulos
+  puros e o acesso ao banco em módulos de servidor.
+- O GitHub roda tudo a cada envio (`.github/workflows/ci.yml`: app + banco de teste com Postgres 17).
+- **Testes no navegador (Playwright, já instalado no ambiente remoto):** suba um servidor por perfil e por suíte:
+  `rm -rf .next/dev; PERFIL_LOCAL=sti ./node_modules/.bin/next dev -p 4800`. No fim, encerre
+  (`pkill -f "next dev -p 4800"; pkill -f next-server`). Não rode várias suítes no mesmo servidor: o limite de
+  15 mensagens por minuto no chat (por IP) derruba as últimas. Os scripts de e2e não estão no repositório.
+- Ao testar fluxos do chat, lembre: o chamado só abre depois de "Confirmar e abrir chamado" (ou "sim").
+
+## 7. Publicação de uma sprint
+
+1. Branch `sprint-N` a partir da `main`; commits em português (`feat: Sprint N com ...`), com as linhas de atribuição.
+2. Documente: README (seção da funcionalidade e tabela de Sprints), `CHANGELOG.md` em "Não publicado" (citando a
+   migração exigida) e `src/lib/sprints.ts`.
+3. `npm test`, `typecheck`, `lint`, `build` e `test:banco`; e2e nos perfis afetados e regressão das suítes anteriores.
+4. Envie o branch e espere a verificação do GitHub ficar verde.
+5. Apresente os resultados e o SQL da migração; **espere o ok**; aplique e confira no banco.
+6. `npm run lancar -- minor` (CHANGELOG vira a versão, ajusta o `package.json`, faz o commit e a tag). Se o commit
+   precisar das linhas de atribuição, use `--amend` e recrie a tag.
+7. Envie o branch e a `main` (envio direto na `main` foi autorizado). Antes, confira que a `main` remota está contida
+   no branch (`git merge-base --is-ancestor origin/main HEAD`).
+8. Espere `/api/health` mostrar a versão nova; confira em produção sem abrir chamados; confira no banco; espere a
+   verificação do GitHub na `main`.
+9. Passe à responsável o comando da tag para o Codespaces:
+   `git tag -a vX.Y.Z <commit> -m "vX.Y.Z" && git push origin vX.Y.Z`.
+
+## 8. Contas e acesso
+
+- Contas de demonstração (senha em `scripts/criar-usuarios-demo.mjs`): `externo@example.com`, `interno@example.com` e
+  `sti@example.com`. O script cria ou atualiza as três: `node --env-file=.env.local scripts/criar-usuarios-demo.mjs`.
+- A tela de login tem acesso rápido a elas. Sem a conta da STI em produção, as telas e APIs só da STI não podem ser
+  conferidas no ar: diga isso no relatório.
+- Variáveis de ambiente: ver `.env.example`. Nenhuma usa `NEXT_PUBLIC_`: todas ficam no servidor.
+
+## 9. Estado e próximos passos
+
+Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). Em 22/11/2026:
+- Publicado até a v1.12.0 (Sprint 17: modelo analítico da Inteligência de Chamados).
+- Próxima: Sprint 18 (tela Inteligência de Chamados: filtros, 8 cartões, 5 gráficos, tabela). Depois: 19 (erros e
+  recorrência), 20 (perguntas em linguagem natural) e 21 (efetividade do agente e validação).
+- Sprint 15 (fluxo do CAR) e os POPs da CSTI ficaram para a próxima etapa do MVP.
+- Tags de versão: a responsável cria pelo Codespaces (o envio de tags é bloqueado no ambiente remoto).

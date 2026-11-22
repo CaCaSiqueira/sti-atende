@@ -7,6 +7,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+### Adicionado
+
+- `CLAUDE.md`: regras de trabalho combinadas, regras de negócio, mapa do código, banco, testes e processo de publicação
+  para o Claude Code.
+
 ## [1.12.0] - 2026-11-22
 
 Sprint 17: Inteligência de Chamados, modelo analítico. Exige a migração `supabase/migrations/20261122210000_sprint17.sql`.
