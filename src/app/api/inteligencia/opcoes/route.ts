@@ -1,6 +1,7 @@
 import { sessaoDaApi } from "@/lib/auth";
 import { carregarParametros } from "@/lib/analise/parametros";
 import { listarAnalistas, rotulos } from "@/lib/analise/servico";
+import { ipDaRequisicao, permitir } from "@/lib/limite";
 import { ehSti } from "@/lib/permissoes";
 import { PRIORIDADES, STATUS } from "@/lib/setores";
 
@@ -9,7 +10,10 @@ const DIA_MS = 86_400_000;
 const hojeMT = (agora: number) => new Date(agora - 4 * 3_600_000).toISOString().slice(0, 10);
 
 /** Opções dos filtros, período padrão (últimos 30 dias) e parâmetros das regras. Só STI. */
-export async function GET() {
+export async function GET(req: Request) {
+  if (!(await permitir(`inteligencia-opcoes:${ipDaRequisicao(req)}`, 30, 60_000))) {
+    return Response.json({ erro: "Muitas consultas em pouco tempo. Aguarde um minuto." }, { status: 429 });
+  }
   try {
     const sessao = await sessaoDaApi();
     if ("negado" in sessao) return sessao.negado;

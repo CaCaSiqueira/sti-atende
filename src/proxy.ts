@@ -20,6 +20,8 @@ export async function proxy(req: NextRequest) {
 
   let res = NextResponse.next({ request: req });
   const supabase = createServerClient(url, chave, {
+    // Mesmas opções de lib/auth.ts (o proxy não importa módulos de servidor): só o servidor lê o cookie da sessão.
+    cookieOptions: { path: "/", sameSite: "lax", httpOnly: true, secure: process.env.NODE_ENV === "production" },
     cookies: {
       getAll: () => req.cookies.getAll(),
       setAll: (lista) => {

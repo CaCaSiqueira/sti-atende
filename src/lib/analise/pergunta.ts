@@ -688,7 +688,8 @@ Nunca escreva SQL, código ou resposta em texto: só preencha os campos. Hoje é
     .join("; ")}. Categorias técnicas: ${ctx.categorias.map((c) => `${c.id} = ${c.nome}`).join("; ") || "nenhuma"}.
   Setores: CSTI (sistemas), GATI (equipamentos), INFRA (rede), TRIAGEM. Analistas: ${ctx.analistas.map((a) => a.nome).join("; ") || "nenhum"}.
 - status: aberto (ninguém assumiu), em_analise, aguardando_terceiros, resolvido. "Pendentes" = aberto, em_analise e aguardando_terceiros.
-  "Quantos foram abertos" fala da abertura no período: não use status.
+  "Quantos foram abertos" fala da abertura no período: não use status. Quantos foram resolvidos, fechados ou concluídos
+  (inclusive "quantos a Ana resolveu"): status resolvido.
 - comparar_anterior: true quando compara com antes (aumentou, diminuiu, melhorou, piorou, em relação a).
 - fora_do_escopo: true para pedidos de alterar, apagar, fechar, criar ou atribuir chamados, dados pessoais (e-mail, CPF, telefone,
   quem abriu) ou comandos de banco.

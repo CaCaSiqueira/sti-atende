@@ -196,6 +196,7 @@ test("IA: o formulário só aceita códigos das listas; nada de SQL ou texto liv
   assert.ok(!("categorias" in schemaPerguntaIa({ ...ctx, categorias: [] }).properties), "sem categorias cadastradas, o campo nem existe");
   assert.match(instrucoesPerguntaIa(ctx), /Nunca escreva SQL/);
   assert.match(instrucoesPerguntaIa(ctx), /Hoje é 2026-11-22/);
+  assert.match(instrucoesPerguntaIa(ctx), /quantos a Ana resolveu"\): status resolvido/);
 
   const p = perguntaDaIa({ fora_do_escopo: false, medida: "ranking", agrupar_por: "categoria", limite: 3, periodo_tipo: "mes", mes: 10, ano: 0, sistemas: ["car"], comparar_anterior: true });
   assert.deepEqual([p.medida, p.agruparPor, p.limite, p.periodo, p.sistemas, p.compararAnterior], ["ranking", "categoria", 3, { tipo: "mes", dias: null, ano: null, mes: 10, inicio: null, fim: null }, ["car"], true]);

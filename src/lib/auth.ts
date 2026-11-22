@@ -12,10 +12,17 @@ export function authConfigurada(): boolean {
   return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY);
 }
 
+/**
+ * Cookie da sessão (revisão de segurança, Sprint 21): só o servidor lê (httpOnly), só vai por HTTPS em produção e
+ * não acompanha pedidos vindos de outros sites (lax). O sistema não usa o Supabase no navegador.
+ */
+export const OPCOES_COOKIE_SESSAO = { path: "/", sameSite: "lax", httpOnly: true, secure: process.env.NODE_ENV === "production" } as const;
+
 /** Cliente novo a cada requisição, como exige o @supabase/ssr. */
 export async function clienteAuth() {
   const loja = await cookies();
   return createServerClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+    cookieOptions: OPCOES_COOKIE_SESSAO,
     cookies: {
       getAll: () => loja.getAll(),
       setAll: (lista) => {

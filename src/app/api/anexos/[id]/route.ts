@@ -1,12 +1,16 @@
 import { sessaoDaApi } from "@/lib/auth";
 import { lerAnexo, obterChamado } from "@/lib/chamados";
+import { ipDaRequisicao, permitir } from "@/lib/limite";
 import { podeVer } from "@/lib/permissoes";
 
 /**
  * Entrega a imagem de um print, só para quem pode ver o chamado.
  * As imagens ficam num bucket privado: não há link público para elas.
  */
-export async function GET(_req: Request, ctx: RouteContext<"/api/anexos/[id]">) {
+export async function GET(req: Request, ctx: RouteContext<"/api/anexos/[id]">) {
+  if (!(await permitir(`anexos:${ipDaRequisicao(req)}`, 120, 60_000))) {
+    return Response.json({ erro: "Muitas imagens em pouco tempo. Aguarde um minuto." }, { status: 429 });
+  }
   try {
     const sessao = await sessaoDaApi();
     if ("negado" in sessao) return sessao.negado;
