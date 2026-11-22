@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [1.14.0] - 2026-11-22
+
 Sprint 19: erros e recorrência. Exige a migração `supabase/migrations/20261122230000_sprint19.sql`.
 
 ### Adicionado
