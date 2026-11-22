@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [1.9.0] - 2026-11-21
+
 Sprint 13: conversa com estado. Exige a migração `supabase/migrations/20261122120000_sprint13.sql`.
 
 ### Adicionado
