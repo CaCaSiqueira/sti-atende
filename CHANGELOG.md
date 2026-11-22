@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [1.14.1] - 2026-11-22
+
 Preparação para a apresentação do MVP. Não exige migração.
 
 ### Adicionado
