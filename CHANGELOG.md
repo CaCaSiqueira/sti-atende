@@ -7,6 +7,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Não exige migração.
+
+### Corrigido
+
+- Consulta de Chamados e Meus Chamados: pedir uma página além da última (ex.: depois de outra pessoa resolver
+  chamados) dava erro; agora mostra a última página que existe.
+
+### Documentação
+
+- Relatório de segurança com a conferência em produção (30 de 30 verificações OK) e o resultado do teste de
+  desempenho com 5.000 chamados temporários (todas as metas atingidas; os chamados de teste foram apagados).
+
 ## [1.16.0] - 2026-11-22
 
 Sprint 21: efetividade do agente e validação. Exige a migração `supabase/migrations/20261123150000_sprint21.sql`.

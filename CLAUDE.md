@@ -193,8 +193,10 @@ BANCO_TESTE_URL=postgres://usuario@localhost:5432/postgres npm run test:banco   
 ## 9. Estado e próximos passos
 
 Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). Em 22/11/2026:
-- Publicado até a v1.16.0 (Sprint 21: aba Assistente IA, busca no banco em páginas, revisão de segurança e teste com
-  5.000 chamados). O plano da Inteligência de Chamados (Sprints 17 a 21) está concluído.
+- Publicado até a v1.16.1 (Sprint 21: aba Assistente IA, busca no banco em páginas, revisão de segurança e teste com
+  5.000 chamados; a v1.16.1 corrige a página além da última). O plano da Inteligência de Chamados (Sprints 17 a 21)
+  está concluído. Conferência no ar e desempenho: seção 11 de `docs/revisao-seguranca.md`.
+- Ao paginar com `.range()`, lembre: pedir além do total faz o banco recusar (PGRST103), não devolver lista vazia.
 - Pendências: Sprint 15 (CAR), POPs da CSTI, exportação, e as recomendações de `docs/revisao-seguranca.md` (senhas
   vazadas, cadastro aberto no Supabase, duração da sessão).
 - Gráficos: siga o guia de visualização (barras finas, uma cor por série, "Ver dados em tabela", cores validadas para

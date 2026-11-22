@@ -312,10 +312,16 @@ export async function buscarChamados(usuario: Usuario | null, e: EntradaLista): 
     return q.order("aberto_em", { ascending: false }).order("id").range(de, ate);
   };
   let { data, error, count } = await montar((e.pagina - 1) * tamanho, e.pagina * tamanho - 1);
-  // Página além do fim (ex.: um filtro novo reduziu o total): volta para a última que existe.
-  if (!error && count !== null && count > 0 && (data ?? []).length === 0 && e.pagina > 1) {
-    const p = pagina(count);
-    ({ data, error, count } = await montar((p - 1) * tamanho, p * tamanho - 1));
+  // Página além do fim (ex.: chamados resolvidos por outra pessoa reduziram o total): o banco recusa o intervalo
+  // ("Requested range not satisfiable", PGRST103). Conta de novo e volta para a última página que existe.
+  const alemDoFim = error?.code === "PGRST103" || /range not satisfiable/i.test(error?.message ?? "") || (!error && (data ?? []).length === 0);
+  if (e.pagina > 1 && alemDoFim) {
+    const contagem = await montar(0, 0);
+    if (contagem.error) error = contagem.error;
+    else {
+      const p = pagina(contagem.count ?? 0);
+      ({ data, error, count } = await montar((p - 1) * tamanho, p * tamanho - 1));
+    }
   }
   if (error) throw new Error(`Falha ao buscar chamados: ${error.message}`);
   const total = count ?? 0;
