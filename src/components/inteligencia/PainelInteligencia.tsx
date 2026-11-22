@@ -6,6 +6,7 @@ import { CircleAlert, Info, Lightbulb, RefreshCw, Search, X } from "lucide-react
 import type { Filtros } from "@/lib/analise/indicadores";
 import type { RecorrenciaComSugestao, RespostaConsulta } from "@/lib/analise/servico";
 import { BarraSituacao, BarrasRanking, CartaoGrafico, ColunasEvolucao, ListaEquipes, TabelaDados, type ParteSituacao } from "./graficos";
+import { PerguntaInteligencia } from "./PerguntaInteligencia";
 import { PRESETS, formatarHoras, periodoDaColuna, periodoDoPreset, rotuloDaChave, textoPeriodo, type Preset } from "./periodo";
 import { TabelaChamados, type OrdemTabela } from "./tabela";
 
@@ -150,6 +151,14 @@ export function PainelInteligencia() {
     setPreset(p);
     if (p !== "personalizado") mudar(periodoDoPreset(p, opcoes.periodoPadrao.fim));
   };
+  /** A resposta de uma pergunta aplica os mesmos filtros na tela (período personalizado) e leva aos números. */
+  const aplicarDaPergunta = (f: Filtros) => {
+    setPreset("personalizado");
+    setTexto(f.texto);
+    setFiltros(f);
+    setPagina(1);
+    requestAnimationFrame(() => document.querySelector('section[aria-label="Filtros"]')?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
   const limpar = () => {
     setTexto("");
     setPreset("30");
@@ -178,6 +187,8 @@ export function PainelInteligencia() {
 
   return (
     <div className="space-y-6">
+      <PerguntaInteligencia aoAplicar={aplicarDaPergunta} />
+
       {/* Filtros: uma linha acima de tudo o que eles afetam */}
       <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm" aria-label="Filtros">
         <div className="flex flex-wrap items-end gap-3">

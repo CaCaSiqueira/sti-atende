@@ -1,7 +1,6 @@
 import { sessaoDaApi } from "@/lib/auth";
 import { carregarParametros } from "@/lib/analise/parametros";
-import { rotulos } from "@/lib/analise/servico";
-import { listarChamados } from "@/lib/chamados";
+import { listarAnalistas, rotulos } from "@/lib/analise/servico";
 import { ehSti } from "@/lib/permissoes";
 import { PRIORIDADES, STATUS } from "@/lib/setores";
 
@@ -16,11 +15,7 @@ export async function GET() {
     if ("negado" in sessao) return sessao.negado;
     if (!ehSti(sessao.usuario)) return Response.json({ erro: "Acesso restrito à equipe da STI." }, { status: 403 });
     const agora = Date.now();
-    const [nomes, parametros, chamados] = await Promise.all([rotulos(), carregarParametros(), listarChamados(sessao.usuario)]);
-    // Analistas: quem da STI já assumiu chamados (nome e id; nada do solicitante).
-    const responsaveis = [...new Map(chamados.filter((c) => c.responsavelId && c.responsavel).map((c) => [c.responsavelId!, c.responsavel!])).entries()]
-      .map(([id, nome]) => ({ id, nome }))
-      .sort((a, b) => a.nome.localeCompare(b.nome));
+    const [nomes, parametros, responsaveis] = await Promise.all([rotulos(), carregarParametros(), listarAnalistas(sessao.usuario)]);
     return Response.json(
       {
         periodoPadrao: { inicio: hojeMT(agora - 29 * DIA_MS), fim: hojeMT(agora) },

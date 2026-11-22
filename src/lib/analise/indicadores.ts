@@ -307,6 +307,8 @@ const contar = <T,>(lista: T[], chave: (x: T) => string) => {
   return m;
 };
 const ranking = (m: Map<string, number>) => [...m.entries()].map(([chave, total]) => ({ chave, total })).sort((a, b) => b.total - a.total || a.chave.localeCompare(b.chave));
+/** Contagem por uma chave, do maior para o menor (mesma ordem dos gráficos). */
+export const rankingPor = <T,>(lista: T[], chave: (x: T) => string) => ranking(contar(lista, chave));
 const media = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
 const arred = (x: number | null, casas = 1) => (x === null ? null : Math.round(x * 10 ** casas) / 10 ** casas);
 

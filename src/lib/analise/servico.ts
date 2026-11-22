@@ -5,7 +5,8 @@ import { listarCatalogo } from "../catalogo-repo";
 import { listarCategorias } from "../categorias-repo";
 import { carregarProcedimentos } from "../conhecimento-repo";
 import { TIPOS_PROBLEMA, type TipoProblema } from "../chamado-preparado";
-import { listarParaAnalise } from "../chamados";
+import { listarChamados, listarParaAnalise } from "../chamados";
+import type { Usuario } from "../perfil";
 import { SETORES } from "../setores";
 import { carregarParametros } from "./parametros";
 import {
@@ -102,18 +103,18 @@ export async function rotulos(): Promise<RespostaConsulta["rotulos"]> {
   };
 }
 
-export async function consultarAnalise(entrada: EntradaConsulta, agora = Date.now()): Promise<RespostaConsulta> {
-  const filtros: Filtros = entrada.filtros;
+/**
+ * Lê os chamados e atendimentos do período (com os limites de proteção) e calcula tudo com as regras de
+ * indicadores.ts. Usado pela tela (consultarAnalise) e pelas perguntas em linguagem natural: mesmos números.
+ */
+export async function analisar(filtros: Filtros, agora = Date.now()): Promise<{ r: ReturnType<typeof calcularAnalise>; truncado: boolean; parametros: Awaited<ReturnType<typeof carregarParametros>> }> {
   const { de, ate } = intervaloDoPeriodo(filtros.inicio, filtros.fim);
   const deIso = new Date(de).toISOString();
   const ateIso = new Date(ate).toISOString();
-  const [base, atendimentos, parametros, nomes, procedimentos, catalogo] = await Promise.all([
+  const [base, atendimentos, parametros] = await Promise.all([
     listarParaAnalise(deIso, ateIso, LIMITE_CHAMADOS),
     listarAtendimentosParaAnalise(deIso, ateIso, LIMITE_CHAMADOS * 4),
     carregarParametros(),
-    rotulos(),
-    carregarProcedimentos(),
-    listarCatalogo(),
   ]);
   const reabertura = reabertos(base.eventos);
   const chamados: ChamadoAnalise[] = base.linhas.map((l) => ({
@@ -135,7 +136,12 @@ export async function consultarAnalise(entrada: EntradaConsulta, agora = Date.no
     categoriaSituacao: l.categoriaSituacao,
     temSolucao: l.temSolucao,
   }));
-  const r = calcularAnalise(chamados, atendimentos, filtros, parametros, agora);
+  return { r: calcularAnalise(chamados, atendimentos, filtros, parametros, agora), truncado: base.truncado, parametros };
+}
+
+export async function consultarAnalise(entrada: EntradaConsulta, agora = Date.now()): Promise<RespostaConsulta> {
+  const filtros: Filtros = entrada.filtros;
+  const [{ r, truncado }, nomes, procedimentos, catalogo] = await Promise.all([analisar(filtros, agora), rotulos(), carregarProcedimentos(), listarCatalogo()]);
   const t = entrada.tabela;
   const comProcedimento = new Set(procedimentos.filter((x) => x.ativo).map((x) => x.servicoId));
   const grupoDe = new Map(catalogo.map((s) => [s.id, s.grupo]));
@@ -144,10 +150,18 @@ export async function consultarAnalise(entrada: EntradaConsulta, agora = Date.no
     versaoRegras: r.versaoRegras,
     geradoEm: new Date(agora).toISOString(),
     filtros,
-    truncado: base.truncado,
+    truncado,
     cartoes: r.cartoes,
     graficos: { ...r.graficos, recorrencias: r.graficos.recorrencias.map((x) => ({ ...x, temProcedimento: temProcedimento(x.servicoId) })) },
     tabela: montarTabela(r.filtrados, { coluna: t.coluna as ColunaOrdem, direcao: t.direcao }, t.pagina, t.tamanho),
     rotulos: nomes,
   };
+}
+
+/** Analistas: quem da STI já assumiu chamados (nome e id; nada do solicitante). Para filtros e perguntas. */
+export async function listarAnalistas(usuario: Usuario | null): Promise<{ id: string; nome: string }[]> {
+  const chamados = await listarChamados(usuario);
+  return [...new Map(chamados.filter((c) => c.responsavelId && c.responsavel).map((c) => [c.responsavelId!, c.responsavel!])).entries()]
+    .map(([id, nome]) => ({ id, nome }))
+    .sort((a, b) => a.nome.localeCompare(b.nome));
 }

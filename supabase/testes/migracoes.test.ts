@@ -32,6 +32,7 @@ test("todas as migrações aplicam em ordem num banco vazio", { skip: SEM_BANCO 
       "chamado_eventos",
       "chamados",
       "classificacoes_chamado",
+      "consultas_inteligencia",
       "conversas",
       "limites_requisicao",
       "parametros",
