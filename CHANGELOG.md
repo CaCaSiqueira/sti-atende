@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [1.16.0] - 2026-11-22
+
 Sprint 21: efetividade do agente e validação. Exige a migração `supabase/migrations/20261123150000_sprint21.sql`.
 
 ### Adicionado
