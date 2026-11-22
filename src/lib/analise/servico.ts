@@ -7,7 +7,7 @@ import { carregarProcedimentos, listarProcedimentos } from "../conhecimento-repo
 import { listarConsultasParaAnalise } from "../consultas-repo";
 import { calcularEfetividade, type EfetividadeAgente } from "./agente";
 import { TIPOS_PROBLEMA, type TipoProblema } from "../chamado-preparado";
-import { listarChamados, listarParaAnalise } from "../chamados";
+import { listarParaAnalise, listarResponsaveis } from "../chamados";
 import type { Usuario } from "../perfil";
 import { SETORES } from "../setores";
 import { carregarParametros } from "./parametros";
@@ -161,12 +161,10 @@ export async function consultarAnalise(entrada: EntradaConsulta, agora = Date.no
   };
 }
 
-/** Analistas: quem da STI já assumiu chamados (nome e id; nada do solicitante). Para filtros e perguntas. */
+/** Analistas: quem da STI já assumiu chamados (nome e id; nada do solicitante), em todo o banco. Só STI chama. */
 export async function listarAnalistas(usuario: Usuario | null): Promise<{ id: string; nome: string }[]> {
-  const chamados = await listarChamados(usuario);
-  return [...new Map(chamados.filter((c) => c.responsavelId && c.responsavel).map((c) => [c.responsavelId!, c.responsavel!])).entries()]
-    .map(([id, nome]) => ({ id, nome }))
-    .sort((a, b) => a.nome.localeCompare(b.nome));
+  if (usuario && usuario.perfil !== "sti") return [];
+  return listarResponsaveis();
 }
 
 export interface RespostaAgente {

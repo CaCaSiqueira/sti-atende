@@ -1,20 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Inbox, Paperclip, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Inbox, Paperclip, RefreshCw, Search } from "lucide-react";
 import type { Chamado, ChamadoUsuario, Setor, StatusChamado } from "@/types/chamado";
-import { FILTROS_PADRAO, aplicarFiltros, filtrarChamados, filtrosAtivos, type FiltroStatus, type Filtros } from "@/lib/busca";
+import { FILTROS_PADRAO, filtrosAtivos, type FiltroStatus, type Filtros } from "@/lib/busca";
+import { TAMANHO_PAGINA_LISTA, type PaginaLista } from "@/lib/lista-chamados";
 import { PRIORIDADES, SETORES, STATUS, STATUS_USUARIO } from "@/lib/setores";
 import { Badge } from "@/components/ui/Cabecalho";
 
 /**
- * Visão da STI (tudo, com filtros) ou do usuário (número, assunto, solicitante e status simplificado).
+ * Visão da STI (tudo, com filtros) ou do usuário (número, assunto, solicitante e status simplificado), em páginas de
+ * 50. A primeira página vem do servidor; busca, filtros e as outras páginas vêm da API (feitos no banco).
  * `meuId`: quem da STI está logado, para "atribuídos a mim" (null sem login configurado).
  */
 type Props =
-  | { visao: "sti"; chamados: Chamado[]; meuId: string | null; servicos: ServicoOpcao[] }
-  | { visao: "usuario"; chamados: ChamadoUsuario[] };
+  | { visao: "sti"; inicial: PaginaLista<Chamado>; meuId: string | null; servicos: ServicoOpcao[] }
+  | { visao: "usuario"; inicial: PaginaLista<ChamadoUsuario> };
 
 /** Serviço do catálogo, para o filtro e o nome do "Sistema afetado". */
 export interface ServicoOpcao {
@@ -95,19 +97,60 @@ const linkNumero = "font-semibold text-brand-primary hover:underline";
 
 export function ListaChamados(props: Props) {
   const [busca, setBusca] = useState("");
+  const [buscaAtiva, setBuscaAtiva] = useState("");
   const [filtros, setFiltros] = useState<Filtros>(FILTROS_PADRAO);
+  const [pagina, setPagina] = useState(1);
+  const [dados, setDados] = useState<PaginaLista<Chamado | ChamadoUsuario>>(props.inicial);
+  const [carregando, setCarregando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const primeira = useRef(true);
+  const pedido = useRef<AbortController | null>(null);
   const sti = props.visao === "sti";
-  const filtrados =
-    props.visao === "sti"
-      ? {
-          visao: "sti" as const,
-          chamados: aplicarFiltros(filtrarChamados(props.chamados, busca), filtros, props.meuId),
-          meuId: props.meuId,
-          nomes: new Map(props.servicos.map((s) => [s.id, s.nome])),
-        }
-      : { visao: "usuario" as const, chamados: filtrarChamados(props.chamados, busca) };
-  const total = filtrados.chamados.length;
+
+  // A busca espera a pessoa parar de digitar.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setBuscaAtiva(busca.trim());
+      setPagina(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [busca]);
+
+  useEffect(() => {
+    if (primeira.current) {
+      primeira.current = false; // a primeira página já veio do servidor
+      return;
+    }
+    pedido.current?.abort();
+    const controle = new AbortController();
+    pedido.current = controle;
+    setCarregando(true);
+    const params = new URLSearchParams({ busca: buscaAtiva, status: filtros.status, setor: filtros.setor, servico: filtros.servico, meus: filtros.meus ? "1" : "0", pagina: String(pagina) });
+    fetch(`/api/chamados/lista?${params}`, { cache: "no-store", signal: controle.signal })
+      .then(async (r) => {
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.erro);
+        setDados(d);
+        setErro(null);
+      })
+      .catch((e) => {
+        if (e instanceof DOMException && e.name === "AbortError") return;
+        setErro(e instanceof Error && e.message ? e.message : "Não foi possível buscar os chamados agora.");
+      })
+      .finally(() => {
+        if (pedido.current === controle) setCarregando(false);
+      });
+  }, [buscaAtiva, filtros, pagina]);
+
+  const mudarFiltros = (f: Filtros) => {
+    setFiltros(f);
+    setPagina(1);
+  };
+  const total = dados.total;
   const comFiltro = sti && filtrosAtivos(filtros);
+  const inicio = total ? (dados.pagina - 1) * TAMANHO_PAGINA_LISTA + 1 : 0;
+  const fim = Math.min(dados.pagina * TAMANHO_PAGINA_LISTA, total);
+  const nomes = props.visao === "sti" ? new Map(props.servicos.map((s) => [s.id, s.nome])) : new Map<string, string>();
 
   return (
     <>
@@ -124,35 +167,56 @@ export function ListaChamados(props: Props) {
         />
       </div>
 
-      {props.visao === "sti" && <BarraFiltros filtros={filtros} mudar={setFiltros} comMeus={props.meuId !== null} servicos={props.servicos} />}
+      {props.visao === "sti" && <BarraFiltros filtros={filtros} mudar={mudarFiltros} comMeus={props.meuId !== null} servicos={props.servicos} />}
 
-      <p className={sti && (comFiltro || busca.trim()) ? "mb-3 text-sm text-gray-500" : "sr-only"} aria-live="polite">
-        {sti ? `Mostrando ${total} de ${props.chamados.length} chamado(s)` : `${total} chamado(s) encontrado(s)`}
+      <p className="mb-3 flex flex-wrap items-center gap-2 text-sm text-gray-500" aria-live="polite">
+        {total === 0 ? "Nenhum chamado" : total <= TAMANHO_PAGINA_LISTA ? `${total} chamado(s)` : `Mostrando ${inicio}–${fim} de ${total} chamado(s)`}
+        {(comFiltro || buscaAtiva) && total > 0 ? " com esses filtros" : ""}
+        {carregando && (
+          <span className="inline-flex items-center gap-1 text-xs" role="status">
+            <RefreshCw className="size-3 animate-spin" aria-hidden /> Buscando...
+          </span>
+        )}
       </p>
+      {erro && <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{erro}</p>}
 
-      {total === 0 ? (
-        <div className="flex flex-col items-center rounded-xl border border-gray-100 bg-white p-10 text-center text-gray-500">
-          <Inbox className="mb-2 size-8" aria-hidden />
-          {comFiltro ? (
-            <>
-              Nenhum chamado com esses filtros{busca.trim() ? ` para “${busca}”` : ""}.
-              <button type="button" onClick={() => setFiltros(FILTROS_PADRAO)} className="mt-3 font-semibold text-brand-primary hover:underline">
-                Limpar filtros
-              </button>
-            </>
-          ) : busca.trim() ? (
-            <>Nenhum chamado encontrado para “{busca}”.</>
-          ) : (
-            <>
-              {sti ? "Nenhum chamado registrado." : "Você ainda não abriu chamados."}
-              <Link href="/chamados/novo" className="mt-3 font-semibold text-brand-primary hover:underline">Abrir um chamado</Link>
-            </>
-          )}
-        </div>
-      ) : filtrados.visao === "sti" ? (
-        <TabelaSti chamados={filtrados.chamados} meuId={filtrados.meuId} nomes={filtrados.nomes} />
-      ) : (
-        <TabelaUsuario chamados={filtrados.chamados} />
+      <div className={`transition-opacity ${carregando ? "opacity-60" : ""}`}>
+        {total === 0 ? (
+          <div className="flex flex-col items-center rounded-xl border border-gray-100 bg-white p-10 text-center text-gray-500">
+            <Inbox className="mb-2 size-8" aria-hidden />
+            {comFiltro ? (
+              <>
+                Nenhum chamado com esses filtros{buscaAtiva ? ` para “${buscaAtiva}”` : ""}.
+                <button type="button" onClick={() => mudarFiltros(FILTROS_PADRAO)} className="mt-3 font-semibold text-brand-primary hover:underline">
+                  Limpar filtros
+                </button>
+              </>
+            ) : buscaAtiva ? (
+              <>Nenhum chamado encontrado para “{buscaAtiva}”.</>
+            ) : (
+              <>
+                {sti ? "Nenhum chamado registrado." : "Você ainda não abriu chamados."}
+                <Link href="/chamados/novo" className="mt-3 font-semibold text-brand-primary hover:underline">Abrir um chamado</Link>
+              </>
+            )}
+          </div>
+        ) : props.visao === "sti" ? (
+          <TabelaSti chamados={dados.chamados as Chamado[]} meuId={props.meuId} nomes={nomes} />
+        ) : (
+          <TabelaUsuario chamados={dados.chamados as ChamadoUsuario[]} />
+        )}
+      </div>
+
+      {dados.paginas > 1 && (
+        <nav className="mt-4 flex items-center justify-between gap-2 text-sm" aria-label="Páginas da lista de chamados">
+          <button type="button" onClick={() => setPagina(dados.pagina - 1)} disabled={dados.pagina <= 1 || carregando} className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-gray-700 hover:bg-gray-50 disabled:opacity-40">
+            <ChevronLeft className="size-4" aria-hidden /> Anterior
+          </button>
+          <span className="text-gray-600">Página {dados.pagina} de {dados.paginas}</span>
+          <button type="button" onClick={() => setPagina(dados.pagina + 1)} disabled={dados.pagina >= dados.paginas || carregando} className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-gray-700 hover:bg-gray-50 disabled:opacity-40">
+            Próxima <ChevronRight className="size-4" aria-hidden />
+          </button>
+        </nav>
       )}
     </>
   );

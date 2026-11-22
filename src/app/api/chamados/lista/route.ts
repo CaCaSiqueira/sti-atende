@@ -1,0 +1,27 @@
+import { sessaoDaApi } from "@/lib/auth";
+import { buscarChamados } from "@/lib/chamados";
+import { ipDaRequisicao, permitir } from "@/lib/limite";
+import { EntradaLista, visaoUsuario } from "@/lib/lista-chamados";
+import { ehSti } from "@/lib/permissoes";
+
+/**
+ * Consulta de Chamados (STI: todos, com filtros) e Meus Chamados (usuário: só os próprios, na visão simplificada),
+ * em páginas de 50, com a busca feita no banco.
+ */
+export async function GET(req: Request) {
+  if (!(await permitir(`chamados-lista:${ipDaRequisicao(req)}`, 60, 60_000))) {
+    return Response.json({ erro: "Muitas buscas em pouco tempo. Aguarde um minuto." }, { status: 429 });
+  }
+  const entrada = EntradaLista.safeParse(Object.fromEntries(new URL(req.url).searchParams));
+  if (!entrada.success) return Response.json({ erro: "Filtros inválidos." }, { status: 400 });
+  try {
+    const sessao = await sessaoDaApi();
+    if ("negado" in sessao) return sessao.negado;
+    const pagina = await buscarChamados(sessao.usuario, entrada.data);
+    const corpo = ehSti(sessao.usuario) ? pagina : { ...pagina, chamados: pagina.chamados.map(visaoUsuario) };
+    return Response.json(corpo, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (e) {
+    console.error("[api/chamados/lista]", e);
+    return Response.json({ erro: "Não foi possível buscar os chamados agora." }, { status: 500 });
+  }
+}

@@ -1,6 +1,8 @@
 import "server-only";
 import type { Anexo, Chamado, ChamadoDetalhe, EventoChamado, Indicadores, Prioridade, Setor, StatusChamado } from "../types/chamado";
 import { textoParaClassificar } from "./analise/classificacao";
+import { aplicarFiltros, filtrarChamados } from "./busca";
+import { TAMANHO_PAGINA_LISTA, termoDeBusca, type EntradaLista, type PaginaLista } from "./lista-chamados";
 import { EXTENSAO, type TipoImagem } from "./imagem";
 import type { Usuario } from "./perfil";
 import { ehSti } from "./permissoes";
@@ -276,6 +278,65 @@ export async function listarChamados(usuario: Usuario | null): Promise<Chamado[]
   return (data as unknown as LinhaChamado[]).map((l) => paraLista(mapear(l)));
 }
 
+/**
+ * Consulta de Chamados (STI: todos; usuário: só os que abriu) em páginas, com a busca e os filtros feitos no banco.
+ * A busca usa a coluna `busca` (número, assunto, solicitante e RP sem acento), calculada pelo próprio banco.
+ */
+export async function buscarChamados(usuario: Usuario | null, e: EntradaLista): Promise<PaginaLista<Chamado>> {
+  const soDoUsuario = !ehSti(usuario) && usuario !== null;
+  const meuId = ehSti(usuario) ? (usuario?.id ?? null) : null;
+  const termo = termoDeBusca(e.busca);
+  const tamanho = TAMANHO_PAGINA_LISTA;
+  const pagina = (total: number) => Math.min(e.pagina, Math.max(1, Math.ceil(total / tamanho)));
+  const db = obterSupabase();
+  if (!db) {
+    const filtros = { status: e.status, setor: e.setor, meus: e.meus, servico: e.servico };
+    const lista = aplicarFiltros(
+      filtrarChamados(EXEMPLO.filter((c) => !soDoUsuario || c.solicitanteId === usuario.id), termo),
+      filtros,
+      meuId,
+    ).sort((a, b) => b.abertoEm.localeCompare(a.abertoEm));
+    const p = pagina(lista.length);
+    return { chamados: lista.slice((p - 1) * tamanho, p * tamanho).map((c) => paraLista(comTotal(c))), total: lista.length, pagina: p, paginas: Math.max(1, Math.ceil(lista.length / tamanho)) };
+  }
+  const montar = (de: number, ate: number) => {
+    let q = db.from("chamados").select(COLUNAS, { count: "exact" });
+    if (soDoUsuario) q = q.eq("solicitante_id", usuario.id);
+    if (termo) q = q.like("busca", `%${termo}%`);
+    if (e.status === "nao_resolvidos") q = q.neq("status", "resolvido");
+    else if (e.status !== "todos") q = q.eq("status", e.status);
+    if (e.setor !== "todos") q = q.eq("setor", e.setor);
+    if (e.servico === "nao_informado") q = q.is("servico_id", null);
+    else if (e.servico !== "todos") q = q.eq("servico_id", e.servico);
+    if (e.meus && meuId) q = q.eq("responsavel_id", meuId);
+    return q.order("aberto_em", { ascending: false }).order("id").range(de, ate);
+  };
+  let { data, error, count } = await montar((e.pagina - 1) * tamanho, e.pagina * tamanho - 1);
+  // Página além do fim (ex.: um filtro novo reduziu o total): volta para a última que existe.
+  if (!error && count !== null && count > 0 && (data ?? []).length === 0 && e.pagina > 1) {
+    const p = pagina(count);
+    ({ data, error, count } = await montar((p - 1) * tamanho, p * tamanho - 1));
+  }
+  if (error) throw new Error(`Falha ao buscar chamados: ${error.message}`);
+  const total = count ?? 0;
+  return { chamados: (data as unknown as LinhaChamado[]).map((l) => paraLista(mapear(l))), total, pagina: pagina(total), paginas: Math.max(1, Math.ceil(total / tamanho)) };
+}
+
+/** Quem da STI já assumiu chamados (em todo o banco), para os filtros e as perguntas por analista. */
+export async function listarResponsaveis(): Promise<{ id: string; nome: string }[]> {
+  const db = obterSupabase();
+  const unicos = (l: { id: string | null; nome: string | null }[]) =>
+    [...new Map(l.filter((x) => x.id && x.nome).map((x) => [x.id!, x.nome!])).entries()].map(([id, nome]) => ({ id, nome })).sort((a, b) => a.nome.localeCompare(b.nome));
+  if (!db) return unicos(EXEMPLO.map((c) => ({ id: c.responsavelId, nome: c.responsavel })));
+  const linhas = await lerEmPaginas<{ responsavel_id: string | null; responsavel: string | null }>(
+    (i, f) => db.from("chamados").select("responsavel_id, responsavel").not("responsavel_id", "is", null).order("id").range(i, f),
+    LIMITE_VISAO_GERAL,
+  ).catch((e: Error) => {
+    throw new Error(`Falha ao listar analistas: ${e.message}`);
+  });
+  return unicos(linhas.map((l) => ({ id: l.responsavel_id, nome: l.responsavel })));
+}
+
 /** Chamado completo, com prints e histórico. null se o número não existe (ou é inválido). */
 export async function obterChamado(id: string): Promise<ChamadoDetalhe | null> {
   if (!idChamadoValido(id)) return null;
@@ -305,12 +366,20 @@ export async function obterChamado(id: string): Promise<ChamadoDetalhe | null> {
   };
 }
 
+/** Visão Geral: todos os chamados até este limite (proteção do banco). */
+const LIMITE_VISAO_GERAL = 20_000;
+
 export async function obterIndicadores(): Promise<Indicadores> {
   const db = obterSupabase();
   if (!db) return calcularIndicadores(EXEMPLO, Date.now());
-  const { data, error } = await db.from("chamados").select("setor, status, prioridade, aberto_em, resolvido_em").limit(5000);
-  if (error) throw new Error(`Falha ao calcular indicadores: ${error.message}`);
-  const linhas = (data as Pick<LinhaChamado, "setor" | "status" | "prioridade" | "aberto_em" | "resolvido_em">[]).map((l) => ({
+  // Em páginas de 1.000 (limite por pedido do Supabase): antes, acima de 1.000 chamados os números saíam incompletos.
+  const brutas = await lerEmPaginas<Pick<LinhaChamado, "setor" | "status" | "prioridade" | "aberto_em" | "resolvido_em">>(
+    (i, f) => db.from("chamados").select("setor, status, prioridade, aberto_em, resolvido_em").order("aberto_em", { ascending: false }).order("id").range(i, f),
+    LIMITE_VISAO_GERAL,
+  ).catch((e: Error) => {
+    throw new Error(`Falha ao calcular indicadores: ${e.message}`);
+  });
+  const linhas = brutas.map((l) => ({
     setor: l.setor,
     status: l.status,
     prioridade: l.prioridade,
