@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [1.15.0] - 2026-11-22
+
 Sprint 20: perguntas em linguagem natural. Exige a migração `supabase/migrations/20261123120000_sprint20.sql`.
 
 ### Adicionado
