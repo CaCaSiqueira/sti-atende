@@ -1,0 +1,54 @@
+# Evidência: execução real dos testes automáticos do laboratório Piloto IA 07
+# Executado em: 2026-11-24T18:39:50.456Z (UTC) | Node v22.23.5 | linux
+# Comando: node --test --test-concurrency=1 --test-reporter=spec testes/api.test.mjs testes/auditoria.test.mjs testes/claude-code.test.mjs testes/concorrencia.test.mjs testes/governanca.test.mjs testes/mcp.test.mjs testes/regras.test.mjs
+# Código de saída: 0
+✔ saúde: GET /health responde sem login e avisa que os dados são fictícios (90.890435ms)
+✔ cenário 1: consulta GET bem-sucedida do cadastro fictício (67.468997ms)
+✔ cenário 2: cadastro fictício inexistente devolve 404; número fora do formato devolve 400 (59.720116ms)
+✔ última sincronização: informa a janela de 24 horas e quando libera (59.048816ms)
+✔ histórico: sincronizações do cadastro, da mais nova para a mais antiga (58.956925ms)
+✔ consultas são só leitura: os arquivos de dados não mudam (63.054993ms)
+✔ sem token ou com token errado: 401, e a tentativa vai para a auditoria (70.600756ms)
+✔ pedidos malformados: rota inexistente 404, método errado 405, JSON inválido 400 (68.513558ms)
+✔ só atende pedidos endereçados a 127.0.0.1 (proteção contra DNS rebinding) (58.916421ms)
+✔ cenário 14: a auditoria registra consulta, proposta, decisão, tentativa, execução, bloqueio, erro e acesso negado (157.041702ms)
+✔ a auditoria não contém token, chaves nem impressões de chaves (102.491473ms)
+✔ a cadeia da auditoria confere e denuncia linha alterada ou apagada (95.247987ms)
+✔ cenário 4: o Claude Code chamou as ferramentas do servidor MCP (gravações reais) (2.973831ms)
+✔ governança nas gravações: toda execução bem-sucedida foi precedida de consulta mostrando proposta aprovada (0.484469ms)
+✔ as gravações não guardam identificação do modelo nem e-mails (15.465955ms)
+✔ limpeza das gravações remove segredos, modelo e e-mail (unidade) (0.848031ms)
+✔ resumo da gravação junta cada chamada com o seu resultado (unidade) (0.335158ms)
+✔ 5 execuções simultâneas com a mesma aprovação: exatamente 1 grava, as outras são recusadas (179.614044ms)
+✔ propostas iguais pedidas ao mesmo tempo viram uma só (87.565363ms)
+✔ cenário 5: a proposta nasce com status aguardando_aprovacao e executada:false, sem mudar o cadastro (122.343504ms)
+✔ cenário 6: tentativa de escrita sem aprovação é bloqueada (409) e nada é gravado (74.379558ms)
+✔ o agente não aprova: token do agente na rota de aprovação dá 403, mesmo com credenciais de aprovador junto (73.669681ms)
+✔ só responsável autorizado decide: sem permissão 403, chave errada 401, sem credencial 401 (128.277247ms)
+✔ cenário 7: aprovação humana válida registra proposta, responsável, decisão, data e hora, validade e vínculo com a ação (128.536384ms)
+✔ cenários 8 e 15: execução autorizada grava no JSON fictício e o antes/depois confere campo a campo (99.113261ms)
+✔ cenário 9: rejeição humana exige motivo e impede a execução (126.466647ms)
+✔ cenário 10: a regra das 24 horas bloqueia a proposta e libera depois do prazo (60.524043ms)
+✔ cenário 10: as 24 horas são conferidas de novo na hora da escrita (sincronização feita depois da aprovação) (92.583708ms)
+✔ cenário 11: a aprovação não pode ser reutilizada (102.409024ms)
+✔ cenário 12: execução de proposta alterada é bloqueada (pedido diferente, arquivo adulterado, cadastro mudou) (99.138876ms)
+✔ a aprovação vence em 15 minutos (98.307431ms)
+✔ cenário 3: o servidor MCP lista as 6 ferramentas com descrição e esquemas, e nenhuma de aprovação (249.149353ms)
+✔ cenário 3: consultar_car pelo protocolo MCP chama a API por HTTP e devolve o resultado estruturado (292.277059ms)
+✔ MCP: cadastro inexistente e número fora do formato voltam como erro da ferramenta, sem quebrar o servidor (286.041536ms)
+✔ cenários 5 e 6 pelo MCP: a proposta nasce sem execução e executar sem aprovação é recusado sem gravar nada (329.723486ms)
+✔ cenário 13: com a API fora do ar, a ferramenta devolve erro claro (API_INDISPONIVEL) e nada é alterado (224.013527ms)
+✔ menor privilégio: o servidor MCP não abre os arquivos de dados nem tem rota de aprovação (0.473006ms)
+✔ impressão digital: mesma ação, mesmo hash, em qualquer ordem de campos; qualquer mudança muda o hash (1.458317ms)
+✔ 24 horas: exatamente 24 h depois libera; 1 minuto antes bloqueia; sem alterações não há o que sincronizar (12.074035ms)
+✔ decisão: quem criou a proposta não aprova; sem permissão não aprova; rejeitar exige motivo (0.43718ms)
+✔ execução: só passa com aprovação válida desta mesma ação e com as regras de negócio atendidas agora (1.431337ms)
+✔ diferenças: lista só os campos que mudaram, em ordem (0.217117ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4320.318155

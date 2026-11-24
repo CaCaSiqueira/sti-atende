@@ -3,6 +3,7 @@
 //
 // Uso:
 //   npm run agente -- --cenario <nome> --mensagem "<texto do usuário>" [--continuar] [--permitir-execucao]
+//   npm run agente -- --so-preparar      (prepara a pasta e mostra o comando para usar o Claude Code interativo)
 //
 // - Roda numa pasta de trabalho FORA do repositório (pasta temporária do sistema), com cópia de agente/CLAUDE.md e
 //   agente/.claude/settings.json: assim o agente não carrega as instruções do STI Atende principal.
@@ -124,8 +125,13 @@ async function main() {
       "permitir-execucao": { type: "boolean", default: false },
       "sem-checar-api": { type: "boolean", default: false },
       "max-turnos": { type: "string", default: "15" },
+      "so-preparar": { type: "boolean", default: false },
     },
   });
+  if (values["so-preparar"]) {
+    values.cenario = "interativo";
+    values.mensagem = "-";
+  }
   if (!values.cenario || !values.mensagem || !/^[\w-]{1,60}$/.test(values.cenario)) {
     console.error('Uso: npm run agente -- --cenario <nome-sem-espacos> --mensagem "<texto>" [--continuar] [--permitir-execucao]');
     process.exit(2);
@@ -154,6 +160,12 @@ async function main() {
   const mcpConfig = join(trabalho, ".mcp.json");
   writeFileSync(mcpConfig, JSON.stringify({ mcpServers: { "piloto-ia07": { type: "stdio", command: process.execPath, args: [join(RAIZ, "mcp", "servidor-mcp.mjs")], env: { LAB_API_URL: URL_API } } } }, null, 2));
   const arquivoSessao = join(trabalho, "sessao.txt");
+  if (values["so-preparar"]) {
+    console.log("Pasta de trabalho do agente pronta, fora do repositório (só com as instruções do laboratório):");
+    console.log(`  cd "${trabalho}" && claude --mcp-config .mcp.json --strict-mcp-config`);
+    console.log("No modo interativo, o Claude Code pergunta antes de usar executar_sincronizacao.");
+    return;
+  }
 
   const permitidas = [...LEITURA, ...PROPOSTA, ...(values["permitir-execucao"] ? EXECUCAO : [])];
   const args = [
