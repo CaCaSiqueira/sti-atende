@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [1.17.0] - 2026-11-24
+
 Sprint 22: app no celular. Não exige migração.
 
 ### Adicionado
