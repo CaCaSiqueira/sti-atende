@@ -1,1 +1,64 @@
-<!doctype html><title>Painel</title><p>em construção</p>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel do Piloto IA 07</title>
+  <link rel="stylesheet" href="/painel/painel.css">
+  <script src="/painel/painel.js" defer></script>
+</head>
+<body>
+  <header class="topo">
+    <div>
+      <h1>STI Atende Lab: Piloto IA 07</h1>
+      <p class="sub">Sincronização do CAR com aprovação humana. <strong>Dados fictícios</strong>, só neste computador.</p>
+    </div>
+    <div class="sessao" id="sessao" hidden>
+      <span id="quem"></span>
+      <span class="gerado" id="gerado"></span>
+      <button type="button" id="sair" class="secundario">Sair</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="entrada" class="cartao entrada" aria-labelledby="titulo-entrada">
+      <h2 id="titulo-entrada">Entrar como responsável</h2>
+      <p>Só um responsável humano autorizado decide. O agente não tem esta chave.</p>
+      <form id="form-entrada">
+        <label>Responsável
+          <select id="aprovador" name="aprovador">
+            <option value="aprov-sti-01">Analista STI (fictício), autorizado</option>
+            <option value="servidor-01">Servidor SEMA (fictício), sem permissão</option>
+          </select>
+        </label>
+        <label>Chave pessoal
+          <input id="chave" name="chave" type="password" autocomplete="off" required placeholder="conteúdo de .credenciais/aprovador-....chave">
+        </label>
+        <button type="submit">Entrar</button>
+        <p class="erro" id="erro-entrada" role="alert"></p>
+      </form>
+    </section>
+
+    <div id="conteudo" hidden>
+      <section class="cartao" aria-labelledby="titulo-atendimento">
+        <h2 id="titulo-atendimento"><span class="num">1</span> Atendimento</h2>
+        <p class="nota">Execuções reais do agente Claude Code, lidas das gravações em <code>evidencias/claude-code/</code>.</p>
+        <label class="linha">Execução
+          <select id="atendimento"></select>
+        </label>
+        <div id="area-atendimento"></div>
+      </section>
+
+      <section class="cartao" aria-labelledby="titulo-aprovacao">
+        <h2 id="titulo-aprovacao"><span class="num">2</span> Aprovação</h2>
+        <div id="area-aprovacao"></div>
+      </section>
+
+      <section class="cartao" aria-labelledby="titulo-evidencias">
+        <h2 id="titulo-evidencias"><span class="num">3</span> Evidências</h2>
+        <div id="area-evidencias"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
