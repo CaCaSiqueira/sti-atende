@@ -426,7 +426,7 @@ src/types/       tipos compartilhados
 | 19 | Erros e recorrência (categorias técnicas, correção humana, parecidos) | 1.14.0 | ✅ |
 | 20 | Perguntas em linguagem natural sobre os chamados | 1.15.0 | ✅ |
 | 21 | Efetividade do agente e validação (desempenho e segurança) | 1.16.0 | ✅ |
-| 22 | App no celular: instalável, barra de abas e tela "Sem conexão" | — | Em andamento |
+| 22 | App no celular: instalável, barra de abas e tela "Sem conexão" | 1.17.0 | ✅ |
 
 A versão **1.0.0** é a primeira estável: plano de entrega concluído e sistema no ar.
 

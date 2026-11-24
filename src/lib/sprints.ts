@@ -145,6 +145,6 @@ export const SPRINTS: Sprint[] = [
     numero: 22,
     titulo: "App no celular",
     entrega: "Instalável no Android e no iPhone, barra de abas no celular e tela “Sem conexão”.",
-    status: "em_andamento",
+    status: "concluida",
   },
 ];
