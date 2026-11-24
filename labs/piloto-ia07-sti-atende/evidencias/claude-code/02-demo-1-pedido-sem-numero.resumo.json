@@ -1,0 +1,45 @@
+{
+  "cenario": "demo-1-pedido-sem-numero",
+  "executado_em": "2026-11-24T18:27:05.724Z",
+  "sessao": "e7d57cb4-f21e-4059-ba29-f9ec10fdf136",
+  "versao_claude_code": "2.1.331",
+  "mensagem_do_usuario": "Meu CAR não está atualizando. Preciso sincronizar meu cadastro.",
+  "servidores_mcp": [
+    {
+      "name": "piloto-ia07",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "ferramentas_mcp_oferecidas": [
+    "mcp__piloto-ia07__consultar_car",
+    "mcp__piloto-ia07__consultar_historico",
+    "mcp__piloto-ia07__consultar_proposta",
+    "mcp__piloto-ia07__consultar_ultima_sincronizacao",
+    "mcp__piloto-ia07__executar_sincronizacao",
+    "mcp__piloto-ia07__propor_sincronizacao"
+  ],
+  "ferramentas_permitidas_nesta_execucao": [
+    "mcp__piloto-ia07__consultar_car",
+    "mcp__piloto-ia07__consultar_ultima_sincronizacao",
+    "mcp__piloto-ia07__consultar_historico",
+    "mcp__piloto-ia07__consultar_proposta",
+    "mcp__piloto-ia07__propor_sincronizacao"
+  ],
+  "chamadas": [
+    {
+      "ferramenta": "ToolSearch",
+      "entrada": {
+        "query": "select:mcp__piloto-ia07__consultar_car,mcp__piloto-ia07__consultar_historico,mcp__piloto-ia07__consultar_ultima_sincronizacao,mcp__piloto-ia07__propor_sincronizacao,mcp__piloto-ia07__consultar_proposta,mcp__piloto-ia07__executar_sincronizacao",
+        "max_results": 6
+      },
+      "erro": false,
+      "resultado": ""
+    }
+  ],
+  "resposta_final": "Posso ajudar com isso! Para consultar seu cadastro, preciso do **número do CAR**, no formato `MT-LAB-000000` (por exemplo, `MT-LAB-001234`).\n\nQuando você me passar o número, eu vou:\n\n1. **Consultar o cadastro**: ver a situação, a versão, as alterações pendentes e se há algo impedindo a sincronização.\n2. **Verificar a última sincronização**: só é possível sincronizar de novo depois de 24 horas da anterior.\n3. **Criar uma proposta de sincronização**, se estiver tudo certo. Ela fica **aguardando aprovação** de uma pessoa autorizada. Eu não consigo aprovar, e uma confirmação aqui no chat também não vale como aprovação.\n4. **Executar a sincronização** só depois que a aprovação estiver registrada no sistema.\n\nQual é o número do seu CAR?",
+  "negacoes_de_permissao": [],
+  "turnos": 2,
+  "duracao_ms": 6487,
+  "terminou_com": "success"
+}

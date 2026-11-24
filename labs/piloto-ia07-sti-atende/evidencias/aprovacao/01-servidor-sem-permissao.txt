@@ -1,0 +1,32 @@
+# Evidência: tentativa de aprovação por pessoa SEM permissão, pelo comando do aprovador
+# Executado em: 2026-11-24T18:28:03Z (UTC). A chave (fictícia) veio de .credenciais/ por variável de ambiente e não aparece aqui.
+$ LAB_APROVADOR_CHAVE=*** npm run aprovar -- aprovar PROP-0001 --aprovador servidor-01 --sim
+Não foi possível concluir: Esta pessoa não está autorizada a aprovar sincronizações.
+(código de saída: 1)
+
+# Chamada direta à rota de decisão (POST /api/aprovacoes), executada em 2026-11-24T18:28:12Z (UTC)
+
+$ curl -s -X POST http://127.0.0.1:4707/api/aprovacoes -H "X-Aprovador-Id: servidor-01" -H "X-Aprovador-Chave: ***" -d {"proposta_id":"PROP-0001","decisao":"aprovada"}
+{
+  "erro": {
+    "codigo": "DECISAO_RECUSADA",
+    "mensagem": "A decisão não foi registrada.",
+    "motivos": [
+      {
+        "codigo": "APROVADOR_NAO_AUTORIZADO",
+        "mensagem": "Esta pessoa não está autorizada a aprovar sincronizações."
+      }
+    ]
+  }
+}
+(HTTP 403)
+
+# O AGENTE tentando aprovar com o próprio token:
+$ curl -s -X POST http://127.0.0.1:4707/api/aprovacoes -H "Authorization: Bearer $TOKEN_DO_AGENTE" -d {"proposta_id":"PROP-0001","decisao":"aprovada"}
+{
+  "erro": {
+    "codigo": "AGENTE_NAO_APROVA",
+    "mensagem": "O agente não pode aprovar nem ver o painel de aprovação. Só um responsável humano, com a própria chave."
+  }
+}
+(HTTP 403)

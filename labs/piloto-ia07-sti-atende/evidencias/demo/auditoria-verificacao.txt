@@ -1,0 +1,13 @@
+# Verificação da cadeia de auditoria ao fim da demonstração
+# Executado em: 2026-11-24T18:31:55Z (UTC). Cópia da trilha: evidencias/demo/auditoria.jsonl
+$ npm run auditoria:verificar
+Auditoria: /home/user/sti-atende/labs/piloto-ia07-sti-atende/dados/estado/auditoria.jsonl
+Cadeia ÍNTEGRA: 24 registros encadeados.
+  consulta             10
+  proposta             2
+  decisao              2
+  tentativa_execucao   2
+  execucao             1
+  bloqueio             3
+  erro                 0
+  acesso_negado        4

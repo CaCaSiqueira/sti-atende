@@ -16,9 +16,14 @@ function el(tag, atributos = {}, ...filhos) {
     else if (k === "value") n.value = v;
     else n.setAttribute(k, v === true ? "" : v);
   }
-  for (const f of filhos.flat()) if (f !== null && f !== undefined && f !== false) n.append(f instanceof Node ? f : String(f));
+  for (const f of filhos.flat(Infinity)) if (f !== null && f !== undefined && f !== false) n.append(f instanceof Node ? f : String(f));
   return n;
 }
+
+/** replaceChildren/append não aceitam listas nem vazios: achata e ignora null/false. */
+const filhosValidos = (filhos) => filhos.flat(Infinity).filter((f) => f !== null && f !== undefined && f !== false);
+const trocar = (no, ...filhos) => no.replaceChildren(...filhosValidos(filhos));
+const acrescentar = (no, ...filhos) => no.append(...filhosValidos(filhos));
 
 const quando = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Cuiaba", dateStyle: "short", timeStyle: "medium" }) : "não informado");
 const json = (v, limite = 2500) => {
@@ -52,17 +57,17 @@ function renderAtendimento() {
   const lista = estado.dados.atendimentos;
   const seletor = $("atendimento");
   const area = $("area-atendimento");
-  seletor.replaceChildren(...lista.map((a, i) => el("option", { value: String(i) }, `${a.arquivo.split("/").pop().replace(".resumo.json", "")} (${quando(a.executado_em)})`)));
-  area.replaceChildren();
+  trocar(seletor, ...lista.map((a, i) => el("option", { value: String(i) }, `${a.arquivo.split("/").pop().replace(".resumo.json", "")} (${quando(a.executado_em)})`)));
+  trocar(area);
   if (!lista.length) {
-    area.append(el("p", { class: "nota" }, "Nenhuma execução do agente gravada ainda. Rode: npm run agente -- --cenario <nome> --mensagem \"...\""));
+    acrescentar(area, el("p", { class: "nota" }, "Nenhuma execução do agente gravada ainda. Rode: npm run agente -- --cenario <nome> --mensagem \"...\""));
     return;
   }
   if (estado.atendimento === null || estado.atendimento >= lista.length) estado.atendimento = lista.length - 1;
   seletor.value = String(estado.atendimento);
   const a = lista[estado.atendimento];
   const propostas = a.chamadas.filter((c) => c.ferramenta === `${PREFIXO}propor_sincronizacao` && !c.erro).map((c) => c.resultado.proposta);
-  area.append(
+  acrescentar(area, 
     el("p", { class: "nota" },
       `Sessão ${a.sessao} · servidor MCP: ${a.servidores_mcp.map((s) => `${s.name} (${s.status})`).join(", ")} · ${a.chamadas.length} chamada(s) de ferramenta · gravação: ${a.arquivo}`),
     el("div", { class: "balao usuario" }, el("span", { class: "quem" }, "Usuário (mensagem fictícia)"), a.mensagem_do_usuario),
@@ -133,7 +138,7 @@ function cartaoProposta(p) {
 function renderAprovacao() {
   const area = $("area-aprovacao");
   const propostas = estado.dados.propostas;
-  area.replaceChildren(
+  trocar(area, 
     el("p", { class: "nota" }, "O agente só cria propostas. A decisão é sua e fica registrada com seu nome, data e hora, vinculada à impressão digital da ação, válida por 15 minutos e para uma única execução."),
     estado.aviso ? el("p", { class: estado.aviso.ok ? "ok" : "falha", role: "status" }, estado.aviso.texto) : null,
     propostas.length ? propostas.map(cartaoProposta) : el("p", {}, "Nenhuma proposta ainda."),
@@ -162,7 +167,7 @@ function renderEvidencias() {
   const execucoes = d.auditoria.filter((r) => r.tipo === "execucao");
   const contagem = (tipo) => d.auditoria.filter((r) => r.tipo === tipo).length;
   const porStatus = (s) => d.propostas.filter((p) => p.status === s).length;
-  $("area-evidencias").replaceChildren(
+  trocar($("area-evidencias"), 
     el("div", { class: "grade" },
       el("div", {}, el("h4", {}, "Cadeia de auditoria"),
         d.cadeia_auditoria.ok ? el("p", { class: "ok" }, `Íntegra: ${d.cadeia_auditoria.total} registros encadeados`) : el("p", { class: "falha" }, `Quebrada: ${d.cadeia_auditoria.problema}`)),
@@ -173,7 +178,7 @@ function renderEvidencias() {
     execucoes.length
       ? execucoes.map((r) => el("div", {},
         el("p", {}, el("strong", {}, `${r.sincronizacao_id} · ${r.numero}`), ` em ${quando(r.em)} · ${r.proposta_id} · aprovação ${r.aprovacao_id} (${r.aprovador_id})`),
-        el("div", { class: "rolagem" }, el("table", { class: "tabela" },
+        el("div", { class: "quadro" }, el("table", { class: "tabela" },
           el("thead", {}, el("tr", {}, el("th", {}, "Campo"), el("th", {}, "Antes"), el("th", {}, "Depois"))),
           el("tbody", {}, r.diferencas.map((x) => el("tr", {}, el("td", {}, x.campo), el("td", {}, el("pre", {}, json(x.antes, 600))), el("td", {}, el("pre", {}, json(x.depois, 600))))))))))
       : el("p", { class: "nota" }, "Nenhuma escrita executada ainda."),

@@ -1,0 +1,49 @@
+[
+  {
+    "id": "APR-0001",
+    "proposta_id": "PROP-0001",
+    "decisao": "aprovada",
+    "motivo": "Conferi as alterações ALT-0101 e ALT-0102 com o titular (laboratório).",
+    "aprovador_id": "aprov-sti-01",
+    "aprovador_nome": "Analista STI (fictício)",
+    "papel": "Equipe da STI (fictícia), responsável por autorizar sincronizações",
+    "decidida_em": "2026-11-24T18:29:41.479Z",
+    "hash_acao": "sha256:0b6a1c3dc90950528ae25f34c12b523b863912979572ed4241187053e9f86e38",
+    "acao": {
+      "operacao": "sincronizar_car",
+      "numero": "MT-LAB-000001",
+      "versao_cadastro": 3,
+      "alteracoes": [
+        "ALT-0101",
+        "ALT-0102"
+      ]
+    },
+    "expira_em": "2026-11-24T18:44:41.479Z",
+    "utilizada": true,
+    "utilizada_em": "2026-11-24T18:30:27.686Z",
+    "canal": "painel"
+  },
+  {
+    "id": "APR-0002",
+    "proposta_id": "PROP-0002",
+    "decisao": "rejeitada",
+    "motivo": "A ALT-0401 foi registrada antes da última sincronização e não foi enviada: precisa ser analisada pela equipe técnica antes.",
+    "aprovador_id": "aprov-sti-01",
+    "aprovador_nome": "Analista STI (fictício)",
+    "papel": "Equipe da STI (fictícia), responsável por autorizar sincronizações",
+    "decidida_em": "2026-11-24T18:31:24.978Z",
+    "hash_acao": "sha256:a8d08959a3b19ddff55a5771e5a6733b8017d5f6f4a167513529386541f8ac3c",
+    "acao": {
+      "operacao": "sincronizar_car",
+      "numero": "MT-LAB-000004",
+      "versao_cadastro": 7,
+      "alteracoes": [
+        "ALT-0401"
+      ]
+    },
+    "expira_em": null,
+    "utilizada": false,
+    "utilizada_em": null,
+    "canal": "comando"
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "SYNC-0001",
+    "numero": "MT-LAB-000001",
+    "executada_em": "2026-10-15T18:26:54.468Z",
+    "origem": "histórico fictício da semente",
+    "proposta_id": null,
+    "aprovacao_id": null
+  },
+  {
+    "id": "SYNC-0002",
+    "numero": "MT-LAB-000002",
+    "executada_em": "2026-11-12T06:26:54.468Z",
+    "origem": "histórico fictício da semente",
+    "proposta_id": null,
+    "aprovacao_id": null
+  },
+  {
+    "id": "SYNC-0003",
+    "numero": "MT-LAB-000003",
+    "executada_em": "2026-11-20T14:26:54.468Z",
+    "origem": "histórico fictício da semente",
+    "proposta_id": null,
+    "aprovacao_id": null
+  },
+  {
+    "id": "SYNC-0004",
+    "numero": "MT-LAB-000001",
+    "executada_em": "2026-11-21T18:26:54.468Z",
+    "origem": "histórico fictício da semente",
+    "proposta_id": null,
+    "aprovacao_id": null
+  },
+  {
+    "id": "SYNC-0005",
+    "numero": "MT-LAB-000004",
+    "executada_em": "2026-11-22T18:26:54.468Z",
+    "origem": "histórico fictício da semente",
+    "proposta_id": null,
+    "aprovacao_id": null
+  },
+  {
+    "id": "SYNC-0006",
+    "numero": "MT-LAB-000002",
+    "executada_em": "2026-11-24T15:26:54.468Z",
+    "origem": "histórico fictício da semente",
+    "proposta_id": null,
+    "aprovacao_id": null
+  }
+]

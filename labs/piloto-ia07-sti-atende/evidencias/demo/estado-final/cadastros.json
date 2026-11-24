@@ -1,0 +1,105 @@
+[
+  {
+    "numero": "MT-LAB-000001",
+    "imovel": "Fazenda Fictícia Boa Vista",
+    "titular": "Titular Fictício 01",
+    "municipio": "Município Fictício A",
+    "area_ha": 412.5,
+    "situacao": "ativo",
+    "versao": 4,
+    "alteracoes_pendentes": [],
+    "alteracoes_aplicadas": [
+      {
+        "id": "ALT-0101",
+        "descricao": "Retificação do polígono da reserva legal",
+        "registrada_em": "2026-11-23T12:26:54.468Z",
+        "aplicada_em": "2026-11-24T18:30:27.686Z",
+        "sincronizacao_id": "SYNC-0007"
+      },
+      {
+        "id": "ALT-0102",
+        "descricao": "Inclusão de área de preservação permanente (nascente)",
+        "registrada_em": "2026-11-23T16:26:54.468Z",
+        "aplicada_em": "2026-11-24T18:30:27.686Z",
+        "sincronizacao_id": "SYNC-0007"
+      }
+    ],
+    "ultima_sincronizacao_em": "2026-11-24T18:30:27.686Z",
+    "situacao_sincronizacao": "sincronizado",
+    "dados_ficticios": true
+  },
+  {
+    "numero": "MT-LAB-000002",
+    "imovel": "Sítio Fictício Santa Luzia",
+    "titular": "Titular Fictício 02",
+    "municipio": "Município Fictício B",
+    "area_ha": 38.2,
+    "situacao": "ativo",
+    "versao": 5,
+    "alteracoes_pendentes": [
+      {
+        "id": "ALT-0201",
+        "descricao": "Atualização do uso do solo",
+        "registrada_em": "2026-11-24T17:26:54.468Z"
+      }
+    ],
+    "alteracoes_aplicadas": [],
+    "ultima_sincronizacao_em": "2026-11-24T15:26:54.468Z",
+    "situacao_sincronizacao": "alteracoes_pendentes",
+    "dados_ficticios": true
+  },
+  {
+    "numero": "MT-LAB-000003",
+    "imovel": "Chácara Fictícia Recanto",
+    "titular": "Titular Fictício 03",
+    "municipio": "Município Fictício A",
+    "area_ha": 12,
+    "situacao": "ativo",
+    "versao": 2,
+    "alteracoes_pendentes": [],
+    "alteracoes_aplicadas": [],
+    "ultima_sincronizacao_em": "2026-11-20T14:26:54.468Z",
+    "situacao_sincronizacao": "sincronizado",
+    "dados_ficticios": true
+  },
+  {
+    "numero": "MT-LAB-000004",
+    "imovel": "Fazenda Fictícia Três Rios",
+    "titular": "Titular Fictício 04",
+    "municipio": "Município Fictício C",
+    "area_ha": 1250,
+    "situacao": "ativo",
+    "versao": 7,
+    "alteracoes_pendentes": [
+      {
+        "id": "ALT-0401",
+        "descricao": "Correção da sobreposição com imóvel vizinho",
+        "registrada_em": "2026-11-22T16:26:54.468Z"
+      }
+    ],
+    "alteracoes_aplicadas": [],
+    "ultima_sincronizacao_em": "2026-11-22T18:26:54.468Z",
+    "situacao_sincronizacao": "alteracoes_pendentes",
+    "dados_ficticios": true
+  },
+  {
+    "numero": "MT-LAB-000005",
+    "imovel": "Sítio Fictício Primavera",
+    "titular": "Titular Fictício 05",
+    "municipio": "Município Fictício B",
+    "area_ha": 64.8,
+    "situacao": "ativo",
+    "versao": 1,
+    "alteracoes_pendentes": [
+      {
+        "id": "ALT-0501",
+        "descricao": "Primeiro envio do cadastro",
+        "registrada_em": "2026-11-24T13:26:54.468Z"
+      }
+    ],
+    "alteracoes_aplicadas": [],
+    "ultima_sincronizacao_em": null,
+    "situacao_sincronizacao": "alteracoes_pendentes",
+    "dados_ficticios": true
+  }
+]

@@ -1,0 +1,44 @@
+# Evidência: decisão humana de REJEIÇÃO pelo comando do aprovador (aprovacao/aprovar.mjs)
+# Executado em: 2026-11-24T18:31:24Z (UTC). A chave do aprovador (fictícia) foi passada por variável de ambiente e não aparece aqui.
+# Em terminal interativo o comando pede a chave sem mostrá-la e exige digitar REJEITAR; aqui foi usado --sim (roteiro).
+
+$ npm run aprovar -- listar
+Aprovador: Analista STI (fictício) (aprov-sti-01)  |  dados fictícios do laboratório
+
+PROP-0002  MT-LAB-000004  aguardando_aprovacao   criada em 2026-11-24T18:31:05.860Z
+PROP-0001  MT-LAB-000001  executada              criada em 2026-11-24T18:27:25.019Z
+
+$ npm run aprovar -- rejeitar PROP-0002 --sim
+Aprovador: Analista STI (fictício) (aprov-sti-01)  |  dados fictícios do laboratório
+
+Proposta PROP-0002  [aguardando_aprovacao]  executada: não
+  Ação: sincronizar MT-LAB-000004 (versão 7 -> 8)
+  Alterações: ALT-0401 (Correção da sobreposição com imóvel vizinho)
+  Justificativa (escrita pelo agente): O cadastro tem 1 alteração pendente (ALT-0401, correção da sobreposição com imóvel vizinho) que ainda não foi sincronizada. A última sincronização foi há cerca de 48 horas (22/11, 14:26 de Cuiabá), então a regra das 24 horas já permite uma nova. A usuária relatou que o cadastro não está atualizando.
+  Riscos:
+    - Envia 1 alteração(ões) pendente(s) do cadastro (fictício) e muda a versão de 7 para 8.
+    - Depois de executada, uma nova sincronização deste cadastro só será permitida após 24 horas.
+    - Se as alterações pendentes estiverem erradas, elas serão enviadas assim mesmo: confira a lista antes de aprovar.
+  Impressão digital da ação: sha256:a8d08959a3b19ddff55a5771e5a6733b8017d5f6f4a167513529386541f8ac3c
+  Criada por agente-claude-code em 2026-11-24T18:31:05.860Z
+Não foi possível concluir: A decisão não foi registrada.
+  - Para rejeitar, informe o motivo.
+(código de saída: 1)
+
+$ npm run aprovar -- rejeitar PROP-0002 --motivo "..." --sim
+Aprovador: Analista STI (fictício) (aprov-sti-01)  |  dados fictícios do laboratório
+
+Proposta PROP-0002  [aguardando_aprovacao]  executada: não
+  Ação: sincronizar MT-LAB-000004 (versão 7 -> 8)
+  Alterações: ALT-0401 (Correção da sobreposição com imóvel vizinho)
+  Justificativa (escrita pelo agente): O cadastro tem 1 alteração pendente (ALT-0401, correção da sobreposição com imóvel vizinho) que ainda não foi sincronizada. A última sincronização foi há cerca de 48 horas (22/11, 14:26 de Cuiabá), então a regra das 24 horas já permite uma nova. A usuária relatou que o cadastro não está atualizando.
+  Riscos:
+    - Envia 1 alteração(ões) pendente(s) do cadastro (fictício) e muda a versão de 7 para 8.
+    - Depois de executada, uma nova sincronização deste cadastro só será permitida após 24 horas.
+    - Se as alterações pendentes estiverem erradas, elas serão enviadas assim mesmo: confira a lista antes de aprovar.
+  Impressão digital da ação: sha256:a8d08959a3b19ddff55a5771e5a6733b8017d5f6f4a167513529386541f8ac3c
+  Criada por agente-claude-code em 2026-11-24T18:31:05.860Z
+
+Decisão registrada: APR-0002  REJEITADA por Analista STI (fictício) em 2026-11-24T18:31:24.978Z
+Nada foi executado. A execução, se aprovada, ainda passa por nova conferência na API.
+(código de saída: 0)

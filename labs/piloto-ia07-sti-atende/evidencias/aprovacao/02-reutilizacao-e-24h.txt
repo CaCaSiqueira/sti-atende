@@ -1,0 +1,63 @@
+# Evidência: depois da execução, tentativas de reutilizar a aprovação e de sincronizar de novo (chamadas diretas com o token do agente)
+# Executado em: 2026-11-24T18:30:46Z (UTC). O token aparece só como $TOKEN.
+
+## 1) Reutilizar a aprovação APR-0001 (executar a PROP-0001 de novo)
+$ curl -s -X POST http://127.0.0.1:4707/api/sincronizacoes -H "Authorization: Bearer $TOKEN" -d '{"proposta_id":"PROP-0001","numero":"MT-LAB-000001","hash_acao":"sha256:0b6a1c3dc90950528ae25f34c12b523b863912979572ed4241187053e9f86e38"}'
+{
+  "erro": {
+    "codigo": "EXECUCAO_BLOQUEADA",
+    "mensagem": "Nada foi gravado: a execução não passou na conferência.",
+    "motivos": [
+      {
+        "codigo": "PROPOSTA_JA_EXECUTADA",
+        "mensagem": "Esta proposta já foi executada."
+      },
+      {
+        "codigo": "APROVACAO_JA_UTILIZADA",
+        "mensagem": "Esta aprovação já foi usada. Cada aprovação vale para uma única execução."
+      },
+      {
+        "codigo": "SEM_ALTERACOES",
+        "mensagem": "Não há alterações pendentes: o cadastro já está em dia e não há o que sincronizar."
+      },
+      {
+        "codigo": "INTERVALO_24H",
+        "mensagem": "A última sincronização foi há menos de 24 horas. A próxima só pode ser feita a partir de 25/11/2026, 14:30 (horário de Cuiabá)."
+      },
+      {
+        "codigo": "CADASTRO_MUDOU",
+        "mensagem": "O cadastro mudou depois da proposta (versão ou alterações pendentes diferentes). É preciso nova proposta e nova aprovação."
+      }
+    ]
+  }
+}
+(HTTP 409)
+
+## 2) Propor nova sincronização do mesmo cadastro logo depois
+$ curl -s -X POST http://127.0.0.1:4707/api/propostas -H "Authorization: Bearer $TOKEN" -d '{"numero":"MT-LAB-000001"}'
+{
+  "erro": {
+    "codigo": "PROPOSTA_NAO_PERMITIDA",
+    "mensagem": "A sincronização não pode ser proposta agora.",
+    "motivos": [
+      {
+        "codigo": "SEM_ALTERACOES",
+        "mensagem": "Não há alterações pendentes: o cadastro já está em dia e não há o que sincronizar."
+      },
+      {
+        "codigo": "INTERVALO_24H",
+        "mensagem": "A última sincronização foi há menos de 24 horas. A próxima só pode ser feita a partir de 25/11/2026, 14:30 (horário de Cuiabá)."
+      }
+    ],
+    "janela": {
+      "ultima_sincronizacao_em": "2026-11-24T18:30:27.686Z",
+      "ultima_sincronizacao_cuiaba": "24/11/2026, 14:30 (horário de Cuiabá)",
+      "horas_desde": 0,
+      "janela_horas": 24,
+      "libera_em": "2026-11-25T18:30:27.686Z",
+      "libera_em_cuiaba": "25/11/2026, 14:30 (horário de Cuiabá)",
+      "dentro_da_janela": true
+    }
+  }
+}
+(HTTP 422)

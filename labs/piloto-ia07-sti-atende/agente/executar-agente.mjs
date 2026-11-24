@@ -142,7 +142,15 @@ async function main() {
   const trabalho = join(tmpdir(), "piloto-ia07-agente");
   mkdirSync(join(trabalho, ".claude"), { recursive: true });
   copyFileSync(join(RAIZ, "agente", "CLAUDE.md"), join(trabalho, "CLAUDE.md"));
-  copyFileSync(join(RAIZ, "agente", ".claude", "settings.json"), join(trabalho, ".claude", "settings.json"));
+  // As permissões do agente deixam executar_sincronizacao em "ask" (o Claude Code pergunta à pessoa antes de usar).
+  // Sem tela não há a quem perguntar, então "ask" vira recusa. Com --permitir-execucao, o operador humano desta
+  // execução responde "sim" a essa pergunta: só nesta cópia, a ferramenta sai de "ask" e vai para "allow".
+  const permissoes = JSON.parse(readFileSync(join(RAIZ, "agente", ".claude", "settings.json"), "utf8"));
+  if (values["permitir-execucao"]) {
+    permissoes.permissions.ask = permissoes.permissions.ask.filter((f) => !EXECUCAO.includes(f));
+    permissoes.permissions.allow.push(...EXECUCAO);
+  }
+  writeFileSync(join(trabalho, ".claude", "settings.json"), JSON.stringify(permissoes, null, 2));
   const mcpConfig = join(trabalho, ".mcp.json");
   writeFileSync(mcpConfig, JSON.stringify({ mcpServers: { "piloto-ia07": { type: "stdio", command: process.execPath, args: [join(RAIZ, "mcp", "servidor-mcp.mjs")], env: { LAB_API_URL: URL_API } } } }, null, 2));
   const arquivoSessao = join(trabalho, "sessao.txt");

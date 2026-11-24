@@ -104,8 +104,12 @@ async function main() {
   const r = await chamar(credenciais, "POST", "/api/aprovacoes", { proposta_id: propostaId, decisao, motivo: values.motivo ?? "" });
   const a = r.aprovacao;
   console.log(`\nDecisão registrada: ${a.id}  ${a.decisao.toUpperCase()} por ${a.aprovador_nome} em ${a.decidida_em}`);
-  if (a.expira_em) console.log(`Vale para UMA execução desta ação (${a.hash_acao.slice(0, 19)}...) até ${a.expira_em}.`);
-  console.log("Nada foi executado. A execução, se aprovada, ainda passa por nova conferência na API.");
+  if (a.decisao === "aprovada") {
+    console.log(`Vale para UMA execução desta ação (${a.hash_acao.slice(0, 19)}...) até ${a.expira_em}.`);
+    console.log("Nada foi executado. A execução ainda passa por nova conferência na API.");
+  } else {
+    console.log("Nada foi executado, e nada poderá ser executado com esta proposta.");
+  }
 }
 
 main().catch((e) => {

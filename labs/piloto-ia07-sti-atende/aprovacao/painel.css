@@ -61,6 +61,7 @@ pre { background: #f6f8fa; border: 1px solid var(--borda); border-radius: 6px; p
 .tabela th, .tabela td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--borda); vertical-align: top; }
 .tabela th { color: var(--suave); font-weight: 600; background: #fafbfc; position: sticky; top: 0; }
 .rolagem { max-height: 420px; overflow: auto; border: 1px solid var(--borda); border-radius: 6px; }
+.quadro { overflow-x: auto; border: 1px solid var(--borda); border-radius: 6px; margin-bottom: 12px; }
 .tipo { font-weight: 700; }
 .tipo.execucao { color: var(--azul); }
 .tipo.decisao { color: var(--verde); }

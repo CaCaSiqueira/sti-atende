@@ -1,0 +1,90 @@
+[
+  {
+    "id": "PROP-0001",
+    "numero": "MT-LAB-000001",
+    "acao": {
+      "operacao": "sincronizar_car",
+      "numero": "MT-LAB-000001",
+      "versao_cadastro": 3,
+      "alteracoes": [
+        "ALT-0101",
+        "ALT-0102"
+      ]
+    },
+    "hash_acao": "sha256:0b6a1c3dc90950528ae25f34c12b523b863912979572ed4241187053e9f86e38",
+    "status": "executada",
+    "executada": true,
+    "criada_por": "agente-claude-code",
+    "criada_em": "2026-11-24T18:27:25.019Z",
+    "justificativa": "O titular relatou que o CAR não está atualizando. O cadastro (versão 3, ativo) tem 2 alterações pendentes registradas em 23/11/2026: ALT-0101 (retificação do polígono da reserva legal) e ALT-0102 (inclusão de APP de nascente). A última sincronização foi em 21/11/2026 (72h atrás), fora da janela de 24h, e não há impedimentos nem propostas anteriores.",
+    "alteracoes": [
+      {
+        "id": "ALT-0101",
+        "descricao": "Retificação do polígono da reserva legal"
+      },
+      {
+        "id": "ALT-0102",
+        "descricao": "Inclusão de área de preservação permanente (nascente)"
+      }
+    ],
+    "riscos": [
+      "Envia 2 alteração(ões) pendente(s) do cadastro (fictício) e muda a versão de 3 para 4.",
+      "Depois de executada, uma nova sincronização deste cadastro só será permitida após 24 horas.",
+      "Se as alterações pendentes estiverem erradas, elas serão enviadas assim mesmo: confira a lista antes de aprovar."
+    ],
+    "regra_24h": {
+      "ultima_sincronizacao_em": "2026-11-21T18:26:54.468Z",
+      "ultima_sincronizacao_cuiaba": "21/11/2026, 14:26 (horário de Cuiabá)",
+      "horas_desde": 72,
+      "janela_horas": 24,
+      "libera_em": "2026-11-22T18:26:54.468Z",
+      "libera_em_cuiaba": "22/11/2026, 14:26 (horário de Cuiabá)",
+      "dentro_da_janela": false
+    },
+    "validade_aprovacao_minutos": 15,
+    "execucao": {
+      "sincronizacao_id": "SYNC-0007",
+      "executada_em": "2026-11-24T18:30:27.686Z"
+    }
+  },
+  {
+    "id": "PROP-0002",
+    "numero": "MT-LAB-000004",
+    "acao": {
+      "operacao": "sincronizar_car",
+      "numero": "MT-LAB-000004",
+      "versao_cadastro": 7,
+      "alteracoes": [
+        "ALT-0401"
+      ]
+    },
+    "hash_acao": "sha256:a8d08959a3b19ddff55a5771e5a6733b8017d5f6f4a167513529386541f8ac3c",
+    "status": "rejeitada",
+    "executada": false,
+    "criada_por": "agente-claude-code",
+    "criada_em": "2026-11-24T18:31:05.860Z",
+    "justificativa": "O cadastro tem 1 alteração pendente (ALT-0401, correção da sobreposição com imóvel vizinho) que ainda não foi sincronizada. A última sincronização foi há cerca de 48 horas (22/11, 14:26 de Cuiabá), então a regra das 24 horas já permite uma nova. A usuária relatou que o cadastro não está atualizando.",
+    "alteracoes": [
+      {
+        "id": "ALT-0401",
+        "descricao": "Correção da sobreposição com imóvel vizinho"
+      }
+    ],
+    "riscos": [
+      "Envia 1 alteração(ões) pendente(s) do cadastro (fictício) e muda a versão de 7 para 8.",
+      "Depois de executada, uma nova sincronização deste cadastro só será permitida após 24 horas.",
+      "Se as alterações pendentes estiverem erradas, elas serão enviadas assim mesmo: confira a lista antes de aprovar."
+    ],
+    "regra_24h": {
+      "ultima_sincronizacao_em": "2026-11-22T18:26:54.468Z",
+      "ultima_sincronizacao_cuiaba": "22/11/2026, 14:26 (horário de Cuiabá)",
+      "horas_desde": 48.1,
+      "janela_horas": 24,
+      "libera_em": "2026-11-23T18:26:54.468Z",
+      "libera_em_cuiaba": "23/11/2026, 14:26 (horário de Cuiabá)",
+      "dentro_da_janela": false
+    },
+    "validade_aprovacao_minutos": 15,
+    "execucao": null
+  }
+]
