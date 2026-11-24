@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Entrar" };
 
 export default function Login() {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-brand-dark p-4">
+    <main className="flex min-h-dvh items-center justify-center bg-brand-dark px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
       <section className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl sm:p-8">
         <div className="mb-6 flex items-center gap-3">
           <Leaf className="size-8 text-green-600" aria-hidden />

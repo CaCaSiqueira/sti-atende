@@ -19,7 +19,18 @@ const CABECALHOS_SEGURANCA = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: CABECALHOS_SEGURANCA }];
+    return [
+      { source: "/:path*", headers: CABECALHOS_SEGURANCA },
+      // App no celular (Sprint 22): o service worker sempre atualizado e restrito à própria origem.
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+    ];
   },
   // O Assistente IA é a porta de entrada, como no protótipo.
   async redirects() {

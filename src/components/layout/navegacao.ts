@@ -6,6 +6,10 @@ export interface ItemNavegacao {
   rotulo: string;
   /** Rótulo alternativo para quem não é da STI (usuário externo ou interno). */
   rotuloUsuario?: string;
+  /** Rótulo na barra de abas do celular (Sprint 22), que tem pouco espaço. */
+  rotuloCurto?: string;
+  /** Rótulo curto para quem não é da STI. */
+  rotuloCurtoUsuario?: string;
   icone: LucideIcon;
   destaque?: boolean;
   /** Perfis que veem o item; ausente = todos. */
@@ -13,10 +17,10 @@ export interface ItemNavegacao {
 }
 
 export const NAV_PRINCIPAL: ItemNavegacao[] = [
-  { href: "/assistente", rotulo: "Assistente IA", icone: Bot, destaque: true },
-  { href: "/visao-geral", rotulo: "Visão Geral", icone: ChartPie, perfis: ["sti"] },
-  { href: "/chamados", rotulo: "Consultar Chamados", rotuloUsuario: "Meus Chamados", icone: Search },
-  { href: "/chamados/novo", rotulo: "Novo Chamado Manual", icone: CirclePlus },
+  { href: "/assistente", rotulo: "Assistente IA", rotuloCurto: "Assistente", icone: Bot, destaque: true },
+  { href: "/visao-geral", rotulo: "Visão Geral", rotuloCurto: "Visão geral", icone: ChartPie, perfis: ["sti"] },
+  { href: "/chamados", rotulo: "Consultar Chamados", rotuloUsuario: "Meus Chamados", rotuloCurto: "Chamados", rotuloCurtoUsuario: "Meus chamados", icone: Search },
+  { href: "/chamados/novo", rotulo: "Novo Chamado Manual", rotuloCurto: "Novo", icone: CirclePlus },
 ];
 
 export const NAV_ADMIN: ItemNavegacao[] = [
@@ -39,6 +43,12 @@ export function itensVisiveis(itens: ItemNavegacao[], perfil: Perfil | null | un
 /** Rótulo do item para o perfil: "Meus Chamados" para usuários, "Consultar Chamados" para a STI. */
 export function rotuloPara(item: ItemNavegacao, perfil: Perfil | null | undefined): string {
   return perfil && perfil !== "sti" && item.rotuloUsuario ? item.rotuloUsuario : item.rotulo;
+}
+
+/** Rótulo da aba no celular; sem rótulo curto, usa o normal. */
+export function rotuloCurtoPara(item: ItemNavegacao, perfil: Perfil | null | undefined): string {
+  if (perfil && perfil !== "sti" && item.rotuloCurtoUsuario) return item.rotuloCurtoUsuario;
+  return item.rotuloCurto ?? rotuloPara(item, perfil);
 }
 
 /** "/chamados" não deve ficar ativo quando a rota é "/chamados/novo". */

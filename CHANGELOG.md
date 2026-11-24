@@ -7,6 +7,21 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Sprint 22: app no celular. Não exige migração.
+
+### Adicionado
+
+- **App instalável no celular** (Android e iPhone): ícone da folha, abertura em tela cheia e atalhos "Novo chamado" e
+  "Chamados" no Android. Faixa "Use o STI Atende como app" (pode ser fechada) e item "Instalar app no celular" no Menu.
+- **Barra de abas no celular**: Assistente, Chamados (ou Meus chamados), Visão geral (só STI), Novo e Menu. O Menu abre
+  a gaveta de sempre, com as demais telas, o perfil e Sair. Computador e tablet sem mudança.
+- **Tela "Sem conexão"** quando a internet cai. Nenhuma página ou dado de chamado fica guardado no aparelho.
+
+### Alterado
+
+- Margens seguras para o notch e a barra de baixo do iPhone no app instalado (cabeçalho, gaveta, abas e login).
+- Manifest, service worker e tela offline abrem sem login (só o caminho exato).
+
 ## [1.16.1] - 2026-11-22
 
 Não exige migração.

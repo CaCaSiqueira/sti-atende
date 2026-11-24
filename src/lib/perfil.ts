@@ -41,6 +41,12 @@ export const ROTAS_STI = ["/visao-geral", "/configuracoes", "/catalogo", "/conhe
 /** Rotas abertas sem login. */
 export const ROTAS_PUBLICAS = ["/login", "/api/auth/login", "/api/health"];
 
+/**
+ * Arquivos do app instalável no celular (Sprint 22). Abrem sem login: o navegador busca o manifest sem a sessão
+ * e o service worker não pode ser redirecionado. Só o caminho exato (não há nada abaixo deles).
+ */
+export const ARQUIVOS_APP = ["/manifest.webmanifest", "/sw.js", "/offline.html"];
+
 const casa = (pathname: string, rota: string) => pathname === rota || pathname.startsWith(`${rota}/`);
 
 export function exigeSti(pathname: string): boolean {
@@ -48,5 +54,5 @@ export function exigeSti(pathname: string): boolean {
 }
 
 export function ehPublica(pathname: string): boolean {
-  return ROTAS_PUBLICAS.some((r) => casa(pathname, r));
+  return ARQUIVOS_APP.includes(pathname) || ROTAS_PUBLICAS.some((r) => casa(pathname, r));
 }

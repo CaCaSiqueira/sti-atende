@@ -116,6 +116,34 @@ O perfil fica em `app_metadata` (só o servidor altera), com os valores `externo
 | `/configuracoes` | Saúde do Sistema ao vivo (atualiza a cada 15s) + Plano de Entrega (STI) |
 | `/login` | Entrada com acesso rápido às contas de demonstração |
 
+## App no celular (Sprint 22)
+
+O STI Atende instala no celular como um app, sem loja de aplicativos e sem custo:
+
+- **Android (Chrome ou Edge):** abra o site e toque em **Instalar** na faixa azul (ou menu ⋮ > Instalar app).
+- **iPhone ou iPad (Safari):** toque em **Compartilhar** > **Adicionar à Tela de Início**. A faixa azul mostra o caminho.
+
+Instalado, abre em tela cheia com o ícone da folha. No Android, segurar o ícone mostra os atalhos "Novo chamado" e
+"Chamados". As atualizações chegam sozinhas a cada publicação.
+
+**Barra de abas (só no celular).** Usuário externo e interno: Assistente, Meus chamados, Novo e Menu. STI: Assistente,
+Chamados, Visão geral, Novo e Menu. **Menu** abre a gaveta de sempre, com as demais telas, o perfil, "Instalar app no
+celular" e Sair. No computador e no tablet a barra lateral continua igual.
+
+**Sem conexão.** Quando a internet cai, o app mostra a tela "Sem conexão" com "Tentar de novo". O service worker só faz
+isso: **não guarda páginas nem dados de chamados no aparelho**.
+
+| Arquivo | Papel |
+|---|---|
+| `src/app/manifest.ts` | Nome, cores, ícones e atalhos do app |
+| `public/sw.js` e `public/offline.html` | Service worker (só a tela offline) e a tela "Sem conexão" |
+| `public/icones/`, `src/app/apple-icon.png` | Ícones, gerados por `node scripts/gerar-icones.mjs` |
+| `src/components/pwa/` | Registro do service worker e dica de instalação |
+| `src/components/layout/abas.ts` | Quais telas viram aba no celular (com testes) |
+
+O manifest, o service worker e a tela offline abrem sem login (`ARQUIVOS_APP` em `src/lib/perfil.ts`, só o caminho
+exato): o navegador busca o manifest sem a sessão.
+
 ## Regras de roteamento (SLA)
 
 | Situação | Destino | Prioridade |
@@ -398,6 +426,7 @@ src/types/       tipos compartilhados
 | 19 | Erros e recorrência (categorias técnicas, correção humana, parecidos) | 1.14.0 | ✅ |
 | 20 | Perguntas em linguagem natural sobre os chamados | 1.15.0 | ✅ |
 | 21 | Efetividade do agente e validação (desempenho e segurança) | 1.16.0 | ✅ |
+| 22 | App no celular: instalável, barra de abas e tela "Sem conexão" | — | Em andamento |
 
 A versão **1.0.0** é a primeira estável: plano de entrega concluído e sistema no ar.
 

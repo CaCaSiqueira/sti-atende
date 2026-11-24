@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a202c" />
+    <title>Sem conexão | STI Atende</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+        background: #1a202c;
+        color: #1f2937;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      }
+      main {
+        width: 100%;
+        max-width: 24rem;
+        background: #fff;
+        border-radius: 1rem;
+        padding: 2rem 1.5rem;
+        text-align: center;
+        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.3);
+      }
+      svg { width: 3rem; height: 3rem; color: #2b6cb0; }
+      h1 { margin: 1rem 0 0.5rem; font-size: 1.25rem; }
+      p { margin: 0 0 1.5rem; color: #6b7280; line-height: 1.5; }
+      button {
+        width: 100%;
+        border: 0;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        background: #2b6cb0;
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover { background: #3182ce; }
+      small { display: block; margin-top: 1rem; color: #9ca3af; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20h.01" /><path d="M8.5 16.429a5 5 0 0 1 7 0" /><path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+        <path d="M19 12.859a10 10 0 0 0-2.007-1.523" /><path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+        <path d="M22 8.82a15 15 0 0 0-11.288-3.764" /><path d="m2 2 20 20" />
+      </svg>
+      <h1>Sem conexão</h1>
+      <p>O STI Atende precisa de internet para falar com o assistente e consultar chamados. Verifique o Wi-Fi ou os dados móveis.</p>
+      <button type="button" onclick="location.reload()">Tentar de novo</button>
+      <small>Nenhum chamado fica guardado neste aparelho: tudo continua no sistema.</small>
+    </main>
+  </body>
+</html>

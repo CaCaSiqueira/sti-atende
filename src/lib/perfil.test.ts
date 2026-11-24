@@ -41,3 +41,12 @@ test("rotas públicas não casam por prefixo parcial", () => {
   assert.equal(ehPublica("/api/chat"), false);
   assert.equal(ehPublica("/api/anexos/abc"), false);
 });
+
+test("arquivos do app no celular abrem sem login, só no caminho exato", () => {
+  assert.equal(ehPublica("/manifest.webmanifest"), true);
+  assert.equal(ehPublica("/sw.js"), true);
+  assert.equal(ehPublica("/offline.html"), true);
+  assert.equal(ehPublica("/sw.js/x"), false);
+  assert.equal(ehPublica("/sw.jsx"), false);
+  assert.equal(ehPublica("/offline"), false);
+});
