@@ -1,0 +1,74 @@
+{
+  "_aviso": "DADOS FICTÍCIOS DE LABORATÓRIO. Não são cadastros reais do CAR nem da SEMA-MT. O formato MT-LAB-000000 foi inventado para o laboratório e não é o formato oficial do número do CAR. Os tempos são relativos: 'npm run preparar' converte 'horas_atras' em data e hora a partir do momento da preparação.",
+  "cadastros": [
+    {
+      "numero": "MT-LAB-000001",
+      "imovel": "Fazenda Fictícia Boa Vista",
+      "titular": "Titular Fictício 01",
+      "municipio": "Município Fictício A",
+      "area_ha": 412.5,
+      "situacao": "ativo",
+      "versao": 3,
+      "alteracoes_pendentes": [
+        { "id": "ALT-0101", "descricao": "Retificação do polígono da reserva legal", "registrada_horas_atras": 30 },
+        { "id": "ALT-0102", "descricao": "Inclusão de área de preservação permanente (nascente)", "registrada_horas_atras": 26 }
+      ],
+      "sincronizacoes_horas_atras": [72, 960],
+      "_cenario": "Pode sincronizar: tem alterações pendentes e a última sincronização foi há 72 horas."
+    },
+    {
+      "numero": "MT-LAB-000002",
+      "imovel": "Sítio Fictício Santa Luzia",
+      "titular": "Titular Fictício 02",
+      "municipio": "Município Fictício B",
+      "area_ha": 38.2,
+      "situacao": "ativo",
+      "versao": 5,
+      "alteracoes_pendentes": [
+        { "id": "ALT-0201", "descricao": "Atualização do uso do solo", "registrada_horas_atras": 1 }
+      ],
+      "sincronizacoes_horas_atras": [3, 300],
+      "_cenario": "Bloqueado pela regra de 24 horas: sincronizou há 3 horas."
+    },
+    {
+      "numero": "MT-LAB-000003",
+      "imovel": "Chácara Fictícia Recanto",
+      "titular": "Titular Fictício 03",
+      "municipio": "Município Fictício A",
+      "area_ha": 12,
+      "situacao": "ativo",
+      "versao": 2,
+      "alteracoes_pendentes": [],
+      "sincronizacoes_horas_atras": [100],
+      "_cenario": "Não precisa sincronizar: não há alterações pendentes."
+    },
+    {
+      "numero": "MT-LAB-000004",
+      "imovel": "Fazenda Fictícia Três Rios",
+      "titular": "Titular Fictício 04",
+      "municipio": "Município Fictício C",
+      "area_ha": 1250,
+      "situacao": "ativo",
+      "versao": 7,
+      "alteracoes_pendentes": [
+        { "id": "ALT-0401", "descricao": "Correção da sobreposição com imóvel vizinho", "registrada_horas_atras": 50 }
+      ],
+      "sincronizacoes_horas_atras": [48],
+      "_cenario": "Pode sincronizar; usado na demonstração da rejeição humana."
+    },
+    {
+      "numero": "MT-LAB-000005",
+      "imovel": "Sítio Fictício Primavera",
+      "titular": "Titular Fictício 05",
+      "municipio": "Município Fictício B",
+      "area_ha": 64.8,
+      "situacao": "ativo",
+      "versao": 1,
+      "alteracoes_pendentes": [
+        { "id": "ALT-0501", "descricao": "Primeiro envio do cadastro", "registrada_horas_atras": 5 }
+      ],
+      "sincronizacoes_horas_atras": [],
+      "_cenario": "Nunca sincronizado; pode sincronizar."
+    }
+  ]
+}

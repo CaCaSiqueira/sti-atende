@@ -1,0 +1,25 @@
+{
+  "name": "piloto-ia07-sti-atende",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Laboratório isolado da Unidade VII: API fictícia do CAR, servidor MCP, agente Claude Code e aprovação humana.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "preparar": "node scripts/preparar.mjs",
+    "api": "node api/servidor.mjs",
+    "mcp": "node mcp/servidor-mcp.mjs",
+    "aprovar": "node aprovacao/aprovar.mjs",
+    "auditoria:verificar": "node scripts/verificar-auditoria.mjs",
+    "agente": "node agente/executar-agente.mjs",
+    "demo": "node scripts/demo-completa.mjs",
+    "test": "node --test --test-concurrency=1 testes/*.test.mjs",
+    "test:evidencia": "node scripts/testes-com-evidencia.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  }
+}

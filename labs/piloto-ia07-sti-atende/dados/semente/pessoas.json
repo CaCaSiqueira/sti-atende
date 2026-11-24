@@ -1,0 +1,24 @@
+{
+  "_aviso": "Pessoas e sistemas FICTÍCIOS do laboratório. As chaves são geradas por 'npm run preparar' (ficam em .credenciais/, fora do Git); aqui não há nenhuma chave.",
+  "aprovadores": [
+    {
+      "id": "aprov-sti-01",
+      "nome": "Analista STI (fictício)",
+      "papel": "Equipe da STI (fictícia), responsável por autorizar sincronizações",
+      "pode_aprovar": true
+    },
+    {
+      "id": "servidor-01",
+      "nome": "Servidor SEMA (fictício)",
+      "papel": "Usuário interno (fictício), sem permissão para autorizar",
+      "pode_aprovar": false
+    }
+  ],
+  "clientes": [
+    {
+      "id": "agente-claude-code",
+      "nome": "Agente Claude Code do laboratório (via servidor MCP)",
+      "escopos": ["leitura", "proposta", "execucao"]
+    }
+  ]
+}

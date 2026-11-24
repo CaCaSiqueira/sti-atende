@@ -1,0 +1,190 @@
+# Evidência da Etapa 2: chamadas HTTP reais à API do laboratório (dados fictícios)
+# Executado em: 2026-11-24T18:15:34Z (UTC) | API: http://127.0.0.1:4707 | Ferramenta: curl 8.5.0
+# O token do agente é lido de .credenciais/agente.token (fora do Git) e aparece abaixo só como $TOKEN.
+
+$ curl -s -i -X GET http://127.0.0.1:4707/health 
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Transfer-Encoding: chunked
+
+{
+  "status": "ok",
+  "servico": "API de laboratório STI Atende (Piloto IA 07)",
+  "versao": "1.0.0",
+  "dados": "fictícios",
+  "agora": "2026-11-24T18:15:34.962Z"
+}
+
+
+$ curl -s -i -X GET http://127.0.0.1:4707/api/car/MT-LAB-000001 -H "Authorization: Bearer $TOKEN"
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Transfer-Encoding: chunked
+
+{
+  "numero": "MT-LAB-000001",
+  "imovel": "Fazenda Fictícia Boa Vista",
+  "titular": "Titular Fictício 01",
+  "municipio": "Município Fictício A",
+  "area_ha": 412.5,
+  "situacao": "ativo",
+  "versao": 3,
+  "situacao_sincronizacao": "alteracoes_pendentes",
+  "alteracoes_pendentes": [
+    {
+      "id": "ALT-0101",
+      "descricao": "Retificação do polígono da reserva legal",
+      "registrada_em": "2026-11-23T12:15:33.333Z"
+    },
+    {
+      "id": "ALT-0102",
+      "descricao": "Inclusão de área de preservação permanente (nascente)",
+      "registrada_em": "2026-11-23T16:15:33.333Z"
+    }
+  ],
+  "ultima_sincronizacao_em": "2026-11-21T18:15:33.333Z",
+  "pode_sincronizar_agora": true,
+  "impedimentos": [],
+  "janela": {
+    "ultima_sincronizacao_em": "2026-11-21T18:15:33.333Z",
+    "horas_desde": 72,
+    "janela_horas": 24,
+    "libera_em": "2026-11-22T18:15:33.333Z",
+    "dentro_da_janela": false
+  },
+  "dados_ficticios": true
+}
+
+
+$ curl -s -i -X GET http://127.0.0.1:4707/api/car/MT-LAB-000001/sincronizacao -H "Authorization: Bearer $TOKEN"
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Transfer-Encoding: chunked
+
+{
+  "numero": "MT-LAB-000001",
+  "ultima_sincronizacao_em": "2026-11-21T18:15:33.333Z",
+  "horas_desde": 72,
+  "janela_horas": 24,
+  "libera_em": "2026-11-22T18:15:33.333Z",
+  "dentro_da_janela": false,
+  "ultima_sincronizacao": {
+    "id": "SYNC-0004",
+    "numero": "MT-LAB-000001",
+    "executada_em": "2026-11-21T18:15:33.333Z",
+    "origem": "histórico fictício da semente",
+    "proposta_id": null,
+    "aprovacao_id": null
+  },
+  "alteracoes_pendentes": 2
+}
+
+
+$ curl -s -i -X GET http://127.0.0.1:4707/api/car/MT-LAB-000002/sincronizacao -H "Authorization: Bearer $TOKEN"
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Transfer-Encoding: chunked
+
+{
+  "numero": "MT-LAB-000002",
+  "ultima_sincronizacao_em": "2026-11-24T15:15:33.333Z",
+  "horas_desde": 3,
+  "janela_horas": 24,
+  "libera_em": "2026-11-25T15:15:33.333Z",
+  "dentro_da_janela": true,
+  "ultima_sincronizacao": {
+    "id": "SYNC-0006",
+    "numero": "MT-LAB-000002",
+    "executada_em": "2026-11-24T15:15:33.333Z",
+    "origem": "histórico fictício da semente",
+    "proposta_id": null,
+    "aprovacao_id": null
+  },
+  "alteracoes_pendentes": 1
+}
+
+
+$ curl -s -i -X GET http://127.0.0.1:4707/api/car/MT-LAB-000001/historico -H "Authorization: Bearer $TOKEN"
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Transfer-Encoding: chunked
+
+{
+  "numero": "MT-LAB-000001",
+  "sincronizacoes": [
+    {
+      "id": "SYNC-0004",
+      "numero": "MT-LAB-000001",
+      "executada_em": "2026-11-21T18:15:33.333Z",
+      "origem": "histórico fictício da semente",
+      "proposta_id": null,
+      "aprovacao_id": null
+    },
+    {
+      "id": "SYNC-0001",
+      "numero": "MT-LAB-000001",
+      "executada_em": "2026-10-15T18:15:33.333Z",
+      "origem": "histórico fictício da semente",
+      "proposta_id": null,
+      "aprovacao_id": null
+    }
+  ],
+  "propostas": []
+}
+
+
+$ curl -s -i -X GET http://127.0.0.1:4707/api/car/MT-LAB-999999 -H "Authorization: Bearer $TOKEN"
+HTTP/1.1 404 Not Found
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Transfer-Encoding: chunked
+
+{
+  "erro": {
+    "codigo": "CADASTRO_INEXISTENTE",
+    "mensagem": "O cadastro informado não existe na base fictícia do laboratório.",
+    "numero": "MT-LAB-999999"
+  }
+}
+
+
+$ curl -s -i -X GET http://127.0.0.1:4707/api/car/ABC123 -H "Authorization: Bearer $TOKEN"
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Transfer-Encoding: chunked
+
+{
+  "erro": {
+    "codigo": "NUMERO_INVALIDO",
+    "mensagem": "Número do CAR inválido. No laboratório o formato (fictício) é MT-LAB-000000."
+  }
+}
+
+
+$ curl -s -i -X GET http://127.0.0.1:4707/api/car/MT-LAB-000001 
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Transfer-Encoding: chunked
+
+{
+  "erro": {
+    "codigo": "TOKEN_AUSENTE_OU_INVALIDO",
+    "mensagem": "Esta rota exige o token do agente."
+  }
+}
+

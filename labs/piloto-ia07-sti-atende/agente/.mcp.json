@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "piloto-ia07": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["../mcp/servidor-mcp.mjs"],
+      "env": {
+        "LAB_API_URL": "http://127.0.0.1:4707"
+      }
+    }
+  }
+}

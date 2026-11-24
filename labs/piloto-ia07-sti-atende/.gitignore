@@ -1,0 +1,5 @@
+# Dependências do laboratório (o .gitignore da raiz só ignora as da raiz)
+node_modules/
+# Estado em uso e chaves locais geradas por "npm run preparar": nunca vão para o Git
+dados/estado/
+.credenciais/
