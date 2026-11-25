@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [1.18.0] - 2026-11-25
+
 Sprint 23: auditoria do RAG. Não exige migração e não muda o comportamento do atendimento.
 
 ### Adicionado
