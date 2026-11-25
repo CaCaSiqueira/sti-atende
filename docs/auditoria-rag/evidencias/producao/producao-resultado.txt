@@ -1,0 +1,10 @@
+# Teste controlado em produção (https://sti-atende.vercel.app, v1.17.0) em 2026-11-25T16:07:48.963Z (UTC)
+# Contas de demonstração; procedimentos fictícios da apresentação; nada confirmado; sincronização do CAR não acionada.
+OBSERVADO | A1 resposta: Aparece alguma mensagem de erro na tela? Escreva o que aparece. Se quiser, anexe um print. Print do erro (opcional) Arraste a imagem, cole com Ctrl+V ou escolha
+APROVADO | A) gatilho "lento": procedimento recuperado em produção, com a fonte → Encontrei um procedimento oficial para isso. Tente estes passos: EXEMPLO (apresentação): SIMLAM lento ou não abre Feche as abas do SIMLAM e abra de novo numa janela anôni…
+APROVADO | A) "Não resolveu": o resumo registra a tentativa com o procedimento e a fonte
+APROVADO | A) cancelado: nenhum chamado aberto
+APROVADO | B) paráfrase sem palavra-gatilho ("demorando uma eternidade"): NENHUM procedimento (confirma a falta de busca semântica) → Confira o resumo antes de eu abrir o chamado. Se quiser acrescentar algo, escreva abaixo. O SIMLAM está demorando uma et…
+APROVADO | B) cancelado: nenhum chamado aberto
+OBSERVADO | C) CAR: resposta exibida ao usuário → "Entendo a sua situação com o CAR. Existe um procedimento padrão e você pode tentar sincronizar pelo botão abaixo. Atenção ao SLA: a sincronização só é permitida 1 vez a cada 24 horas para evitar sobrecarga no banco Oracle da SEMA. Solicitar sincronização Falar"
+APROVADO | C) CAR: nenhum procedimento da base é usado; o texto vem do modelo (ou da regra) sem conhecimento recuperado

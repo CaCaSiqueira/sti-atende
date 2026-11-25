@@ -7,6 +7,21 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Sprint 23: auditoria do RAG. Não exige migração e não muda o comportamento do atendimento.
+
+### Adicionado
+
+- **Testes de fluxo do atendimento** (`npm run test:rag`, também no CI): rodam o código de servidor real em modo
+  memória, com dados fictícios, e capturam cada chamada ao Gemini. 29 testes: 18 aprovados e 11 requisitos ainda
+  ausentes, registrados como falhas reais (`todo`) com a sprint que vai resolvê-los.
+- **Relatório de diagnóstico** e **arquitetura revisada** das Sprints 24 a 29 em `docs/auditoria-rag/`, com as
+  evidências: testes, homologação no navegador e teste controlado em produção (sem abrir chamados).
+- Plano de Entrega com as Sprints 23 (concluída) e 24 a 29 (planejadas).
+
+### Alterado
+
+- `.gitignore` da raiz passa a ignorar dependências, dados em uso e chaves locais de qualquer laboratório em `labs/`.
+
 ## [1.17.0] - 2026-11-24
 
 Sprint 22: app no celular. Não exige migração.

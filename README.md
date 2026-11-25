@@ -42,7 +42,7 @@ Todo envio de código e todo pull request passam pela [verificação do GitHub](
 
 | Etapa | O que comprova |
 |---|---|
-| Testes, tipos, lint e build | Regras de negócio (`npm test`), checagem de tipos, ESLint e build de produção |
+| Testes, tipos, lint e build | Regras de negócio (`npm test`), testes de fluxo do atendimento (`npm run test:rag`), checagem de tipos, ESLint e build de produção |
 | Banco de teste (PostgreSQL 17) | Todas as migrações aplicam em ordem num banco vazio; RLS ligado em todas as tabelas; o navegador não lê nem grava nada; bucket dos prints privado; limite de requisições com 20 chamadas simultâneas (passam exatamente as permitidas); regra de 24h do CAR com 10 pedidos simultâneos (só 1 aceito, os 9 com a mesma próxima liberação); "concluída" só com protocolo do serviço; funções sem acesso pelo navegador |
 
 O banco de teste imita o que o Supabase já traz pronto (papéis `anon`, `authenticated` e `service_role` com as permissões padrão, `auth.users` e `storage.buckets`) e é apagado no fim. Nada toca o banco de produção. Para rodar no seu computador, com um PostgreSQL local:
@@ -52,6 +52,12 @@ BANCO_TESTE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run tes
 ```
 
 Sem `BANCO_TESTE_URL`, os testes do banco aparecem como pulados.
+
+**Testes de fluxo (`npm run test:rag`, Sprint 23):** rodam o código de servidor real do atendimento (`src/lib/atendimento.ts`
+e o que ele usa) em modo memória, com dados fictícios, sem o Next.js. Só a resposta do Gemini é substituída, e cada
+chamada que o app faz ao modelo é capturada (endereço e corpo completos). Assim os testes comprovam o que o usuário vê
+**e** o que vai para a IA. Requisitos que ainda não existem ficam como `todo`: o teste roda de verdade, a falha aparece
+no resultado como "REQUISITO AUSENTE" e não bloqueia o CI.
 
 ## Como a IA decide
 
@@ -225,6 +231,11 @@ com tolerância a erros de digitação), **passos**, **fonte oficial** (obrigat�
   desativar tira do atendimento. Vale no chat em até 30 segundos.
 - O chamado guarda o **Sistema afetado** (`chamados.servico_id`), com filtro "Sistema" na Consulta da STI e campo opcional
   no chamado manual.
+
+**Auditoria (Sprint 23): não é um RAG.** A recuperação é por palavras-gatilho e o procedimento é mostrado literalmente;
+o conteúdo da base **não é enviado ao Gemini**. Isso foi comprovado capturando as chamadas reais ao modelo. Diagnóstico,
+evidências (testes, homologação e produção) e a arquitetura proposta para as Sprints 24 a 29 (RAG integrado, Inspector,
+busca híbrida, Gestor do Conhecimento) estão em [`docs/auditoria-rag/`](docs/auditoria-rag/RELATORIO_DIAGNOSTICO.md).
 
 ## Inteligência de Chamados: regras dos indicadores
 
@@ -427,6 +438,13 @@ src/types/       tipos compartilhados
 | 20 | Perguntas em linguagem natural sobre os chamados | 1.15.0 | ✅ |
 | 21 | Efetividade do agente e validação (desempenho e segurança) | 1.16.0 | ✅ |
 | 22 | App no celular: instalável, barra de abas e tela "Sem conexão" | 1.17.0 | ✅ |
+| 23 | Auditoria do RAG: testes de fluxo, homologação, produção controlada e arquitetura revisada | 1.18.0 | ✅ |
+| 24 | RAG integrado ao Gemini (respostas fundamentadas, fontes validadas, mascaramento) | — | Planejada |
+| 25 | RAG Inspector, rastreabilidade e versionamento | — | Planejada |
+| 26 | Busca híbrida e avaliação de embeddings | — | Planejada |
+| 27 | Gestor do Conhecimento e curadoria humana | — | Planejada |
+| 28 | Indicadores reais de efetividade e resolutividade | — | Planejada |
+| 29 | Avaliação automatizada da qualidade das respostas | — | Planejada |
 
 A versão **1.0.0** é a primeira estável: plano de entrega concluído e sistema no ar.
 

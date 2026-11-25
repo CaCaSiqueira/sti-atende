@@ -1,0 +1,23 @@
+# Evidência: banco de produção antes e depois do teste controlado (consultas só de leitura, sem dados pessoais)
+# Projeto Supabase de produção do STI Atende, v1.17.0. Contas de demonstração; procedimentos fictícios da apresentação.
+
+## Antes (2026-11-25 16:06:58 UTC)
+chamados: 215 | ofertas_de_procedimento (auditoria): 0 | conversas: 20 | pedidos_car: 3
+
+## Depois (2026-11-25 16:08:30 UTC)
+chamados: 215 | ofertas_de_procedimento (auditoria): 1 | conversas: 22 | pedidos_car: 3
+última oferta registrada: {"acao":"oferecer_procedimento","termo":"lento","procedimento":"00000000-0000-4000-a000-000000000003"}
+desfechos dos atendimentos dos últimos 15 minutos: cancelado, cancelado, em_andamento (CAR, sem sincronizar)
+
+## Conclusão
+- Nenhum chamado aberto (215 → 215) e nenhum pedido de sincronização do CAR (3 → 3).
+- A recuperação de procedimento funcionou em produção: 1 oferta registrada, com o gatilho que casou ("lento")
+  e o procedimento fictício 00000000-0000-4000-a000-000000000003 ("EXEMPLO (apresentação): SIMLAM lento ou não abre").
+- A auditoria não registra a versão do procedimento, a pontuação, os candidatos nem o tempo da busca.
+
+## Consultas usadas
+select count(*) from public.chamados;
+select count(*) from public.auditoria_atendimento where evento = 'decisao' and detalhe->>'acao' = 'oferecer_procedimento';
+select count(*) from public.conversas;
+select count(*) from public.car_sincronizacoes;
+select string_agg(desfecho, ',' order by iniciado_em) from public.atendimentos where iniciado_em > now() - interval '15 minutes';

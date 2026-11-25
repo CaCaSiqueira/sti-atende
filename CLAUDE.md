@@ -153,11 +153,17 @@ npm run typecheck    # next typegen + tsc
 npm run lint
 npm run build
 BANCO_TESTE_URL=postgres://usuario@localhost:5432/postgres npm run test:banco   # qualquer Postgres vazio
+npm run test:rag     # testes de fluxo: atendimento real em memória, chamadas ao Gemini capturadas (Sprint 23)
 ```
 
 - Os testes rodam TypeScript direto no Node: módulos importados por teste usam **extensão `.ts` nos imports**
   (ex.: `import { normalizar } from "./roteamento.ts"`) e não podem ser `server-only`. Mantenha as regras em módulos
   puros e o acesso ao banco em módulos de servidor.
+- **Exceção, só em `testes/rag/`:** os testes de fluxo importam módulos `server-only` de propósito. O comando
+  `npm run test:rag` roda com `--conditions=react-server` (o `server-only` vira vazio) e com o gancho
+  `testes/apoio/ganchos-servidor.mjs` (acha `./x.ts` nas importações sem extensão). Ali o Gemini é substituído
+  (`testes/rag/apoio.ts`), mas cada chamada é capturada para conferir o que o app envia. Requisito ainda não
+  implementado vira teste com `todo` ("REQUISITO AUSENTE (Sprint N)"); quando a sprint entregar, tire o `todo`.
 - O GitHub roda tudo a cada envio (`.github/workflows/ci.yml`: app + banco de teste com Postgres 17).
 - **Testes no navegador (Playwright, já instalado no ambiente remoto):** suba um servidor por perfil e por suíte:
   `rm -rf .next/dev; PERFIL_LOCAL=sti ./node_modules/.bin/next dev -p 4800`. No fim, encerre
@@ -200,6 +206,16 @@ Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). 
 - App no celular: o service worker (`public/sw.js`) só mostra a tela offline; não coloque cache de páginas ou de dados
   nele sem decisão dela (são dados por usuário). Arquivos públicos do app: `ARQUIVOS_APP` em `perfil.ts`.
 - Ao paginar com `.range()`, lembre: pedir além do total faz o banco recusar (PGRST103), não devolver lista vazia.
+- **Sprint 23 (auditoria do RAG, v1.18.0):** o atendimento **não é um RAG**. Recupera procedimentos por gatilho e os
+  mostra literalmente; o conteúdo da base não vai ao Gemini. Diagnóstico, evidências e a arquitetura das Sprints 24 a
+  29 (aprovação pendente para as mudanças estruturais) estão em `docs/auditoria-rag/`. Decisões dela já tomadas:
+  - perguntas originais no Inspector, mascaradas, só STI, retenção de 90 dias;
+  - procedimentos versionados;
+  - registro das chamadas ao Gemini, minimizado e mascarado;
+  - chamados resolvidos só viram conhecimento por curadoria com aprovação humana (agente Gestor do Conhecimento,
+    separado e sem escrita em `procedimentos`);
+  - só desativar procedimento, sem exclusão;
+  - testes controlados em produção com contas de demonstração.
 - Pendências: Sprint 15 (CAR), POPs da CSTI, exportação, e as recomendações de `docs/revisao-seguranca.md` (senhas
   vazadas, cadastro aberto no Supabase, duração da sessão).
 - Gráficos: siga o guia de visualização (barras finas, uma cor por série, "Ver dados em tabela", cores validadas para

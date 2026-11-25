@@ -43,3 +43,10 @@ next-env.d.ts
 
 # Supabase CLI
 supabase/.temp/
+
+# Laboratórios (labs/): dependências, dados em uso, chaves locais e pastas de trabalho nunca vão para o Git,
+# em qualquer branch (cada laboratório também tem o próprio .gitignore)
+labs/**/node_modules/
+labs/**/.credenciais/
+labs/**/dados/estado/
+.credenciais/

@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - name: Testes (regras de negócio)
         run: npm test
+      - name: Testes de fluxo do atendimento (auditoria do RAG)
+        run: npm run test:rag
       - name: Tipos
         run: npm run typecheck
       - name: Lint

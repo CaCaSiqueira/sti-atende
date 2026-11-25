@@ -1,0 +1,9 @@
+# Homologação (modo demonstração, app real em memória, perfil STI) em 2026-11-25T15:58:10.844Z (UTC)
+APROVADO | cadastro de 2 procedimentos fictícios pela API da STI (201, 201)
+APROVADO | a tela Base de Conhecimento lista o procedimento
+APROVADO | chat: procedimento recuperado e exibido com a fonte → "Encontrei um procedimento oficial para isso. Tente estes passos: Tela branca ao abrir processo no SIMLAM (fictício)Feche todas as abas do SI…"
+APROVADO | a mensagem do procedimento não tem o selo de resposta da IA (vem do sistema)
+APROVADO | edição: a conversa seguinte já mostra o passo revisado
+APROVADO | desativação: o procedimento deixa de ser oferecido e o atendimento vai ao resumo
+APROVADO | o procedimento desativado continua guardado
+APROVADO | "Testar": procedimento interno não sai para externo e sai para servidor

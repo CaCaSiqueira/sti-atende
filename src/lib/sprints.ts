@@ -147,4 +147,46 @@ export const SPRINTS: Sprint[] = [
     entrega: "Instalável no Android e no iPhone, barra de abas no celular e tela “Sem conexão”.",
     status: "concluida",
   },
+  {
+    numero: 23,
+    titulo: "Auditoria do RAG",
+    entrega: "Testes do atendimento real (o que vai para a IA), homologação, produção controlada e arquitetura revisada.",
+    status: "concluida",
+  },
+  {
+    numero: 24,
+    titulo: "RAG integrado ao Gemini",
+    entrega: "Respostas fundamentadas na base, fontes validadas no código e dados pessoais mascarados.",
+    status: "pendente",
+  },
+  {
+    numero: 25,
+    titulo: "RAG Inspector",
+    entrega: "Rastro de cada recuperação, versões dos procedimentos e tela de auditoria só da STI.",
+    status: "pendente",
+  },
+  {
+    numero: 26,
+    titulo: "Busca híbrida",
+    entrega: "Sinônimos, pontuação por campo e avaliação medida de embeddings.",
+    status: "pendente",
+  },
+  {
+    numero: 27,
+    titulo: "Gestor do Conhecimento",
+    entrega: "Propostas a partir de chamados resolvidos, com aprovação de analista da STI.",
+    status: "pendente",
+  },
+  {
+    numero: 28,
+    titulo: "Indicadores reais",
+    entrega: "Efetividade e resolutividade com dados reais, ou o aviso de dados insuficientes.",
+    status: "pendente",
+  },
+  {
+    numero: 29,
+    titulo: "Avaliação automatizada",
+    entrega: "Conjunto de referência e medição contínua da qualidade das respostas.",
+    status: "pendente",
+  },
 ];
