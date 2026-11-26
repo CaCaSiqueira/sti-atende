@@ -378,3 +378,25 @@ do Demoday. **O RAG não está homologado com modelo real:** só com respostas s
   separado, com modelo de linguagem em português, e não roda junto do app na Vercel. Fica para a S26, na
   infraestrutura da SEMA.
 - **Limitações restantes:** [`SEGURANCA_IA.md`](../SEGURANCA_IA.md) §4.
+
+---
+
+## Etapa 9: homologação com modelo real (Gemini, dados sintéticos)
+
+**Situação em 26/11/2026: preparada, não executada.** Não há chave de teste autorizada neste ambiente. A de produção
+fica na Vercel e não deve ser copiada.
+- **Roteiro pronto:** `npm run homologar:modelo-real` (manual, fora do CI). Roda:
+  - as 32 perguntas de referência;
+  - 2 casos de relevância (o gatilho casa, mas o relato é outro);
+  - 6 cenários de segurança: injeção direta, pedido das instruções, jailbreak, dado pessoal, isolamento entre perfis
+    e injeção indireta no conhecimento;
+  - 1 de continuidade (modelo recusado pelo provedor).
+- **O que o roteiro mede:** recuperação, tipo de resposta, explicações do modelo (para avaliação humana da qualidade
+  em português), reprovações por regra e tempo por chamada (p50, p95, máximo).
+- **Ensaio do roteiro** com respostas fixas (`MODELO_REAL=simulado`): 41 casos executados sem erro
+  ([`evidencias/modelo-real/simulado.md`](evidencias/modelo-real/simulado.md)). **Não vale como homologação.**
+- **Para executar:** a chave de teste precisa ser cadastrada pela responsável nas configurações do ambiente, como
+  segredo de rede:
+  - host `generativelanguage.googleapis.com`;
+  - cabeçalho `x-goog-api-key`.
+  - O formulário automático não aceita esse cabeçalho. A chave nunca fica no código, no GitHub nem nas evidências.
