@@ -1,8 +1,17 @@
 # Arquitetura do RAG do STI Atende
 
-Status: **aprovada para implementação na Sprint 24** (26/11/2026), com os ajustes da aprovação. A v1.18.0 ainda **não**
-tem RAG: recupera por gatilho e mostra o procedimento literal, sem enviar ao modelo
-([diagnóstico](auditoria-rag/RELATORIO_DIAGNOSTICO.md)). Guardrails em [`AI_GUARDRAILS.md`](AI_GUARDRAILS.md);
+Status: **implementada no branch `sprint-24`** (26/11/2026). Testada por simulação e integração, **sem modelo real**.
+A v1.18.0 não tinha RAG: recuperava por gatilho e mostrava o procedimento literal, sem enviar ao modelo
+([diagnóstico](auditoria-rag/RELATORIO_DIAGNOSTICO.md)).
+
+**Como ficou na implementação** (`src/lib/conhecimento.ts`, `src/lib/ia/resposta-fundamentada.ts`,
+`src/lib/guardrails/saida.ts`):
+- **O código escolhe** o procedimento: o melhor candidato autorizado, com o POP prevalecendo. **Só ele vai ao modelo**,
+  com o rótulo `F1`. Os outros candidatos (até 3) ficam no rastro.
+- Ao modelo vai: relato, mensagem de erro e sistema, e o conhecimento entre `<conhecimento_recuperado>` e
+  `</conhecimento_recuperado>`, com tipo, fonte e versão. Tudo mascarado; sinais de marcação neutralizados.
+- Conhecimento com instrução suspeita ou orientação perigosa **não vai ao modelo** (`REC-INJ`).
+- Para provedor externo, só vai conhecimento com `envio_externo_permitido`. Guardrails em [`AI_GUARDRAILS.md`](AI_GUARDRAILS.md);
 provedores em [`AI_GATEWAY.md`](AI_GATEWAY.md).
 
 ## 1. Fluxo do atendimento N1
@@ -53,6 +62,9 @@ flowchart TD
 | Cobertura de termos | Parcela mínima das palavras de conteúdo da explicação (por radical) presentes no recuperado, no relato ou no vocabulário de atendimento (limiar inicial 70%, calibrado com o conjunto de referência) | Reprovada (`SAI-CONSISTENCIA`) |
 | Ações e promessas | Sem alegação de ação executada nem promessa que depende de pessoa | Reprovada (`SAI-ACAO`) |
 
+**Limiar:** a cobertura mínima de 0,7 **não foi calibrada com respostas de modelo real**, só com explicações escritas
+para o conjunto de referência. Calibrar na Sprint 25.
+
 **Limite conhecido:** a verificação é aproximada. Pega elementos inventados e desvios evidentes, mas não garante que
 cada frase esteja correta. Por isso os passos continuam literais e a explicação é curta. A avaliação contínua (S29)
 mede o que escapar.
@@ -62,6 +74,7 @@ mede o que escapar.
 | Tipo | Quando |
 |---|---|
 | `fundamentada` | Passou nas 3 verificações, com fonte e versão |
+| `procedimento_literal` | Procedimento oficial sem explicação da IA: RAG desligado, conhecimento não autorizado para o provedor, conteúdo suspeito, sem provedor ou explicação reprovada |
 | `sem_conhecimento_recuperado` | Texto fixo ou de regra exibido sem fonte |
 | `pedido_informacao` | O agente pede um dado que falta |
 | `ausencia_conhecimento` | A busca rodou e nada autorizado e relevante foi encontrado |
@@ -87,5 +100,5 @@ Regras:
 |---|---|---|
 | `procedimentos` + `procedimentos_versoes` | Conteúdo, versão, tipo, classificação de acesso e do dado, envio externo permitido, autoria | Permanente (histórico) |
 | `rag_rastros` | Consulta e pergunta mascaradas; candidatos com pontuação; selecionados; versões; tempos; provedor e modelo; contexto mascarado (trecho + hash); tipo da resposta; fontes; resultado | 90 dias (configurável) |
-| `eventos_seguranca_ia` | Eventos dos guardrails (sem valores originais) | A confirmar (proposta: 90 dias) |
+| `eventos_seguranca_ia` | Eventos dos guardrails (sem valores originais) | 90 dias (configurável); agregados por dia preservados; retenção excepcional autorizada |
 | `auditoria_atendimento` | Decisões e ações (já existe), mais `chamada_ia` sem texto | Como hoje |

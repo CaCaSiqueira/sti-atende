@@ -12,6 +12,16 @@ Histórico:
   retenção com agregados e retenção excepcional, auditoria das consultas, contas de demonstração por identificador e
   critérios de aceite adicionais. **Implementação autorizada** no branch `sprint-24`.
 
+**Situação em 26/11/2026:**
+- implementada no branch `sprint-24`, com testes de simulação e integração e homologação no navegador (modo
+  demonstração, modelo simulado);
+- **falta:** teste com modelo real, aplicação da migração e publicação, que dependem de autorização expressa,
+  depois do Demoday.
+
+Itens [R] e [Op] não feitos:
+- 16 (pergunta de esclarecimento antes de encaminhar): transferido para a Sprint 25;
+- 19 (selo por tipo de conhecimento): o chat mostra o selo da explicação por IA, mas não o tipo.
+
 Base: v1.18.0 (`main` em `a11ac78`). O impacto de cada etapa (antes de mexer) e as evidências (depois) ficam em
 [`IMPACTO_E_EVIDENCIAS.md`](IMPACTO_E_EVIDENCIAS.md).
 

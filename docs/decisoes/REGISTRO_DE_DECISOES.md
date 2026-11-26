@@ -168,8 +168,9 @@ administração dos provedores (só administradores) a avaliar.
 - arquivos locais, dependências, segredos e laboratórios ignorados pelo Git;
 - reaproveitar a arquitetura e evitar complexidade; registrar decisões; garantir possibilidade de reversão.
 
-**Memória compartilhada.** O repositório é a fonte única de verdade. As skills `/carregar-contexto` e
-`/atualizar-contexto` ainda não existem: até lá, usar o `CLAUDE.md`, este registro e os documentos de cada sprint.
+**Memória compartilhada.** O repositório é a fonte única de verdade. As skills `/carregar-contexto` (só leitura) e
+`/atualizar-contexto` foram criadas na Sprint 24 com a skill-creator, em `.claude/skills/`, com casos de teste. Elas não
+fazem push, merge, deploy nem nada destrutivo sem autorização.
 
 **Plano da Sprint 24:** [`docs/sprint-24/PLANO_SPRINT_24.md`](../sprint-24/PLANO_SPRINT_24.md) (v2, aprovado com
 ajustes em 26/11; ver a entrada acima).

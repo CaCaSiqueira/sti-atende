@@ -7,6 +7,48 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Sprint 24: RAG funcional com AI Gateway e AI Guardrails. **Exige a migração
+`supabase/migrations/20261126120000_sprint24.sql`** (só acrescenta; aplicar ANTES de publicar o código). Na publicação,
+a política fica em `legado` (como hoje, com mascaramento); a `v1-conservadora` só com autorização.
+
+### Adicionado
+
+- **AI Gateway** (`src/lib/ia/`): toda chamada de IA passa por ele. Ele confere o bloqueio emergencial e a política
+  (provedor, tarefa, classificação da informação, ambiente e conta), mascara, aplica o tempo limite, valida a saída e
+  registra. Falha em qualquer controle bloqueia a chamada. Não há troca automática de provedor.
+- **AI Guardrails** (`src/lib/guardrails/`):
+  - mascaramento de CPF, CNPJ, CAR, e-mail, telefone, CEP, endereço com número, senhas, tokens e chaves;
+  - detectores de injeção, de pedido das instruções internas, de identidade e de privilégio alegados;
+  - validação da saída: fontes, consistência com o conteúdo recuperado, passos próprios, ação não executada,
+    orientação perigosa e vazamento.
+  - Política versionada "1 (Sprint 24)".
+- **Resposta fundamentada (RAG):** a IA explica por que o procedimento oficial se aplica; os passos são sempre os do
+  banco. O chat mostra o selo da explicação por IA, a versão do procedimento e o aviso quando não há procedimento.
+- **Recuperação com autorização antes da pontuação:** perfil, bloqueio sem perfil e real × demonstração. O POP
+  prevalece em conflito.
+- **Versões e histórico dos procedimentos**, gravados pelo banco.
+- **Bloqueio emergencial da IA:** variável do servidor ou botão da STI em Configurações (cartão "Segurança da IA").
+- **Registros:**
+  - eventos de segurança e rastro da recuperação, sem textos originais, com retenção de 90 dias (configurável),
+    agregados anonimizados e retenção excepcional;
+  - auditoria das consultas administrativas e evento `chamada_ia` na auditoria do atendimento;
+  - API `/api/ia/seguranca` (só STI).
+- **Contas de demonstração** pelo identificador da conta (`IA_CONTAS_DEMONSTRACAO`), com indicadores separados dos
+  operacionais.
+- **Adaptador Ollama** (só teste de contrato com servidor simulado).
+- **Testes:**
+  - conjunto de referência v1 (32 perguntas fictícias);
+  - suíte de red teaming (`npm run test:seguranca`, no CI);
+  - testes de banco da migração.
+
+### Alterado
+
+- O CAR deixa de mostrar o texto livre do modelo e não afirma procedimento que não está na base.
+- As perguntas da Inteligência enviam apelidos no lugar dos nomes dos analistas.
+- Os rótulos da tela não citam mais o provedor ("Respondido com apoio da IA").
+- Regras dos indicadores na versão "4 (Sprint 24)": contas de demonstração ficam fora dos operacionais.
+- `scripts/apresentacao/remover.sql` apaga também o histórico dos procedimentos de exemplo.
+
 ## [1.18.0] - 2026-11-25
 
 Sprint 23: auditoria do RAG. Não exige migração e não muda o comportamento do atendimento.

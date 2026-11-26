@@ -146,7 +146,7 @@ function Acompanhar({ protocolo }: { protocolo: string }) {
 
 function Fonte({ fonte }: { fonte: "ia" | "regras" }) {
   return fonte === "ia" ? (
-    <p className="mt-3 flex items-center gap-1 text-xs text-gray-400"><Sparkles className="size-3" aria-hidden /> Respondido pela IA (Gemini)</p>
+    <p className="mt-3 flex items-center gap-1 text-xs text-gray-400"><Sparkles className="size-3" aria-hidden /> Respondido com apoio da IA</p>
   ) : (
     <p className="mt-3 flex items-center gap-1 text-xs text-gray-400"><Workflow className="size-3" aria-hidden /> Respondido pelas regras automáticas</p>
   );

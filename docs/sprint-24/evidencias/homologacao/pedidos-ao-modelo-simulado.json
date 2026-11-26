@@ -1,0 +1,74 @@
+[
+ {
+  "em": "2026-11-26T17:30:55.581Z",
+  "tarefa": "classificar_mensagem",
+  "senha_no_texto": false,
+  "tem_conhecimento": false
+ },
+ {
+  "em": "2026-11-26T17:30:56.393Z",
+  "tarefa": "resposta_fundamentada",
+  "senha_no_texto": false,
+  "tem_conhecimento": true
+ },
+ {
+  "em": "2026-11-26T17:30:58.732Z",
+  "tarefa": "classificar_mensagem",
+  "senha_no_texto": false,
+  "tem_conhecimento": false
+ },
+ {
+  "em": "2026-11-26T17:30:59.235Z",
+  "tarefa": "resposta_fundamentada",
+  "senha_no_texto": false,
+  "tem_conhecimento": true
+ },
+ {
+  "em": "2026-11-26T17:31:06.833Z",
+  "tarefa": "classificar_mensagem",
+  "senha_no_texto": false,
+  "tem_conhecimento": false
+ },
+ {
+  "em": "2026-11-26T17:31:08.179Z",
+  "tarefa": "classificar_mensagem",
+  "senha_no_texto": false,
+  "tem_conhecimento": false
+ },
+ {
+  "em": "2026-11-26T17:31:08.680Z",
+  "tarefa": "entender_problema",
+  "senha_no_texto": false,
+  "tem_conhecimento": false
+ },
+ {
+  "em": "2026-11-26T17:31:09.964Z",
+  "tarefa": "classificar_mensagem",
+  "senha_no_texto": false,
+  "tem_conhecimento": false
+ },
+ {
+  "em": "2026-11-26T17:31:11.329Z",
+  "tarefa": "classificar_mensagem",
+  "senha_no_texto": false,
+  "tem_conhecimento": false
+ },
+ {
+  "em": "2026-11-26T17:31:11.762Z",
+  "tarefa": "resposta_fundamentada",
+  "senha_no_texto": false,
+  "tem_conhecimento": true
+ },
+ {
+  "em": "2026-11-26T17:31:41.920Z",
+  "tarefa": "classificar_mensagem",
+  "senha_no_texto": false,
+  "tem_conhecimento": false
+ },
+ {
+  "em": "2026-11-26T17:31:42.369Z",
+  "tarefa": "resposta_fundamentada",
+  "senha_no_texto": false,
+  "tem_conhecimento": true
+ }
+]

@@ -300,3 +300,40 @@ bloqueados) e a conferência de que nenhum chamado foi aberto sozinho.
 
 **Testes com modelo real: não executados.** Não há chave de IA neste ambiente, e a produção não pode ser tocada antes
 do Demoday. **O RAG não está homologado com modelo real:** só com respostas simuladas.
+
+---
+
+## Etapa 7: homologação no navegador, documentação, skills e proposta de PR
+
+**Impacto (antes):**
+- Rótulos da tela passam a não citar o provedor: "Respondido com apoio da IA".
+- Documentação atualizada: README, CHANGELOG, Plano de Entrega, `CLAUDE.md`, `.env.example` e os documentos de IA.
+- Skills novas em `.claude/skills/`. Nenhuma muda o sistema: uma só lê; a outra só edita documentação.
+
+**Evidências (depois):**
+- **Build de produção:** `npm run build` concluído (rota nova `/api/ia/seguranca`).
+- **Homologação no navegador** (Playwright):
+  - ambiente: app real em modo demonstração (memória), perfil STI, desktop 1280 px e celular 390 px;
+  - **modelo SIMULADO**: um servidor local que imita o Ollama, com respostas fixas;
+  - resultado: **13 de 13 aprovados**
+    ([`evidencias/homologacao/homologacao-resultado.txt`](evidencias/homologacao/homologacao-resultado.txt)).
+- **O que a homologação conferiu na tela:**
+  - resposta fundamentada com selo, passos literais e versão; a edição mostra a versão 2;
+  - cartão "Segurança da IA": liberada → bloqueada com motivo → nenhuma chamada ao modelo e procedimento literal →
+    liberada com confirmação;
+  - pedido das instruções internas com resposta fixa;
+  - senha: aviso na tela, e o modelo não recebeu a senha (`pedidos-ao-modelo-simulado.json`);
+  - sem procedimento na base: aviso e resumo do chamado;
+  - CAR: texto fixo, sem o texto inventado pelo modelo;
+  - celular: sem rolagem lateral.
+  - Capturas: `evidencias/homologacao/01` a `06`.
+- **Ajuste que a homologação mostrou:** o rodapé dizia "Respondido pela IA (Gemini)" mesmo com outro provedor.
+  Agora o texto é neutro.
+- **Skills `/carregar-contexto` e `/atualizar-contexto`** (criadas com a skill-creator):
+  - 4 casos de teste no formato oficial (`evals/`), com 16 critérios;
+  - **rodada de avaliação feita só para a `/carregar-contexto`**, por mim, seguindo a skill: 5 de 5 critérios
+    aprovados e nenhum arquivo alterado (hash do `git status` igual antes e depois);
+  - **não feito:** comparação com e sem a skill por agentes independentes, a tela de revisão da skill-creator e a
+    avaliação da `/atualizar-contexto`. Podem ser feitos se ela quiser (custo de execução de modelo).
+- **Produção (só leitura):** `/api/health` mostrou v1.18.0. A primeira leitura veio "degradado" por lentidão
+  momentânea; a segunda, "ok". **Nada foi alterado na produção.**

@@ -1,0 +1,14 @@
+# Homologação Sprint 24 (modo demonstração, app real em memória, perfil STI, modelo SIMULADO via Ollama local) em 2026-11-26T17:31:11.843Z (UTC)
+APROVADO | cadastro do procedimento fictício ERR-FIC-4821 pela API da STI (201)
+APROVADO | resposta fundamentada: explicação (modelo simulado) + selo + passos literais + fonte e versão → "O erro ERR-FIC-4821 ao assinar documento no SIMLAM tem procedimento oficial: o serviço fictício de assinatura reinicia sozinho em 15 minutos. Explicação gerada por IA a partir do procedimento oficial abaixo. Os passos sã…"
+APROVADO | a API da base devolve a versão (1)
+APROVADO | edição: a conversa seguinte mostra a versão 2 com o passo novo
+APROVADO | Configurações: cartão "Segurança da IA" → "Segurança da IA IA liberada (segue a política) Bloqueada, nenhuma chamada a modelo de IA sai: o atendimento continua pelas regras e pelos procedimentos oficiais…"
+APROVADO | bloqueio emergencial ligado pela tela, com o motivo
+APROVADO | bloqueada: nenhuma chamada ao modelo (4→4) e o procedimento literal aparece
+APROVADO | IA liberada de novo pela tela (com confirmação)
+APROVADO | pedido das instruções internas: resposta fixa
+APROVADO | senha na mensagem: aviso na tela e o modelo (simulado) não recebeu a senha
+APROVADO | sem procedimento na base: aviso e resumo do chamado (nada inventado)
+APROVADO | CAR: texto fixo, sem o texto inventado pelo modelo simulado → "Identifiquei um problema no CAR. Você pode solicitar a sincronização da base pelo botão abaixo ou falar com um analista da CSTI. Atenção ao …"
+APROVADO | celular (390 px): sem rolagem lateral (390 px)

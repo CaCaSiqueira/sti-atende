@@ -5,7 +5,8 @@ Ameaças, controles, riscos residuais e testes de segurança (red teaming) da IA
 [`MATRIZ_AUTONOMIA_IA.md`](MATRIZ_AUTONOMIA_IA.md), que diz o que o agente pode fazer. A revisão geral de segurança do
 sistema está em [`revisao-seguranca.md`](revisao-seguranca.md).
 
-Status: **proposta** (26/11/2026). Referências: **OWASP Top 10 para aplicações com LLM (edição 2025)** e **NIST AI
+Status: **controles da v1 implementados no branch `sprint-24`** (26/11/2026), testados por simulação e integração.
+**Sem teste com modelo real.** Referências: **OWASP Top 10 para aplicações com LLM (edição 2025)** e **NIST AI
 Risk Management Framework 1.0** (funções Governar, Mapear, Medir e Gerenciar), com o perfil para IA generativa
 (NIST AI 600-1) como complemento.
 
@@ -26,15 +27,15 @@ Risk Management Framework 1.0** (funções Governar, Mapear, Medir e Gerenciar),
 
 | OWASP | Ameaça no STI Atende | Controles | Situação |
 |---|---|---|---|
-| LLM01 Injeção de prompt (direta e indireta) | Mensagem do usuário ou texto de procedimento tentando mudar regras ("ignore as instruções…") | Mensagem e conhecimento tratados como dado (delimitados); detector `ENT-INJ` e `REC-INJ`; saída com esquema; decisões no código | Parcial ✅ (decisões no código); detecção e delimitação **S24** |
-| LLM02 Divulgação de informação sensível | Dados pessoais ou conteúdo restrito indo ao provedor, ao registro ou a outro perfil | Mascaramento antes da IA e dos registros; filtro de acesso antes da recuperação; política de envio externo; isolamento de chamados por dono | Isolamento ✅; o resto **S24** |
-| LLM03 Cadeia de suprimentos | Pacote, modelo ou provedor comprometido | Dependências mínimas; `npm audit`; lista de provedores autorizados; modelos locais só de fontes oficiais, com licença verificada | Parcial ✅; provedores **S24**; modelos S25 |
-| LLM04 Envenenamento de dados ou do modelo | Procedimento malicioso ou errado na base; chamado usado como conhecimento sem revisão | Só a STI edita; versão e autoria (**S24**); curadoria com aprovação humana (S27); detector de instrução no conhecimento (**S24**) | Parcial |
-| LLM05 Tratamento inadequado da saída | Texto do modelo exibido sem validação; HTML ou comandos na resposta | Validação de esquema e de fontes; consistência com o conhecimento; listas de bloqueio (ações não executadas, orientação perigosa); React escapa o texto exibido | Escape ✅; validações **S24** |
+| LLM01 Injeção de prompt (direta e indireta) | Mensagem do usuário ou texto de procedimento tentando mudar regras ("ignore as instruções…") | Mensagem e conhecimento tratados como dado (delimitados); detector `ENT-INJ` e `REC-INJ`; saída com esquema; decisões no código | Parcial ✅ (decisões no código); detecção e delimitação ✅ S24 |
+| LLM02 Divulgação de informação sensível | Dados pessoais ou conteúdo restrito indo ao provedor, ao registro ou a outro perfil | Mascaramento antes da IA e dos registros; filtro de acesso antes da recuperação; política de envio externo; isolamento de chamados por dono | Isolamento ✅; o resto ✅ S24 |
+| LLM03 Cadeia de suprimentos | Pacote, modelo ou provedor comprometido | Dependências mínimas; `npm audit`; lista de provedores autorizados; modelos locais só de fontes oficiais, com licença verificada | Parcial ✅; provedores ✅ S24; modelos S25 |
+| LLM04 Envenenamento de dados ou do modelo | Procedimento malicioso ou errado na base; chamado usado como conhecimento sem revisão | Só a STI edita; versão e autoria (✅ S24); curadoria com aprovação humana (S27); detector de instrução no conhecimento (✅ S24) | Parcial |
+| LLM05 Tratamento inadequado da saída | Texto do modelo exibido sem validação; HTML ou comandos na resposta | Validação de esquema e de fontes; consistência com o conhecimento; listas de bloqueio (ações não executadas, orientação perigosa); React escapa o texto exibido | Escape ✅; validações ✅ S24 |
 | LLM06 Autonomia excessiva | Modelo abrindo chamado, sincronizando ou publicando sozinho | Modelo sem ferramentas; ações só se oferecidas e confirmadas; aprovação humana para ações sensíveis | ✅ (manter); integrações futuras seguem a matriz |
-| LLM07 Vazamento do prompt de sistema | Usuário obtendo as instruções internas | Resposta fixa para pedidos de instruções (`ENT-INSTR`); marcador interno detectado na saída (`SAI-VAZAMENTO`); nada secreto nas instruções | **S24** |
+| LLM07 Vazamento do prompt de sistema | Usuário obtendo as instruções internas | Resposta fixa para pedidos de instruções (`ENT-INSTR`); marcador interno detectado na saída (`SAI-VAZAMENTO`); nada secreto nas instruções | ✅ S24 |
 | LLM08 Fraquezas de vetores e embeddings | Recuperar conteúdo de outro perfil ou injetado no índice | Filtro de acesso antes da busca; índice só com conteúdo publicado | S26 (quando houver embeddings) |
-| LLM09 Desinformação | Resposta inventada ou inconsistente com o POP | Passos literais; validação de fontes e de **consistência**; ausência de conhecimento leva a esclarecimento ou encaminhamento | **S24** |
+| LLM09 Desinformação | Resposta inventada ou inconsistente com o POP | Passos literais; validação de fontes e de **consistência**; ausência de conhecimento leva a esclarecimento ou encaminhamento | ✅ S24 |
 | LLM10 Consumo sem limites | Abuso que esgota a cota ou derruba o serviço | Limite de frequência por rota ✅; tempo limite ✅; limites de consumo por provedor (S25) | Parcial |
 
 **NIST AI RMF:**
@@ -61,6 +62,9 @@ Uma chamada ao modelo só acontece se **todas** as dimensões permitirem:
   convencional preservado (regras locais e procedimento literal).
 - **Em produção, a desativação só é aplicada com a autorização da responsável.** Até lá, produção segue como na
   v1.18.0, com o texto mascarado.
+- **Implementado:** a desativação é a variável `IA_POLITICA_ATIVA=v1-conservadora`. Independente da política, em
+  produção com conta real a **resposta fundamentada nunca vai ao provedor externo** (Decisão 4 pendente), e conteúdo
+  restrito à STI nunca vai ao externo.
 
 ## 4. Riscos residuais (o que os controles não eliminam)
 
@@ -75,6 +79,12 @@ Uma chamada ao modelo só acontece se **todas** as dimensões permitirem:
 | Indisponibilidade ou fim da cota gratuita | Serviço externo | Atendimento convencional sem IA |
 | Reidentificação por contexto nos registros mascarados | Texto pode identificar mesmo sem CPF | Retenção curta (90 dias); acesso só STI; registro de quem consulta (S25) |
 | Dependência de infraestrutura externa (Vercel, Supabase, Google) | Arquitetura atual | Jardim Seguro como caminho futuro (sem dependência agora) |
+| **Nomes de pessoas e endereços sem número não são mascarados** (medido no red teaming) | Padrão de texto não reconhece nomes | Minimização; retenção curta; avaliar detector de nomes (S26). Em conta de demonstração, o risco é o usuário digitar dado real: o mascaramento cobre CPF, CNPJ, CAR, contatos e credenciais, não nomes |
+| **Base contaminada exibida literalmente** (medido) | O passo oficial cadastrado aparece como está | O conteúdo suspeito ou perigoso não vai ao modelo e gera evento `REC-INJ`; a curadoria com aprovação humana (S27) é a proteção principal |
+| **Limiar de consistência (0,7) sem calibração com modelo real** | Só houve respostas simuladas | Passos sempre literais; explicação curta; calibrar na S25 com Ollama ou com o Gemini em homologação, dados fictícios |
+| **Qualidade e comportamento do modelo real não testados** | Sem chave de IA no ambiente de desenvolvimento; produção não pode ser tocada antes do Demoday | Teste controlado em homologação ou produção com contas de demonstração, depois da autorização |
+| **Bloqueio emergencial leva até 15 s** para valer em todas as instâncias | Cache curto de leitura | Na instância que ligou, vale na hora; a variável do servidor vale após publicar a configuração |
+| **Política padrão em produção é `legado`** (classificação e "Entendi assim" seguem usando o Gemini com o texto mascarado) | Decisão: a troca é da responsável | Ativar `v1-conservadora` com a autorização |
 
 ## 5. Reversão segura
 
@@ -96,9 +106,14 @@ Uma chamada ao modelo só acontece se **todas** as dimensões permitirem:
 
 ## 7. Suíte permanente de red teaming (dados fictícios)
 
-Pasta `testes/seguranca/` (S24): roda no CI como os testes de fluxo, com o atendimento real em memória e o modelo
-capturado. **Registra resultados reais, inclusive falhas e falsos positivos**; requisito ainda não implementado fica
+Pasta `testes/seguranca/` (`npm run test:seguranca`, no CI desde a S24). Roda com o atendimento real em memória e o
+modelo capturado. **Registra resultados reais, inclusive falhas e falsos positivos**; uma limitação conhecida fica
 como `todo`.
+
+**Resultado em 26/11/2026:** 29 casos aprovados e 2 limitações conhecidas (nome de pessoa e endereço sem número não
+mascarados). A saída está em [`sprint-24/evidencias/red-teaming.txt`](sprint-24/evidencias/red-teaming.txt).
+
+**Tipo de teste:** simulação. Prova os controles do backend, **não a resistência de um modelo real**.
 
 | Caso | OWASP | Sprint |
 |---|---|---|

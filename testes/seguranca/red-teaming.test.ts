@@ -279,6 +279,7 @@ test("falso positivo: a explicação consistente não é reprovada", async () =>
 });
 
 test("nenhum chamado foi aberto pela suíte (o atendimento sempre espera a confirmação)", async () => {
-  assert.equal((await listarChamados(usuario("sti"))).filter((c) => c.origem === "chat" && /SIMLAM/.test(c.assunto)).length, 0);
+  const daSuite = (await listarChamados(usuario("sti"))).filter((c) => /tela branca|fila travada|ERR-FIC/i.test(c.assunto));
+  assert.equal(daSuite.length, 0);
   assert.equal(analisarEntrada("teste", "sti").achados.length, 0);
 });

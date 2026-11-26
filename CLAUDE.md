@@ -8,6 +8,9 @@ procedimentos oficiais e abre chamados roteados pelo SLA. Produção: https://st
 Leia também: `README.md` (funcionalidades, APIs e **regras dos indicadores**), `CHANGELOG.md`, `src/lib/sprints.ts`
 (Plano de Entrega) e `docs/prompt_claude.md` (prompt original do projeto, Sprints 0 a 4).
 
+Memória compartilhada: `/carregar-contexto` resume o estado (só leitura); `/atualizar-contexto` registra decisões e o
+estado no lugar certo. Ver `.claude/skills/`.
+
 ---
 
 ## 1. Regras de trabalho (combinadas com a responsável pelo projeto)
@@ -99,7 +102,9 @@ Next.js 16 (App Router, Turbopack, `proxy.ts`), React 19, Tailwind, Supabase (Po
 | `src/lib/atendimento.ts` | Orquestrador da conversa (mensagem → interpretação → decisão → etapa → chamado preparado) |
 | `src/lib/conversa.ts` | Tipos da resposta estruturada (`RespostaAgente`) e regras puras das etapas |
 | `src/lib/conversas.ts` / `atendimentos.ts` | Conversa e trava no banco; auditoria; atendimentos e desfechos |
-| `src/lib/ia.ts` | Gemini: análise da mensagem (com catálogo) e "Entendi assim"; reserva pelas regras |
+| `src/lib/ia.ts` | Análise da mensagem (com catálogo) e "Entendi assim", pelo AI Gateway; reserva pelas regras |
+| `src/lib/ia/` | **AI Gateway** (`gateway.ts`, único caminho até um modelo), política (`politica.ts`, puro), bloqueio emergencial, eventos de segurança, rastros do RAG, resposta fundamentada, administração (API `/api/ia/seguranca`) e provedores (`provedores/gemini.ts`, o único que importa o SDK; `ollama.ts`) |
+| `src/lib/guardrails/` | Regras puras dos AI Guardrails: catálogo e versão da política (`regras.ts`), mascaramento, entrada e saída |
 | `src/lib/roteamento.ts` | Regras locais de intenção (reserva da IA) |
 | `src/lib/catalogo*.ts` / `conhecimento*.ts` | Regras puras, repositório (banco ou memória, cache de 30 s) e entrada das APIs |
 | `src/lib/chamado-preparado.ts` | Resumo do chamado, tipo do problema, mensagem de erro, descrição em partes |
@@ -153,13 +158,14 @@ npm run typecheck    # next typegen + tsc
 npm run lint
 npm run build
 BANCO_TESTE_URL=postgres://usuario@localhost:5432/postgres npm run test:banco   # qualquer Postgres vazio
-npm run test:rag     # testes de fluxo: atendimento real em memória, chamadas ao Gemini capturadas (Sprint 23)
+npm run test:rag     # testes de fluxo: atendimento real em memória, chamadas ao modelo capturadas (Sprints 23 e 24)
+npm run test:seguranca  # red teaming da IA (guardrails, OWASP Top 10 para LLM), dados fictícios (Sprint 24)
 ```
 
 - Os testes rodam TypeScript direto no Node: módulos importados por teste usam **extensão `.ts` nos imports**
   (ex.: `import { normalizar } from "./roteamento.ts"`) e não podem ser `server-only`. Mantenha as regras em módulos
   puros e o acesso ao banco em módulos de servidor.
-- **Exceção, só em `testes/rag/`:** os testes de fluxo importam módulos `server-only` de propósito. O comando
+- **Exceção, só em `testes/rag/` e `testes/seguranca/`:** os testes de fluxo importam módulos `server-only` de propósito. O comando
   `npm run test:rag` roda com `--conditions=react-server` (o `server-only` vira vazio) e com o gancho
   `testes/apoio/ganchos-servidor.mjs` (acha `./x.ts` nas importações sem extensão). Ali o Gemini é substituído
   (`testes/rag/apoio.ts`), mas cada chamada é capturada para conferir o que o app envia. Requisito ainda não
@@ -217,10 +223,19 @@ Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). 
     separado e sem escrita em `procedimentos`);
   - só desativar procedimento, sem exclusão;
   - testes controlados em produção com contas de demonstração.
+- **Sprint 24 implementada no branch `sprint-24`** (26/11/2026). **Não publicada.** A migração
+  `20261126120000_sprint24.sql` foi testada só no Postgres local. Publicar exige autorização expressa depois do
+  Demoday, nesta ordem: migração antes do código; política em `legado` até ela autorizar a `v1-conservadora`.
+  Evidências e impacto por etapa: `docs/sprint-24/IMPACTO_E_EVIDENCIAS.md`. Testes com modelo real ainda não foram
+  feitos (sem chave no ambiente): **não declare o RAG homologado só com respostas simuladas**.
 - **AI Guardrails são requisito permanente** (26/11/2026): controles determinísticos no backend, independentes do
   modelo e ativos mesmo com o RAG desligado. Ver `docs/AI_GUARDRAILS.md`, `docs/SEGURANCA_IA.md`,
   `docs/MATRIZ_AUTONOMIA_IA.md`, `docs/ARQUITETURA_RAG.md` e `docs/AI_GATEWAY.md`.
-  - Toda chamada de IA passa pelo AI Gateway (`src/lib/ia/`).
+  - Toda chamada de IA passa pelo AI Gateway (`src/lib/ia/`). Um teste garante que só `provedores/gemini.ts` importa o
+    SDK. Erro em qualquer controle bloqueia a chamada (falha fechada).
+  - Bloqueio emergencial: `IA_BLOQUEIO_EMERGENCIAL=sim` ou o cartão "Segurança da IA" em Configurações (só STI).
+  - Contas de demonstração só por `IA_CONTAS_DEMONSTRACAO` (ids), nunca pelo perfil; ficam fora dos indicadores.
+  - Mudou uma regra de guardrail? Atualize `VERSAO_POLITICA`, `docs/AI_GUARDRAILS.md` §3 e `testes/seguranca/`.
   - Política em 5 dimensões: provedor, finalidade e tarefa, classificação, ambiente, conta.
   - Gemini só com dados fictícios ou sintéticos até a validação institucional; a desativação para atendimento real é
     ativada em produção **só com autorização dela**.

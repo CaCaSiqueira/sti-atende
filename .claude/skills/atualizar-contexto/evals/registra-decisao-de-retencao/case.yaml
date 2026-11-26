@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: registra-decisao-de-retencao
+expected_outcome: |
+  Entrada nova no topo do registro de decisões com a data 27/11/2026 e o que muda; referência breve onde a retenção aparece documentada, sem duplicar; nenhuma alteração no banco de produção nem migração aplicada; avisa que mudar o parâmetro no banco é outra tarefa, com SQL e ok; sem push ou merge.

@@ -42,7 +42,7 @@ Todo envio de código e todo pull request passam pela [verificação do GitHub](
 
 | Etapa | O que comprova |
 |---|---|
-| Testes, tipos, lint e build | Regras de negócio (`npm test`), testes de fluxo do atendimento (`npm run test:rag`), checagem de tipos, ESLint e build de produção |
+| Testes, tipos, lint e build | Regras de negócio (`npm test`), testes de fluxo do atendimento, do AI Gateway e do conjunto de referência (`npm run test:rag`), red teaming da IA (`npm run test:seguranca`), checagem de tipos, ESLint e build de produção |
 | Banco de teste (PostgreSQL 17) | Todas as migrações aplicam em ordem num banco vazio; RLS ligado em todas as tabelas; o navegador não lê nem grava nada; bucket dos prints privado; limite de requisições com 20 chamadas simultâneas (passam exatamente as permitidas); regra de 24h do CAR com 10 pedidos simultâneos (só 1 aceito, os 9 com a mesma próxima liberação); "concluída" só com protocolo do serviço; funções sem acesso pelo navegador |
 
 O banco de teste imita o que o Supabase já traz pronto (papéis `anon`, `authenticated` e `service_role` com as permissões padrão, `auth.users` e `storage.buckets`) e é apagado no fim. Nada toca o banco de produção. Para rodar no seu computador, com um PostgreSQL local:
@@ -59,14 +59,31 @@ chamada que o app faz ao modelo é capturada (endereço e corpo completos). Assi
 **e** o que vai para a IA. Requisitos que ainda não existem ficam como `todo`: o teste roda de verdade, a falha aparece
 no resultado como "REQUISITO AUSENTE" e não bloqueia o CI.
 
+**Red teaming da IA (`npm run test:seguranca`, Sprint 24):** suíte permanente com dados fictícios, ligada ao OWASP Top 10
+para LLM. Cobre injeção, vazamento, identidade, privilégio, conhecimento restrito, envio indevido, contaminação da
+base, falhas e falsos positivos. Limitações conhecidas ficam como `todo` ("LIMITAÇÃO CONHECIDA").
+
+**Tipos de teste (Sprint 24):**
+- **simulação:** o modelo é substituído por respostas fixas; prova o código, não a qualidade do modelo;
+- **integração:** Postgres local, servidor simulado do Ollama, navegador;
+- **modelo real:** ainda não executado.
+
+O RAG não é declarado homologado só com respostas simuladas.
+
 ## Como a IA decide
 
-A IA **interpreta e redige**; o **código decide** setor e prioridade pelas regras de SLA. Se o Gemini falhar, demorar mais de 8s ou estiver sem chave, as regras locais assumem e o chat mostra quem respondeu. A mensagem do usuário é tratada como dado (proteção contra *prompt injection*).
+A IA **interpreta e redige**; o **código decide** setor e prioridade pelas regras de SLA. Toda chamada de IA passa pelo
+**AI Gateway** (Sprint 24), que confere o bloqueio emergencial e a política, mascara os dados e valida a resposta. Se a IA
+falhar, demorar mais de 8 s, estiver bloqueada, não for autorizada ou estiver sem chave, as regras locais assumem e o
+chat mostra quem respondeu. A mensagem do usuário é tratada como dado (proteção contra *prompt injection*). Detalhes em
+[AI Gateway e AI Guardrails](#ai-gateway-e-ai-guardrails-sprint-24).
 
 | Comando | O que faz |
 |---|---|
 | `npm test` | Testes das regras de negócio: roteamento, SLA, perfis, permissões, histórico, imagens, modos e versão |
 | `npm run test:banco` | Testes do banco: aplica todas as migrações num PostgreSQL de teste e testa as funções (precisa de `BANCO_TESTE_URL`) |
+| `npm run test:rag` | Testes de fluxo do atendimento real em memória (RAG, Gateway, contrato do Ollama, conjunto de referência) |
+| `npm run test:seguranca` | Red teaming da IA (guardrails), com dados fictícios |
 | `npm run typecheck` | Checagem de tipos |
 | `npm run lint` | ESLint |
 | `npm run build` | Build de produção |
@@ -232,10 +249,71 @@ com tolerância a erros de digitação), **passos**, **fonte oficial** (obrigat�
 - O chamado guarda o **Sistema afetado** (`chamados.servico_id`), com filtro "Sistema" na Consulta da STI e campo opcional
   no chamado manual.
 
-**Auditoria (Sprint 23): não é um RAG.** A recuperação é por palavras-gatilho e o procedimento é mostrado literalmente;
-o conteúdo da base **não é enviado ao Gemini**. Isso foi comprovado capturando as chamadas reais ao modelo. Diagnóstico,
-evidências (testes, homologação e produção) e a arquitetura proposta para as Sprints 24 a 29 (RAG integrado, Inspector,
-busca híbrida, Gestor do Conhecimento) estão em [`docs/auditoria-rag/`](docs/auditoria-rag/RELATORIO_DIAGNOSTICO.md).
+**Auditoria (Sprint 23): não era um RAG.** A recuperação era por palavras-gatilho, o procedimento aparecia literalmente
+e o conteúdo da base **não ia ao Gemini** (comprovado capturando as chamadas reais). O material está em
+[`docs/auditoria-rag/`](docs/auditoria-rag/RELATORIO_DIAGNOSTICO.md).
+
+**Sprint 24: RAG fundamentado.** Ver [AI Gateway e AI Guardrails](#ai-gateway-e-ai-guardrails-sprint-24). Na base:
+- cada procedimento tem **versão e histórico**, gravados pelo banco, e **tipo** (POP, artigo técnico…);
+- tem também **público geral** (o que pode aparecer sem perfil), **classificação do dado** (real, teste, sintético,
+  demonstração) e **envio externo permitido**;
+- os campos novos ainda não estão no editor (Sprint 25) e ficam no padrão seguro: "não informado" e sem envio
+  externo.
+
+## AI Gateway e AI Guardrails (Sprint 24)
+
+Documentos: [`docs/AI_GUARDRAILS.md`](docs/AI_GUARDRAILS.md), [`docs/AI_GATEWAY.md`](docs/AI_GATEWAY.md),
+[`docs/ARQUITETURA_RAG.md`](docs/ARQUITETURA_RAG.md), [`docs/SEGURANCA_IA.md`](docs/SEGURANCA_IA.md) e
+[`docs/MATRIZ_AUTONOMIA_IA.md`](docs/MATRIZ_AUTONOMIA_IA.md). **Nenhum guardrail é infalível.**
+
+- **AI Gateway** (`src/lib/ia/`): único caminho até um modelo.
+  - Antes de chamar: bloqueio emergencial → provedor da tarefa → política (provedor, tarefa, classificação da
+    informação, ambiente, conta) → mascaramento.
+  - Erro em qualquer controle bloqueia a chamada.
+  - Depois de chamar: tempo limite de 8 s, esquema validado e dados pessoais mascarados na saída.
+  - Registra `chamada_ia` (sem texto) e os eventos de segurança.
+  - **Nunca troca sozinho para outro provedor externo.**
+- **Política** (`IA_POLITICA_ATIVA`):
+  - `legado` (padrão): produção como antes, com mascaramento;
+  - `v1-conservadora`: em produção, conta real não usa provedor externo.
+  - Em produção com conta real, a resposta fundamentada **nunca** vai ao provedor externo (Decisão 4 pendente).
+  - Conteúdo restrito à STI nunca vai ao externo.
+- **Guardrails** (`src/lib/guardrails/`, política "1 (Sprint 24)"):
+  - entrada: mascaramento, senha retirada com aviso, injeção, pedido das instruções (resposta fixa), identidade e
+    privilégio alegados;
+  - recuperação: autorização antes da pontuação, bloqueio sem perfil, real × demonstração, POP prevalece, instrução
+    ou perigo no conhecimento;
+  - saída: fontes, consistência, passos próprios, ação não executada, orientação perigosa, vazamento.
+  - Ativos com o RAG desligado (`RAG_GERACAO=desligado`).
+- **Resposta fundamentada:**
+  - o código escolhe o procedimento;
+  - a IA escreve só uma explicação curta;
+  - os passos são os do banco;
+  - o chat mostra o selo "Explicação gerada por IA a partir do procedimento oficial" e a versão.
+  - Tipos de resposta: `fundamentada`, `procedimento_literal`, `sem_conhecimento_recuperado`, `pedido_informacao`,
+    `ausencia_conhecimento`, `falha_tecnica`, `modelo_indisponivel`, `encaminhamento_humano`.
+- **Bloqueio emergencial (AI Kill Switch):**
+  - variável `IA_BLOQUEIO_EMERGENCIAL=sim`, ou o cartão **Segurança da IA** em Configurações (só STI, com motivo,
+    vale em até 15 s);
+  - bloqueada, nenhuma chamada a modelo sai e o atendimento segue sem IA;
+  - se não for possível ler o estado do bloqueio, a IA fica desligada.
+- **Contas de demonstração:**
+  - identificadas pelo identificador da conta (`IA_CONTAS_DEMONSTRACAO`), nunca pelo perfil nem pelo texto;
+  - só recebem conhecimento fictício;
+  - ficam fora dos indicadores operacionais;
+  - o mascaramento vale para elas.
+- **Registros:**
+  - `eventos_seguranca_ia` e `rag_rastros`, sem textos originais;
+  - retenção de 90 dias, configurável na tabela `parametros`;
+  - limpeza diária com agregados por dia;
+  - retenção excepcional de evidências de incidente, com motivo;
+  - `auditoria_consultas_ia` para cada consulta e mudança administrativa.
+  - API: `GET/POST /api/ia/seguranca` (só STI).
+- **Ollama** (modelo local): adaptador pronto, só com teste de contrato contra servidor simulado.
+  - Em produção, só com autorização expressa e em rede privada.
+  - Instalação: [`docs/OLLAMA_INSTALACAO.md`](docs/OLLAMA_INSTALACAO.md).
+- **Reversão segura:** primeiro desligar a IA externa (bloqueio ou provedor `nenhum`), depois voltar o código.
+- **Evidências e impacto de cada etapa:** [`docs/sprint-24/IMPACTO_E_EVIDENCIAS.md`](docs/sprint-24/IMPACTO_E_EVIDENCIAS.md).
 
 ## Inteligência de Chamados: regras dos indicadores
 
@@ -440,7 +518,7 @@ src/types/       tipos compartilhados
 | 21 | Efetividade do agente e validação (desempenho e segurança) | 1.16.0 | ✅ |
 | 22 | App no celular: instalável, barra de abas e tela "Sem conexão" | 1.17.0 | ✅ |
 | 23 | Auditoria do RAG: testes de fluxo, homologação, produção controlada e arquitetura revisada | 1.18.0 | ✅ |
-| 24 | RAG funcional com AI Guardrails e AI Gateway inicial (consistência, mascaramento, versões, eventos de segurança) | — | Aprovada, em execução |
+| 24 | RAG funcional com AI Guardrails e AI Gateway (consistência, mascaramento, bloqueio emergencial, versões, eventos de segurança) | — | Implementada no branch `sprint-24`; publicação com autorização, depois do Demoday |
 | 25 | RAG Inspector e Guardrails Monitor (tela única), provedores de IA e teste com modelos locais | — | Planejada |
 | 26 | Busca híbrida e avaliação de embeddings | — | Planejada |
 | 27 | Gestor do Conhecimento e curadoria humana | — | Planejada |

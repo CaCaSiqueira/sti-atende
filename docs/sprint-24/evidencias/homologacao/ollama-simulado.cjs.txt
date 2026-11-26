@@ -1,0 +1,22 @@
+// Servidor SIMULADO do Ollama para a homologação no navegador (Sprint 24). Responde JSON fixo conforme a tarefa
+// (pelo esquema pedido). NÃO é um modelo: serve para ver o fluxo e a tela. Registra os pedidos para conferência.
+const http = require('http');
+const fs = require('fs');
+const LOG = process.argv[2];
+http.createServer((req, res) => {
+  let corpo = '';
+  req.on('data', (c) => (corpo += c));
+  req.on('end', () => {
+    const j = JSON.parse(corpo || '{}');
+    const props = Object.keys(j.format?.properties ?? {});
+    const usuario = j.messages?.[1]?.content ?? '';
+    fs.appendFileSync(LOG, JSON.stringify({ em: new Date().toISOString(), url: req.url, props, usuario }) + '\n');
+    let c;
+    if (props.includes('explicacao')) c = { explicacao: 'O erro ERR-FIC-4821 ao assinar documento no SIMLAM tem procedimento oficial: o serviço fictício de assinatura reinicia sozinho em 15 minutos.', fontes: ['F1'], suficiente: true };
+    else if (props.includes('entendimento')) c = { tipo: 'erro', entendimento: 'Erro ao usar o SIMLAM (simulado).' };
+    else if (/\bCAR\b/.test(usuario)) c = { intencao: 'pop_car', servico: 'car', assunto: 'CAR não sincroniza', resposta: 'Existe um procedimento padrão. Passo 1: reinstale o Java.' };
+    else c = { intencao: 'sistemas', servico: 'simlam', assunto: usuario.slice(0, 60), resposta: 'Entendi.' };
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ model: 'modelo-simulado', message: { role: 'assistant', content: JSON.stringify(c) }, done: true }));
+  });
+}).listen(11500, '127.0.0.1', () => console.log('ollama simulado na porta 11500'));

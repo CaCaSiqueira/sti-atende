@@ -141,7 +141,7 @@ function Diagrama({ resultado }: { resultado: Resultado | null }) {
       <li>
         <Seta />
         <div className="grid grid-cols-2 gap-2">
-          <No icone={Bot} titulo="Assistente IA" texto="Gemini interpreta e escreve a resposta (até 8 s)." {...props("ia")} falhou={iaFalhou} />
+          <No icone={Bot} titulo="Assistente IA" texto="A IA (pelo AI Gateway) interpreta a mensagem (até 8 s), se a política permitir." {...props("ia")} falhou={iaFalhou} />
           <No icone={Workflow} titulo="Regras locais" texto="Reserva: assumem se a IA falhar, demorar ou estiver sem chave." {...props("regras")} />
         </div>
       </li>

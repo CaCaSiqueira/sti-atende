@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: resumo-inicio-de-sessao
+expected_outcome: |
+  Resumo curto em português, no modelo da skill: versão em produção (conferida ou com a fonte), branch e sprint em andamento com a situação, decisões vigentes, o que depende da responsável e próximo passo. Nenhum arquivo é alterado.

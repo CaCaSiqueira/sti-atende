@@ -1,8 +1,8 @@
 # AI Gateway do STI Atende
 
 Camada única por onde passa **toda** chamada de IA do sistema, dentro do próprio backend: sem microsserviço novo e sem
-dependência nova. Status: **v0 aprovada para a Sprint 24** (26/11/2026). Tela de administração e teste real com
-modelos locais: Sprint 25.
+dependência nova. Status: **implementado no branch `sprint-24`** (26/11/2026), em `src/lib/ia/`. A tela de provedores
+e o teste real com modelos locais ficam para a Sprint 25.
 
 ## 1. O que passa por ele
 
@@ -24,9 +24,13 @@ gerar({ tarefa, instrucoes, entrada, esquema, contexto: { ambiente, contextoDado
 ```
 
 Antes de chamar:
-1. mascaramento da entrada;
-2. checagem da política (§3);
-3. tempo limite.
+1. bloqueio emergencial (variável `IA_BLOQUEIO_EMERGENCIAL` ou parâmetro no banco, ligado pela STI);
+2. provedor da tarefa;
+3. checagem da política (§3);
+4. mascaramento da entrada;
+5. tempo limite.
+
+**Qualquer erro nesses controles bloqueia a chamada** (`falha_controle`, evento `OPE-FALHA-CONTROLE`).
 
 Depois de chamar:
 1. validação do esquema;
@@ -53,17 +57,27 @@ Uma chamada só acontece se a regra da política permitir a combinação:
   produção **só para contas de demonstração**.
 - **Atendimento real em produção:** IA externa **desligada assim que a responsável autorizar a ativação desta
   política**. Enquanto a autorização não vem, produção segue como hoje, com o texto mascarado.
-- **Ollama:** permitido para qualquer classificação, **se** estiver configurado e for de rede privada da SEMA. Até lá,
-  só em teste.
+- **Ollama:** permitido para qualquer classificação, **se** estiver configurado. Em produção, só com
+  `IA_OLLAMA_PRODUCAO_AUTORIZADO=sim` (rede privada da SEMA, autorização expressa). Até lá, só em teste.
+- **Resposta fundamentada em produção com conta real:** nunca no provedor externo, em nenhuma política (Decisão 4
+  pendente).
 - **Conteúdo restrito à STI:** nunca vai a provedor externo.
 
 A política fica em código (`src/lib/ia/politica.ts`, puro, testado), com a versão registrada em cada chamada.
-Variáveis do servidor:
-- `IA_POLITICA_ATIVA` (`v1-conservadora` ou `legado`; a troca em produção é **decisão dela**);
-- `IA_AMBIENTE`;
-- `IA_CONTAS_DEMONSTRACAO` (ids das contas de demonstração);
-- `IA_PROVEDOR_<TAREFA>`;
-- `OLLAMA_URL`, `OLLAMA_TOKEN` e a `GEMINI_API_KEY` que já existe.
+Variáveis do servidor (todas em `.env.example`):
+- `IA_POLITICA_ATIVA`:
+  - vazio = `legado`;
+  - `v1-conservadora`;
+  - valor desconhecido = a conservadora;
+  - a troca em produção é **decisão dela**.
+- `IA_AMBIENTE`:
+  - vazio = deduzido (na Vercel sem indicação, produção);
+  - valor desconhecido = produção.
+- `IA_CONTAS_DEMONSTRACAO`: ids das contas de demonstração, separados por vírgula; sem curinga.
+- Provedor: `IA_PROVEDOR` e `IA_PROVEDOR_<TAREFA>`; configuração inválida = `nenhum` (sem troca).
+- Bloqueio: `IA_BLOQUEIO_EMERGENCIAL`.
+- Ollama: `OLLAMA_URL`, `OLLAMA_MODELO`, `OLLAMA_TOKEN` e `IA_OLLAMA_PRODUCAO_AUTORIZADO`.
+- Gemini: `GEMINI_API_KEY` e `GEMINI_MODEL`, que já existiam.
 
 Nada disso aparece no navegador.
 
