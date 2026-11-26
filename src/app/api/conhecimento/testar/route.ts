@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { sessaoDaApi } from "@/lib/auth";
 import { listarCatalogo } from "@/lib/catalogo-repo";
-import { escolherProcedimento } from "@/lib/conhecimento";
+import { escolherProcedimento, suspeitaNoConhecimento } from "@/lib/conhecimento";
 import { listarProcedimentos } from "@/lib/conhecimento-repo";
 import { contextoDados } from "@/lib/ia/gateway";
 import { ipDaRequisicao, permitir } from "@/lib/limite";
@@ -14,7 +14,7 @@ const Entrada = z.object({
 });
 
 export interface ResultadoTesteConhecimento {
-  procedimento: { id: string; titulo: string; passos: string[]; fonte: string; termo: string; aproximado: boolean } | null;
+  procedimento: { id: string; titulo: string; passos: string[]; fonte: string; termo: string; aproximado: boolean; suspeita: "injecao" | "perigo" | null } | null;
 }
 
 /** "Testar" (só STI): qual procedimento SALVO o agente ofereceria para este serviço e esta mensagem. Não cria nada. */
@@ -37,7 +37,15 @@ export async function POST(req: Request) {
     const achado = escolherProcedimento(mensagem, servico, await listarProcedimentos(), perfil, [], contextoDados(sessao.usuario?.id ?? null));
     const resultado: ResultadoTesteConhecimento = {
       procedimento: achado
-        ? { id: achado.procedimento.id, titulo: achado.procedimento.titulo, passos: achado.procedimento.passos, fonte: achado.procedimento.fonte, termo: achado.termo, aproximado: achado.aproximado }
+        ? {
+            id: achado.procedimento.id,
+            titulo: achado.procedimento.titulo,
+            passos: achado.procedimento.passos,
+            fonte: achado.procedimento.fonte,
+            termo: achado.termo,
+            aproximado: achado.aproximado,
+            suspeita: suspeitaNoConhecimento(achado.procedimento),
+          }
         : null,
     };
     return Response.json(resultado);

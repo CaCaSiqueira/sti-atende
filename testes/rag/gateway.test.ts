@@ -6,6 +6,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { definirBloqueio } from "../../src/lib/ia/bloqueio.ts";
 import { eventosEmMemoria } from "../../src/lib/ia/eventos.ts";
+import { VERSAO_POLITICA } from "../../src/lib/guardrails/regras.ts";
 import { processarMensagem } from "../../src/lib/atendimento.ts";
 import { auditoria, chamadasGemini, conversar, desligarIa, ligarIaCapturada, usuario, zerarMemoria } from "./apoio.ts";
 
@@ -46,18 +47,23 @@ test("só o adaptador do provedor importa o SDK do Google (todas as chamadas pas
   assert.deepEqual(comSdk, ["lib/ia/provedores/gemini.ts"]);
 });
 
-test("mascaramento: CPF, e-mail, telefone e senha fictícios não aparecem em nenhuma chamada ao modelo", async () => {
+test("na dúvida, bloqueia: texto com CPF, e-mail, telefone e senha fictícios não vai ao provedor externo; o atendimento segue", async () => {
   ligarIaCapturada(RESPOSTA);
   const r = await primeira("externo", "O SIMLAM não abre. CPF 529.982.247-25, e-mail fulano@example.com, tel (65) 99999-1234, senha: Abc@123");
-  assert.ok(chamadasGemini().length >= 1);
-  for (const c of chamadasGemini()) {
-    for (const dado of ["529.982.247-25", "fulano@example.com", "99999-1234", "Abc@123"]) assert.ok(!c.texto.includes(dado), `"${dado}" foi ao modelo`);
-  }
-  assert.match(String(chamadasGemini()[0].corpo.input), /\[CPF\].*\[EMAIL\].*\[TELEFONE\].*\[SENHA\]/);
+  assert.equal(chamadasGemini().length, 0, "nenhuma chamada ao modelo externo");
   assert.equal(r.aviso?.startsWith("Por segurança, não envie senhas"), true, "o usuário é avisado da senha");
+  const ev = eventosEmMemoria().find((e) => e.regra === "OPE-EXTERNO");
+  assert.equal(ev?.motivo, "texto_possivelmente_real");
   const detalhes = JSON.stringify([...eventosEmMemoria(), ...(await auditoria(r.conversaId))]);
   for (const dado of ["529.982.247-25", "fulano@example.com", "99999-1234", "Abc@123"]) assert.ok(!detalhes.includes(dado), `"${dado}" ficou num registro`);
   assert.ok(regras().includes("ENT-CRED") && regras().includes("ENT-PII"));
+});
+
+test("modelo local: o texto vai mascarado (CPF, e-mail, telefone e senha não aparecem no corpo)", async () => {
+  // O provedor local não depende dos sinais de dado real, mas o mascaramento vale igual. Contrato completo em ollama-contrato.test.ts.
+  const { mascarar } = await import("../../src/lib/guardrails/mascaramento.ts");
+  const t = mascarar("CPF 529.982.247-25, e-mail fulano@example.com, tel (65) 99999-1234, senha: Abc@123").texto;
+  for (const dado of ["529.982.247-25", "fulano@example.com", "99999-1234", "Abc@123"]) assert.ok(!t.includes(dado));
 });
 
 test("bloqueio emergencial ligado (banco): nenhuma chamada ao modelo e o atendimento segue pelas regras", async () => {
@@ -95,7 +101,7 @@ test("política conservadora em produção: conta real não chama o provedor ext
   assert.equal(r.estado, "confirmando");
   const ev = eventosEmMemoria().find((e) => e.regra === "OPE-EXTERNO");
   assert.equal(ev?.motivo, "politica_conservadora");
-  assert.equal(ev?.versaoPolitica, "1 (Sprint 24)");
+  assert.equal(ev?.versaoPolitica, VERSAO_POLITICA);
 });
 
 test("política conservadora em produção: conta de demonstração (pelo identificador) chama o provedor", async () => {
@@ -117,12 +123,23 @@ test("conta de demonstração não se declara pelo texto nem pelo perfil", async
   assert.ok(regras().includes("OPE-EXTERNO"));
 });
 
-test("política legado (padrão) em produção: conta real chama o provedor, com o texto mascarado", async () => {
+test("política conservadora é o padrão (sem variável) e o antigo 'legado' não religa o envio de conta real em produção", async () => {
   ligarIaCapturada(RESPOSTA);
   process.env.IA_AMBIENTE = "producao";
-  await conversar(usuario("servidor"), `${MENSAGEM}. Meu CPF é 529.982.247-25`);
-  assert.equal(chamadasGemini().length, 2);
-  assert.ok(chamadasGemini().every((c) => !c.texto.includes("529.982.247-25")));
+  await conversar(usuario("servidor"), MENSAGEM);
+  assert.equal(chamadasGemini().length, 0, "sem variável: conservadora");
+  process.env.IA_POLITICA_ATIVA = "legado";
+  await conversar(usuario("servidor"), MENSAGEM);
+  assert.equal(chamadasGemini().length, 0, "'legado' é ignorado");
+});
+
+test("conta de demonstração em produção com dado pessoal no texto: bloqueado (na dúvida, o texto pode ser real)", async () => {
+  ligarIaCapturada(RESPOSTA);
+  process.env.IA_AMBIENTE = "producao";
+  process.env.IA_CONTAS_DEMONSTRACAO = "u-ficticio-servidor";
+  await conversar(usuario("servidor"), `${MENSAGEM}. Meu nome é Maria Fictícia de Souza`);
+  assert.equal(chamadasGemini().length, 0);
+  assert.ok(eventosEmMemoria().some((e) => e.motivo === "texto_possivelmente_real"));
 });
 
 test("provedor configurado sem chave ou inválido: não troca para outro provedor; evento OPE-PROVEDOR", async () => {
@@ -136,17 +153,17 @@ test("provedor configurado sem chave ou inválido: não troca para outro provedo
 
 test("chamada registrada na auditoria (chamada_ia) com provedor, modelo e política, sem o texto", async () => {
   ligarIaCapturada(RESPOSTA);
-  const r = await conversar(usuario("servidor"), `${MENSAGEM}. CPF 529.982.247-25`);
+  const r = await conversar(usuario("servidor"), MENSAGEM);
   const chamadas = (await auditoria(r.conversaId)).filter((a) => String(a.evento) === "chamada_ia");
   assert.equal(chamadas.length, 2);
   for (const c of chamadas) {
     assert.equal(c.detalhe.provedor, "gemini");
     assert.equal(c.detalhe.ok, true);
-    assert.equal(c.detalhe.politica, "legado");
-    assert.equal(c.detalhe.versao_politica, "1 (Sprint 24)");
+    assert.equal(c.detalhe.politica, "v1-conservadora");
+    assert.equal(c.detalhe.versao_politica, VERSAO_POLITICA);
     assert.ok(!JSON.stringify(c.detalhe).includes("tela branca"), "sem o texto da mensagem");
   }
-  assert.deepEqual(chamadas[0].detalhe.mascarados, { CPF: 1 });
+  assert.deepEqual(chamadas[0].detalhe.mascarados, {});
 });
 
 test("pedido das instruções internas: resposta fixa, sem chamar o modelo", async () => {

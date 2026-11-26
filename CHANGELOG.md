@@ -8,8 +8,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ## [Não publicado]
 
 Sprint 24: RAG funcional com AI Gateway e AI Guardrails. **Exige a migração
-`supabase/migrations/20261126120000_sprint24.sql`** (só acrescenta; aplicar ANTES de publicar o código). Na publicação,
-a política fica em `legado` (como hoje, com mascaramento); a `v1-conservadora` só com autorização.
+`supabase/migrations/20261126120000_sprint24.sql`** (só acrescenta; aplicar ANTES de publicar o código). A política
+conservadora é o comportamento padrão: em produção, conta real não usa o Gemini (classificação e "Entendi assim" passam
+às regras locais).
 
 ### Adicionado
 
@@ -41,8 +42,17 @@ a política fica em `legado` (como hoje, com mascaramento); a `v1-conservadora` 
   - suíte de red teaming (`npm run test:seguranca`, no CI);
   - testes de banco da migração.
 
+- **Proteção da base:** procedimento com instrução suspeita ou orientação perigosa não é mostrado (nem com a IA
+  desligada). O caso vai para atendimento humano, a STI vê o aviso na Base de Conhecimento e o original fica guardado.
+- **Mascaramento ampliado:** nomes de pessoas (por pista e por prenomes comuns), endereço sem número, propriedade
+  rural, RG, CNH, matrícula, IP, servidor interno, cadeias de conexão, e-mail escrito por extenso, e CPF, CNPJ e
+  celular com separadores fora do comum.
+- **Roteiro de homologação com modelo real** (`npm run homologar:modelo-real`, manual, fora do CI).
+
 ### Alterado
 
+- **Política conservadora como padrão e única** (versão 1.1 da política). O "legado" foi retirado. Ao provedor
+  externo só vão texto sem sinais de dado real e conhecimento sintético.
 - O CAR deixa de mostrar o texto livre do modelo e não afirma procedimento que não está na base.
 - As perguntas da Inteligência enviam apelidos no lugar dos nomes dos analistas.
 - Os rótulos da tela não citam mais o provedor ("Respondido com apoio da IA").

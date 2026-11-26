@@ -10,8 +10,11 @@ A v1.18.0 não tinha RAG: recuperava por gatilho e mostrava o procedimento liter
   com o rótulo `F1`. Os outros candidatos (até 3) ficam no rastro.
 - Ao modelo vai: relato, mensagem de erro e sistema, e o conhecimento entre `<conhecimento_recuperado>` e
   `</conhecimento_recuperado>`, com tipo, fonte e versão. Tudo mascarado; sinais de marcação neutralizados.
-- Conhecimento com instrução suspeita ou orientação perigosa **não vai ao modelo** (`REC-INJ`).
-- Para provedor externo, só vai conhecimento com `envio_externo_permitido`. Guardrails em [`AI_GUARDRAILS.md`](AI_GUARDRAILS.md);
+- **Procedimento com instrução suspeita ou orientação perigosa não é mostrado nem vai ao modelo** (política 1.1, com a
+  IA ligada ou não): a orientação automática fica suspensa, o caso vai ao resumo para atendimento humano
+  (`CON-SUSPEITO`) e o original fica guardado (versões).
+- Para provedor externo, só vai conhecimento **sintético controlado** (classificação sintético, demonstração ou teste)
+  e com `envio_externo_permitido`; e só se o relato não tiver sinais de dado real. Guardrails em [`AI_GUARDRAILS.md`](AI_GUARDRAILS.md);
 provedores em [`AI_GATEWAY.md`](AI_GATEWAY.md).
 
 ## 1. Fluxo do atendimento N1

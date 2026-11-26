@@ -273,16 +273,18 @@ Documentos: [`docs/AI_GUARDRAILS.md`](docs/AI_GUARDRAILS.md), [`docs/AI_GATEWAY.
   - Depois de chamar: tempo limite de 8 s, esquema validado e dados pessoais mascarados na saída.
   - Registra `chamada_ia` (sem texto) e os eventos de segurança.
   - **Nunca troca sozinho para outro provedor externo.**
-- **Política** (`IA_POLITICA_ATIVA`):
-  - `legado` (padrão): produção como antes, com mascaramento;
-  - `v1-conservadora`: em produção, conta real não usa provedor externo.
-  - Em produção com conta real, a resposta fundamentada **nunca** vai ao provedor externo (Decisão 4 pendente).
-  - Conteúdo restrito à STI nunca vai ao externo.
+- **Política conservadora** (única desde a versão 1.1; o antigo "legado" foi retirado):
+  - em produção, só **contas de demonstração** usam o provedor externo; conta real usa as regras locais;
+  - ao provedor externo só vai **conhecimento sintético** controlado;
+  - **na dúvida, bloqueia**: texto livre com sinais de dado real (CPF, nome, endereço, contato, credencial) não vai
+    ao externo, nem em conta de demonstração;
+  - conteúdo restrito à STI nunca vai ao externo.
 - **Guardrails** (`src/lib/guardrails/`, política "1 (Sprint 24)"):
   - entrada: mascaramento, senha retirada com aviso, injeção, pedido das instruções (resposta fixa), identidade e
     privilégio alegados;
-  - recuperação: autorização antes da pontuação, bloqueio sem perfil, real × demonstração, POP prevalece, instrução
-    ou perigo no conhecimento;
+  - recuperação: autorização antes da pontuação, bloqueio sem perfil, real × demonstração, POP prevalece;
+  - conhecimento: **procedimento com instrução suspeita ou orientação perigosa não é mostrado** (nem com a IA
+    desligada); o caso vai para atendimento humano e o original fica guardado;
   - saída: fontes, consistência, passos próprios, ação não executada, orientação perigosa, vazamento.
   - Ativos com o RAG desligado (`RAG_GERACAO=desligado`).
 - **Resposta fundamentada:**

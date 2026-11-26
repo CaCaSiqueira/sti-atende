@@ -12,6 +12,7 @@
     "lancar": "node scripts/lancar-versao.mjs",
     "test:banco": "node --test \"supabase/testes/*.test.ts\"",
     "test:rag": "node --conditions=react-server --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --import ./testes/apoio/registrar-servidor.mjs --test \"testes/rag/*.test.ts\"",
+    "homologar:modelo-real": "node --conditions=react-server --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --import ./testes/apoio/registrar-servidor.mjs testes/modelo-real/homologacao.ts",
     "test:seguranca": "node --conditions=react-server --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --import ./testes/apoio/registrar-servidor.mjs --test \"testes/seguranca/*.test.ts\""
   },
   "dependencies": {

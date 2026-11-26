@@ -218,6 +218,7 @@ export async function entenderProblema(
     tarefa: "entender_problema",
     instrucoes: INSTRUCOES_ENTENDIMENTO,
     entrada,
+    textoLivre: [e.relato, ...e.complementos, e.mensagemErro ?? ""].join("\n"),
     esquema: {
       type: "object",
       properties: { tipo: { type: "string", enum: TIPOS }, entendimento: { type: "string" } },

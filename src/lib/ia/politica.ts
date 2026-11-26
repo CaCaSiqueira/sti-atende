@@ -19,7 +19,8 @@ export type AmbienteIa = "desenvolvimento" | "homologacao" | "demonstracao" | "p
 export type ContextoDados = "real" | "demonstracao";
 /** Classificação da informação enviada (a mais alta entre as partes). */
 export type Classificacao = "publica" | "interna" | "restrita_sti";
-export type NomePolitica = "legado" | "v1-conservadora";
+/** Desde a política 1.1 só existe a conservadora: o antigo "legado" (Gemini com texto real mascarado) foi retirado. */
+export type NomePolitica = "v1-conservadora";
 
 type Ambiente = Record<string, string | undefined>;
 
@@ -28,13 +29,11 @@ export const maiorClassificacao = (lista: Classificacao[]): Classificacao =>
   lista.reduce<Classificacao>((a, b) => (ORDEM_CLASSIFICACAO[b] > ORDEM_CLASSIFICACAO[a] ? b : a), "publica");
 
 /**
- * Política ativa. Sem a variável: `legado` (produção como na v1.18.0, agora com máscara), porque a troca em produção
- * é decisão da responsável. Valor desconhecido: a conservadora.
+ * Política ativa: sempre a conservadora (decisão de 26/11/2026: não publicar com o "legado"). Qualquer valor antigo de
+ * `IA_POLITICA_ATIVA` é ignorado; o parâmetro fica só para compatibilidade da configuração.
  */
-export function politicaAtiva(env: Ambiente): NomePolitica {
-  const v = env.IA_POLITICA_ATIVA?.trim();
-  if (!v) return "legado";
-  return v === "legado" ? "legado" : "v1-conservadora";
+export function politicaAtiva(_env: Ambiente): NomePolitica {
+  return "v1-conservadora";
 }
 
 /** Ambiente da IA. Na Vercel sem indicação clara, e com valor desconhecido: produção (o mais restritivo). */
@@ -78,6 +77,16 @@ export interface EntradaPolitica {
   classificacao: Classificacao;
   /** Modelo local liberado para produção (rede privada e autorizada da SEMA). */
   localAutorizadoEmProducao: boolean;
+  /**
+   * O texto livre (o que a pessoa escreveu) tem sinais de dado real: algo foi mascarado (CPF, nome, endereço, contato,
+   * credencial...). Na dúvida, não vai a provedor externo.
+   */
+  sinaisDeDadoReal: boolean;
+  /**
+   * Conhecimento enviado junto: true = todo ele classificado como sintético, demonstração ou teste; false = algum
+   * não é; null = a tarefa não envia conhecimento. Ao provedor externo só vai conhecimento sintético controlado.
+   */
+  conhecimentoSintetico: boolean | null;
 }
 
 export type DecisaoPolitica = { permitido: true; motivo: string } | { permitido: false; regra: CodigoRegra; motivo: string };
@@ -92,12 +101,10 @@ export function decidirPolitica(e: EntradaPolitica): DecisaoPolitica {
     if (e.ambiente === "producao" && !e.localAutorizadoEmProducao) return nega("OPE-PROVEDOR", "local_nao_autorizado_em_producao");
     return permite("provedor_local");
   }
-  // Provedor externo.
+  // Provedor externo (política conservadora 1.1): só dados sintéticos controlados, em ambiente ou conta de demonstração.
   if (e.classificacao === "restrita_sti") return nega("OPE-EXTERNO", "conteudo_restrito_a_sti");
-  if (e.ambiente !== "producao") return permite("ambiente_nao_produtivo_dados_ficticios");
-  if (e.contextoDados === "demonstracao") return permite("conta_de_demonstracao");
-  // Produção com conta real.
-  if (e.tarefa === "resposta_fundamentada") return nega("OPE-EXTERNO", "conhecimento_real_aguarda_decisao_4");
-  if (e.politica === "v1-conservadora") return nega("OPE-EXTERNO", "politica_conservadora");
-  return permite("legado_com_mascaramento");
+  if (e.conhecimentoSintetico === false) return nega("OPE-EXTERNO", "conhecimento_nao_sintetico");
+  if (e.sinaisDeDadoReal) return nega("OPE-EXTERNO", "texto_possivelmente_real");
+  if (e.ambiente === "producao" && e.contextoDados !== "demonstracao") return nega("OPE-EXTERNO", "politica_conservadora");
+  return permite(e.ambiente === "producao" ? "conta_de_demonstracao" : "ambiente_nao_produtivo_dados_ficticios");
 }

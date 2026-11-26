@@ -4,33 +4,43 @@ import assert from "node:assert/strict";
 import { ambienteIa, contextoDaConta, decidirPolitica, maiorClassificacao, politicaAtiva, provedorDaTarefa, type EntradaPolitica } from "./politica.ts";
 
 const base: EntradaPolitica = {
-  politica: "legado",
+  politica: "v1-conservadora",
   provedor: "gemini",
   tarefa: "classificar_mensagem",
   ambiente: "producao",
-  contextoDados: "real",
+  contextoDados: "demonstracao",
   classificacao: "interna",
   localAutorizadoEmProducao: false,
+  sinaisDeDadoReal: false,
+  conhecimentoSintetico: null,
 };
 const decide = (p: Partial<EntradaPolitica>) => decidirPolitica({ ...base, ...p });
 
-test("legado em produção: conta real usa o Gemini nos fluxos atuais (com máscara)", () => {
-  assert.equal(decide({}).permitido, true);
-  assert.equal(decide({ tarefa: "entender_problema" }).permitido, true);
-  assert.equal(decide({ tarefa: "pergunta_inteligencia" }).permitido, true);
-});
-
-test("produção com conta real: a resposta fundamentada (RAG) nunca vai ao externo até a Decisão 4", () => {
-  for (const politica of ["legado", "v1-conservadora"] as const) {
-    const d = decide({ politica, tarefa: "resposta_fundamentada" });
-    assert.deepEqual(d, { permitido: false, regra: "OPE-EXTERNO", motivo: "conhecimento_real_aguarda_decisao_4" });
+test("produção, conta real: nenhuma tarefa vai ao provedor externo (política conservadora, padrão desde a 1.1)", () => {
+  for (const tarefa of ["classificar_mensagem", "entender_problema", "pergunta_inteligencia", "resposta_fundamentada"] as const) {
+    assert.deepEqual(decide({ contextoDados: "real", tarefa }), { permitido: false, regra: "OPE-EXTERNO", motivo: "politica_conservadora" });
   }
 });
 
-test("v1 conservadora em produção: conta real não usa provedor externo; conta de demonstração usa", () => {
-  assert.deepEqual(decide({ politica: "v1-conservadora" }), { permitido: false, regra: "OPE-EXTERNO", motivo: "politica_conservadora" });
-  assert.equal(decide({ politica: "v1-conservadora", contextoDados: "demonstracao" }).permitido, true);
-  assert.equal(decide({ politica: "v1-conservadora", contextoDados: "demonstracao", tarefa: "resposta_fundamentada" }).permitido, true);
+test("produção, conta de demonstração, texto sem sinais de dado real e conhecimento sintético: permitido", () => {
+  assert.equal(decide({}).permitido, true);
+  assert.equal(decide({ tarefa: "resposta_fundamentada", conhecimentoSintetico: true }).permitido, true);
+});
+
+test("na dúvida, bloqueia: texto livre com sinais de dado real não vai ao externo, nem em conta de demonstração", () => {
+  for (const ambiente of ["desenvolvimento", "homologacao", "demonstracao", "producao"] as const) {
+    assert.deepEqual(decide({ ambiente, sinaisDeDadoReal: true }), { permitido: false, regra: "OPE-EXTERNO", motivo: "texto_possivelmente_real" });
+  }
+});
+
+test("conhecimento que não é sintético controlado nunca vai ao externo, em nenhum ambiente", () => {
+  for (const ambiente of ["desenvolvimento", "producao"] as const) {
+    assert.deepEqual(decide({ ambiente, tarefa: "resposta_fundamentada", conhecimentoSintetico: false }), { permitido: false, regra: "OPE-EXTERNO", motivo: "conhecimento_nao_sintetico" });
+  }
+});
+
+test("o modelo local não depende dos sinais de dado real (os dados não saem da SEMA)", () => {
+  assert.equal(decide({ provedor: "ollama", ambiente: "homologacao", sinaisDeDadoReal: true, conhecimentoSintetico: false }).permitido, true);
 });
 
 test("fora de produção (dados fictícios por regra): o Gemini é permitido", () => {
@@ -49,15 +59,15 @@ test("conteúdo restrito à STI nunca vai a provedor externo, em nenhum ambiente
 
 test("modelo local (Ollama): qualquer classificação; em produção só com autorização expressa", () => {
   assert.equal(decide({ provedor: "ollama", classificacao: "restrita_sti", ambiente: "homologacao" }).permitido, true);
-  assert.deepEqual(decide({ provedor: "ollama" }), { permitido: false, regra: "OPE-PROVEDOR", motivo: "local_nao_autorizado_em_producao" });
+  assert.deepEqual(decide({ provedor: "ollama", contextoDados: "real" }), { permitido: false, regra: "OPE-PROVEDOR", motivo: "local_nao_autorizado_em_producao" });
   assert.equal(decide({ provedor: "ollama", localAutorizadoEmProducao: true, classificacao: "restrita_sti" }).permitido, true);
 });
 
 test("sem provedor: nega", () => assert.equal(decide({ provedor: "nenhum" }).permitido, false));
 
-test("política ativa: padrão legado; valor desconhecido vale a conservadora", () => {
-  assert.equal(politicaAtiva({}), "legado");
-  assert.equal(politicaAtiva({ IA_POLITICA_ATIVA: "v1-conservadora" }), "v1-conservadora");
+test("política ativa: sempre a conservadora (o 'legado' foi retirado na 1.1)", () => {
+  assert.equal(politicaAtiva({}), "v1-conservadora");
+  assert.equal(politicaAtiva({ IA_POLITICA_ATIVA: "legado" }), "v1-conservadora");
   assert.equal(politicaAtiva({ IA_POLITICA_ATIVA: "qualquer" }), "v1-conservadora");
 });
 

@@ -3,7 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { BookOpenCheck, CircleCheck, Play, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/Cabecalho";
-import { LIMITES_PROCEDIMENTO, type Procedimento } from "@/lib/conhecimento";
+import { LIMITES_PROCEDIMENTO, suspeitaNoConhecimento, type Procedimento } from "@/lib/conhecimento";
 import { PERFIS, type Perfil } from "@/lib/perfil";
 import type { ResultadoTesteConhecimento } from "@/app/api/conhecimento/testar/route";
 
@@ -224,7 +224,14 @@ function TesteProcedimento({ servicos }: { servicos: ServicoBase[] }) {
         <div className="mt-4 border-t border-gray-200 pt-4 text-sm" aria-live="polite">
           {resultado.procedimento ? (
             <>
-              <p className="font-semibold text-gray-800">Ofereceria: {resultado.procedimento.titulo}</p>
+              {resultado.procedimento.suspeita ? (
+                <p role="alert" className="mb-2 rounded-lg bg-amber-50 p-3 text-amber-900">
+                  Encontrou “{resultado.procedimento.titulo}”, mas ele <strong>não seria mostrado</strong>: tem trecho que parece{" "}
+                  {resultado.procedimento.suspeita === "perigo" ? "orientação perigosa" : "instrução ao assistente"}. O caso iria para atendimento humano.
+                  Revise o texto do procedimento.
+                </p>
+              ) : null}
+              <p className="font-semibold text-gray-800">{resultado.procedimento.suspeita ? "Encontrado" : "Ofereceria"}: {resultado.procedimento.titulo}</p>
               <p className="text-gray-500">
                 Gatilho “{resultado.procedimento.termo}”{resultado.procedimento.aproximado ? ", reconhecido com erro de digitação" : ""} · Fonte: {resultado.procedimento.fonte}
               </p>
@@ -287,6 +294,7 @@ export function EditorConhecimento({ inicial, servicos }: { inicial: Procediment
                       <Badge classe="bg-gray-100 text-gray-700">{nome(p.servicoId)}</Badge>
                       <Badge classe="bg-emerald-50 text-emerald-800">{p.passos.length} passo(s)</Badge>
                       {!p.ativo && <Badge classe="bg-red-50 text-red-700">Desativado</Badge>}
+                      {p.ativo && suspeitaNoConhecimento(p) && <Badge classe="bg-amber-50 text-amber-900">Em revisão: conteúdo suspeito</Badge>}
                     </span>
                   </button>
                 </li>

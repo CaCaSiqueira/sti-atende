@@ -314,6 +314,9 @@ export function etapaProcedimento(c: ContextoConversa, p: Procedimento): Etapa {
 }
 
 export const TEXTO_SEM_PROCEDIMENTO = "Não encontrei um procedimento oficial para isso.";
+/** Procedimento suspenso por conteúdo suspeito (Sprint 24): não é mostrado; o caso vai para atendimento humano. */
+export const TEXTO_PROCEDIMENTO_EM_REVISAO =
+  "Há uma orientação cadastrada para isso, mas ela está em revisão pela equipe técnica e não será mostrada agora. Confira o resumo para eu encaminhar seu caso a um analista.";
 
 /**
  * Tipo da resposta quando a etapa não diz outro (Sprint 24): pedido de informação, resumo para confirmar

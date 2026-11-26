@@ -52,24 +52,21 @@ Uma chamada só acontece se a regra da política permitir a combinação:
 | Ambiente | Desenvolvimento, homologação, demonstração, produção |
 | Contexto da interação | Conta de demonstração ou conta real |
 
-**Política v1 (conservadora, até a validação institucional da Decisão 4):**
-- **Gemini:** permitido em desenvolvimento, homologação e demonstração com dados fictícios ou sintéticos, e em
-  produção **só para contas de demonstração**.
-- **Atendimento real em produção:** IA externa **desligada assim que a responsável autorizar a ativação desta
-  política**. Enquanto a autorização não vem, produção segue como hoje, com o texto mascarado.
-- **Ollama:** permitido para qualquer classificação, **se** estiver configurado. Em produção, só com
-  `IA_OLLAMA_PRODUCAO_AUTORIZADO=sim` (rede privada da SEMA, autorização expressa). Até lá, só em teste.
-- **Resposta fundamentada em produção com conta real:** nunca no provedor externo, em nenhuma política (Decisão 4
-  pendente).
-- **Conteúdo restrito à STI:** nunca vai a provedor externo.
+**Política conservadora (versão 1.1; tecnicamente aprovada em 26/11/2026, aprovação institucional pendente):**
+- **Gemini (externo):**
+  - em produção, só para **contas de demonstração** (identificadas pela conta);
+  - em desenvolvimento e homologação, só com dados sintéticos;
+  - **na dúvida, bloqueia**: texto livre com sinais de dado real (algo mascarado) não vai;
+  - conhecimento só se for **sintético controlado** (classificação sintético, demonstração ou teste) e liberado para
+    envio;
+  - conteúdo restrito à STI nunca vai.
+- **Conta real em produção:** nenhuma chamada externa. Valem as regras locais e o procedimento literal.
+- **Ollama (local):** qualquer classificação; em produção só com `IA_OLLAMA_PRODUCAO_AUTORIZADO=sim`.
 
 A política fica em código (`src/lib/ia/politica.ts`, puro, testado), com a versão registrada em cada chamada.
 Variáveis do servidor (todas em `.env.example`):
-- `IA_POLITICA_ATIVA`:
-  - vazio = `legado`;
-  - `v1-conservadora`;
-  - valor desconhecido = a conservadora;
-  - a troca em produção é **decisão dela**.
+- `IA_POLITICA_ATIVA`: **ignorada desde a política 1.1**. Só existe a conservadora (decisão de 26/11/2026: não
+  publicar com o "legado").
 - `IA_AMBIENTE`:
   - vazio = deduzido (na Vercel sem indicação, produção);
   - valor desconhecido = produção.
@@ -97,7 +94,7 @@ dependência da Sprint 24.
 
 - Com o RAG desligado (`RAG_GERACAO=desligado`) ou o Gateway em `nenhum`, os guardrails continuam ativos (mascaramento,
   política, eventos) e o atendimento convencional segue.
-- **Reversão segura:** primeiro `IA_POLITICA_ATIVA=v1-conservadora` ou o provedor `nenhum`; só depois voltar código.
+- **Reversão segura:** primeiro o bloqueio emergencial ou o provedor `nenhum`; só depois voltar código.
   A v1.18.0 envia texto sem mascaramento: não retornar a ela com a chave do Gemini ativa.
 
 ## 6. Próximas sprints

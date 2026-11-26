@@ -5,6 +5,45 @@ o que ela muda. Quando uma decisão substituir outra, a antiga fica aqui, marcad
 
 ---
 
+## 26/11/2026: Continuidade e homologação final da Sprint 24
+
+Avanços aprovados; **o RAG não está homologado** enquanto os testes forem só simulados. Continuidade autorizada no
+branch `sprint-24`.
+
+1. **Homologação com modelo real:**
+   - primeiro teste autorizado, em ambiente controlado, só com dados sintéticos;
+   - usar o Gemini se houver chave autorizada e sem custo adicional; senão, apresentar o procedimento seguro para uma
+     chave de teste;
+   - **nenhuma credencial** no código, no GitHub, nos prompts ou nas evidências;
+   - executar as 32 perguntas de referência e os cenários de segurança, comparando com a simulação;
+   - avaliar:
+     - qualidade em português, capacidade investigativa e compreensão do contexto;
+     - fundamentação, consistência com os procedimentos e reconhecimento de ausência de conhecimento;
+     - alucinação, injeção, isolamento entre perfis e proteção de dados;
+     - falsos positivos e negativos, tempo de resposta e continuidade em falha.
+   - **Não concluir a homologação com risco crítico sem tratamento.**
+2. **Riscos residuais antes de encerrar a sprint:**
+   - **base:** procedimento potencialmente perigoso não é mostrado só por ser oficial, inclusive com a IA desligada:
+     suspender a orientação, registrar evento, encaminhar a humano ou revisão e preservar o original. A curadoria
+     completa continua na Sprint 27;
+   - **dados:** avaliar e melhorar o mascaramento (nomes, endereço sem número, informação institucional restrita,
+     formatos fora do comum); avaliar Presidio e ferramentas locais **sem instalar dependência desnecessária**;
+     documentar as limitações;
+   - **na dúvida sobre classificação ou autorização, bloquear o envio ao provedor externo.**
+3. **Política conservadora do Gemini:**
+   - **aprovação técnica da política de AI Guardrails v1**, condicionada ao tratamento dos riscos e à conclusão dos
+     testes. **Aprovação institucional pendente**;
+   - a conservadora passa a ser o **comportamento padrão** da nova versão; **não publicar com o "legado"** habilitado
+     para envio de dados reais ao Gemini;
+   - regras:
+     - Gemini só em ambientes e fluxos de demonstração autorizados;
+     - só informação sintética previamente controlada;
+     - bloqueio de textos livres potencialmente reais *[a mensagem chegou cortada neste ponto; o restante será
+       registrado quando for reenviado]*.
+
+Implementação: política **1.1** (ver [`AI_GUARDRAILS.md`](../AI_GUARDRAILS.md) §3) e etapas 8 e 9 de
+[`sprint-24/IMPACTO_E_EVIDENCIAS.md`](../sprint-24/IMPACTO_E_EVIDENCIAS.md).
+
 ## 26/11/2026: Aprovação da Sprint 24 com ajustes
 
 Plano aprovado (RAG funcional, versionamento, mascaramento, rastreabilidade, AI Gateway inicial), com estas condições:

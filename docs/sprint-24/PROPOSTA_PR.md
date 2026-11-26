@@ -12,9 +12,8 @@ e da homologação. Antes de abrir, conferir que a `main` remota está contida n
    registros de produção**: os procedimentos fictícios da apresentação recebem a classificação "demonstração" e o envio
    externo permitido.
 2. Aplicar a migração no Supabase (`apply_migration`) e conferir as tabelas, o RLS e os avisos de segurança.
-3. Configurar na Vercel:
-   - `IA_CONTAS_DEMONSTRACAO` com os ids das 3 contas de demonstração;
-   - `IA_POLITICA_ATIVA` fica vazia (legado) até ela autorizar a `v1-conservadora`.
+3. Configurar na Vercel `IA_CONTAS_DEMONSTRACAO` com os ids das 3 contas de demonstração. A política conservadora
+   (1.1) é o padrão e a única: em produção, conta real não usa o Gemini.
 4. Fazer o merge do PR. A Vercel publica.
 5. Conferir em produção sem abrir chamados, com as contas de demonstração:
    - `/api/health` com a versão nova;
@@ -72,7 +71,7 @@ Ver `docs/SEGURANCA_IA.md` §4, principalmente:
 - nomes de pessoas e endereços sem número não são mascarados;
 - base contaminada aparece literalmente;
 - limiar de consistência sem calibração;
-- política padrão `legado` em produção;
+- detecção de "texto possivelmente real" por padrão de texto;
 - bloqueio leva até 15 s entre instâncias.
 
 ### Documentos

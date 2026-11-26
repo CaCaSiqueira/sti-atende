@@ -109,15 +109,17 @@ export async function responderComConhecimento(e: EntradaRag): Promise<SaidaRag>
   else if (suspeita) {
     motivo = "conhecimento_suspeito";
     eventos.push({ ...base, regra: "REC-INJ", motivo: suspeita, detalhe: { procedimento: p.id, versao: m.versao } });
-  } else if (PROVEDORES_EXTERNOS.has(provedor) && !m.envioExternoPermitido) {
-    motivo = "envio_externo_nao_autorizado";
-    eventos.push({ ...base, regra: "REC-EXTERNO", provedor, detalhe: { procedimento: p.id, versao: m.versao } });
+  } else if (PROVEDORES_EXTERNOS.has(provedor) && (!m.envioExternoPermitido || !["sintetico", "demonstracao", "teste"].includes(m.classificacaoDado))) {
+    // Ao provedor externo só vai conhecimento sintético controlado e liberado para envio (política 1.1).
+    motivo = m.envioExternoPermitido ? "conhecimento_nao_sintetico" : "envio_externo_nao_autorizado";
+    eventos.push({ ...base, regra: "REC-EXTERNO", motivo, provedor, detalhe: { procedimento: p.id, versao: m.versao } });
   } else {
     enviado = true;
     const r = await gerar({
       tarefa: "resposta_fundamentada",
       instrucoes: INSTRUCOES_RAG,
       entrada: contexto,
+      textoLivre: [e.relato, ...e.complementos, e.mensagemErro ?? ""].join("\n"),
       esquema: {
         type: "object",
         properties: {
@@ -128,7 +130,13 @@ export async function responderComConhecimento(e: EntradaRag): Promise<SaidaRag>
         required: ["explicacao", "fontes", "suficiente"],
       },
       validar: (b) => RespostaRag.parse(b),
-      contexto: { usuarioId: e.usuario?.id ?? null, perfil: e.usuario?.perfil ?? null, conversaId: e.conversaId, classificacao: classificacaoDoProcedimento(p) },
+      contexto: {
+        usuarioId: e.usuario?.id ?? null,
+        perfil: e.usuario?.perfil ?? null,
+        conversaId: e.conversaId,
+        classificacao: classificacaoDoProcedimento(p),
+        conhecimentoSintetico: ["sintetico", "demonstracao", "teste"].includes(m.classificacaoDado),
+      },
     });
     meta = r.meta;
     if (!r.ok) {

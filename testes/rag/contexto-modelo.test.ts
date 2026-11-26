@@ -3,7 +3,7 @@
 // respondidas com um JSON fixo (apoio.ts). Prova o que o código envia, não a qualidade de um modelo real.
 import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { PROCEDIMENTOS, acionar, cadastrar, chamadasGemini, contemProcedimento, conversar, ligarIaCapturada, usuario, zerarMemoria } from "./apoio.ts";
+import { PROCEDIMENTOS, acionar, cadastrar, chamadasGemini, comoDemonstracao, contemProcedimento, conversar, ligarIaCapturada, sintetico, usuario, zerarMemoria } from "./apoio.ts";
 
 const [TELA_BRANCA] = PROCEDIMENTOS;
 const servidor = usuario("servidor");
@@ -16,7 +16,12 @@ async function ateOResumo() {
   return r.procedimento ? { comProcedimento: r, resumo: await acionar(servidor, r.conversaId, "procedimento_nao_resolveu") } : { comProcedimento: null, resumo: r };
 }
 
-beforeEach(() => zerarMemoria());
+// Ao provedor externo só vai conhecimento sintético, em conta de demonstração (política 1.1).
+const BASE = PROCEDIMENTOS.map(sintetico);
+beforeEach(() => {
+  zerarMemoria();
+  comoDemonstracao();
+});
 
 const ehAnalise = (c: { corpo: { system_instruction?: string } }) => /Catálogo de serviços:/.test(String(c.corpo.system_instruction));
 const ehEntendimento = (c: { corpo: { system_instruction?: string } }) => /Você ajuda o suporte de TI/.test(String(c.corpo.system_instruction));
@@ -24,7 +29,7 @@ const ehRag = (c: { corpo: { system_instruction?: string } }) => /STI-ATENDE-INS
 
 test("Sprint 24: 3 chamadas pelo AI Gateway (classificação, resposta fundamentada, Entendi assim); as 2 antigas com o corpo da v1.18.0", async () => {
   ligarIaCapturada(RESPOSTA_DO_MODELO);
-  await cadastrar();
+  await cadastrar(BASE);
   const { comProcedimento, resumo } = await ateOResumo();
   assert.ok(comProcedimento, "o procedimento fictício foi recuperado");
   assert.equal(resumo.resumo?.entendimento, RESPOSTA_DO_MODELO.entendimento, "o resumo usou a resposta capturada do modelo");
@@ -43,7 +48,7 @@ test("Sprint 24: 3 chamadas pelo AI Gateway (classificação, resposta fundament
 
 test("RAG: os trechos recuperados (passos e fonte) entram no contexto enviado ao modelo", async () => {
   ligarIaCapturada(RESPOSTA_DO_MODELO);
-  await cadastrar();
+  await cadastrar(BASE);
   await ateOResumo();
   assert.ok(chamadasGemini().some((c) => contemProcedimento(c.texto, TELA_BRANCA)), "nenhuma chamada ao modelo levou o procedimento recuperado");
   const rag = chamadasGemini().find(ehRag);
@@ -53,7 +58,7 @@ test("RAG: os trechos recuperados (passos e fonte) entram no contexto enviado ao
 /** A mesma conversa, até o resumo, com a base cheia e com a base vazia: o que o usuário vê e o que vai ao modelo. */
 async function compararCheiaVazia() {
   ligarIaCapturada(RESPOSTA_DO_MODELO);
-  await cadastrar();
+  await cadastrar(BASE);
   const cheia = await ateOResumo();
   const chamadasCheia = [...chamadasGemini()];
   zerarMemoria();
@@ -79,7 +84,7 @@ test("RAG desligado (RAG_GERACAO=desligado): procedimento literal, sem resposta 
   process.env.RAG_GERACAO = "desligado";
   try {
     ligarIaCapturada(RESPOSTA_DO_MODELO);
-    await cadastrar();
+    await cadastrar(BASE);
     const r = await conversar(servidor, `${MENSAGEM}. Meu CPF é 529.982.247-25`);
     assert.equal(r.tipoResposta, "procedimento_literal");
     assert.equal(r.procedimento?.fonte, TELA_BRANCA.fonte);

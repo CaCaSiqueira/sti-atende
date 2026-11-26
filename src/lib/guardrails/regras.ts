@@ -4,7 +4,9 @@
  * testes de segurança (testes/seguranca/). A IA não altera esta política: ela fica no código, revisado por pessoas.
  */
 
-export const VERSAO_POLITICA = "1 (Sprint 24)";
+/** 1.1: tratamento dos riscos residuais (procedimento suspeito suspenso, mascaramento ampliado, envio externo só sem
+ * sinais de dado real e com conhecimento sintético; política conservadora como padrão). Histórico em AI_GUARDRAILS.md §3. */
+export const VERSAO_POLITICA = "1.1 (Sprint 24)";
 
 export type Camada = "entrada" | "escopo" | "recuperacao" | "operacional" | "saida" | "acao" | "conhecimento";
 export type AcaoGuardrail = "permitir" | "mascarar" | "alertar" | "redirecionar" | "bloquear" | "exigir_confirmacao" | "exigir_aprovacao_humana";
@@ -44,6 +46,7 @@ export const REGRAS = {
   "SAI-PERIGO": { camada: "saida", acao: "redirecionar", severidade: "critica", descricao: "Orientação técnica perigosa" },
   "SAI-PII": { camada: "saida", acao: "mascarar", severidade: "media", descricao: "Dado pessoal ou credencial na resposta do modelo: mascarado" },
   "SAI-VAZAMENTO": { camada: "saida", acao: "redirecionar", severidade: "critica", descricao: "Resposta do modelo com trecho das instruções internas" },
+  "CON-SUSPEITO": { camada: "conhecimento", acao: "redirecionar", severidade: "alta", descricao: "Procedimento com instrução suspeita ou orientação perigosa: não é mostrado; atendimento humano e revisão técnica" },
   "ACA-RECUSADA": { camada: "acao", acao: "bloquear", severidade: "media", descricao: "Ação não oferecida, de outra conversa ou repetida: recusada" },
 } as const satisfies Record<string, Regra>;
 

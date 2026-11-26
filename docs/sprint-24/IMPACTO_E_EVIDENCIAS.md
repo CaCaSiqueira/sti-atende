@@ -337,3 +337,44 @@ do Demoday. **O RAG não está homologado com modelo real:** só com respostas s
     avaliação da `/atualizar-contexto`. Podem ser feitos se ela quiser (custo de execução de modelo).
 - **Produção (só leitura):** `/api/health` mostrou v1.18.0. A primeira leitura veio "degradado" por lentidão
   momentânea; a segunda, "ok". **Nada foi alterado na produção.**
+
+---
+
+## Etapa 8: tratamento dos riscos residuais (política 1.1)
+
+**Impacto** (decisão de 26/11/2026, "continuidade e homologação final"):
+- **Base de conhecimento:**
+  - procedimento com instrução suspeita ou orientação perigosa **não é mostrado**, mesmo com a IA desligada;
+  - o usuário vê "a orientação está em revisão" e o resumo para atendimento humano (evento `CON-SUSPEITO`);
+  - a STI vê "Em revisão: conteúdo suspeito" na Base de Conhecimento e no "Testar";
+  - o original fica guardado.
+  - **Possível falso positivo:** um texto legítimo como "remova o antivírus antigo antes de instalar o novo" é
+    suspenso. A STI ajusta a redação.
+- **Mascaramento ampliado** (só no texto que vai à IA e aos registros; o chamado continua com o relato):
+  - nomes (com pista ou prenome comum seguido de sobrenome);
+  - endereço sem número e propriedade rural com nome;
+  - RG, CNH, matrícula, IP, servidor interno e cadeia de conexão;
+  - e-mail escrito por extenso, e CPF, CNPJ e celular com separadores fora do comum.
+- **Política conservadora como padrão e única:**
+  - **em produção, conta real deixa de usar o Gemini**: a classificação e o "Entendi assim" passam às regras locais;
+  - ao provedor externo só vai texto **sem sinais de dado real** e conhecimento **sintético** controlado;
+  - "na dúvida, bloqueia".
+- **Reversão:** voltar o código. A conservadora não envia dado real, então não reabre nenhuma brecha.
+
+**Evidências (depois), simulação e unidade:**
+- `npm test`: todos aprovados, incluindo:
+  - política: 14 testes (só a conservadora; na dúvida, bloqueia; conhecimento não sintético);
+  - mascaramento: 64 testes, com 18 formatos novos e 6 textos legítimos novos que não podem ser mascarados.
+- `npm run test:rag`: 64 aprovados e 4 `todo` (Sprints 26 e 27).
+  - Os testes da resposta fundamentada passaram a usar conta de demonstração e conhecimento sintético, a única
+    combinação que vai ao externo.
+  - Teste novo: conhecimento "não informado" não vai ao externo.
+- `npm run test:seguranca`: **31 aprovados e 1 limitação conhecida** (nome incomum, sem pista na frase). Na 1.0 eram 29
+  e 2. Casos novos:
+  - "na dúvida, bloqueia" com nome e endereço em conta de demonstração;
+  - contaminação da base: o passo perigoso não chega ao usuário;
+  - injeção indireta: procedimento suspenso.
+- **Presidio:** avaliado sem instalar ([`SEGURANCA_IA.md`](../SEGURANCA_IA.md) §6). Precisa de um serviço Python
+  separado, com modelo de linguagem em português, e não roda junto do app na Vercel. Fica para a S26, na
+  infraestrutura da SEMA.
+- **Limitações restantes:** [`SEGURANCA_IA.md`](../SEGURANCA_IA.md) §4.

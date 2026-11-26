@@ -3,7 +3,7 @@ import { assuntoComServico, montarEsclarecimento, OUTRO_SISTEMA, resumoServico, 
 import { carregarCatalogo } from "./catalogo-repo";
 import { descricaoDoChamado, type ChamadoPreparado } from "./chamado-preparado";
 import { criarChamado, listarChamados } from "./chamados";
-import { recuperar, type Recuperacao } from "./conhecimento";
+import { recuperar, suspeitaNoConhecimento, type Recuperacao } from "./conhecimento";
 import { carregarBase, carregarProcedimentos } from "./conhecimento-repo";
 import {
   ACAO_CONSULTAR,
@@ -17,6 +17,7 @@ import {
   respostaDeEscolha,
   respostaDoChamado,
   rpNaMensagem,
+  TEXTO_PROCEDIMENTO_EM_REVISAO,
   TEXTO_REPETIR_ESCOLHA,
   tipoDaResposta,
   type IdAcao,
@@ -173,6 +174,24 @@ async function prepararChamado(usuario: Usuario | null, conversa: Conversa, cata
     msRecuperacao,
   };
   const [escolhido] = recuperacao.candidatos;
+  // Proteção da base (vale com a IA ligada ou não): procedimento com instrução suspeita ou orientação perigosa não é
+  // mostrado. A orientação automática fica suspensa, o caso vai para atendimento humano e a STI revisa. O original
+  // continua guardado (versões) para auditoria.
+  const suspeita = escolhido ? suspeitaNoConhecimento(escolhido.procedimento) : null;
+  if (escolhido && suspeita) {
+    const p = escolhido.procedimento;
+    await registrarEventos([
+      { interacaoId: conversa.id, conversaId: conversa.id, perfil, contextoDados: acesso.contextoDados, regra: "CON-SUSPEITO", motivo: suspeita, detalhe: { procedimento: p.id, versao: p.versao ?? 1 } },
+    ]);
+    await auditar(conversa.id, usuarioId, "decisao", { acao: "suspender_procedimento", procedimento: p.id, versao: p.versao ?? 1, motivo: suspeita });
+    conversa.contexto = { ...ctx, tentados: [...(ctx.tentados ?? []), p.id] };
+    const preparado = await montarResumo(usuario, conversa, servico);
+    const etapa = etapaResumo(conversa.contexto, preparado);
+    conversa.contexto = etapa.contexto;
+    await registrar(conversa, { tipoProblema: preparado.tipo, servicoId: preparado.sistema?.id ?? null });
+    await salvarConversa(conversa);
+    return montar(conversa, { texto: TEXTO_PROCEDIMENTO_EM_REVISAO, fonte: "sistema", resumo: preparado, tipoResposta: "encaminhamento_humano" });
+  }
   if (escolhido) {
     // Resposta fundamentada: a IA só explica (se passar nos guardrails de saída); os passos são os do banco.
     // Qualquer erro na geração ou nos registros dela: procedimento literal (falha fechada) e evento.

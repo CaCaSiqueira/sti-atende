@@ -117,6 +117,7 @@ houver) ou o pedido de esclarecimento ou o encaminhamento. O motivo fica no even
 | Controle | Situação |
 |---|---|
 | Fonte obrigatória; só a STI edita | ✅ |
+| **Procedimento com instrução suspeita ou orientação perigosa não é mostrado** (nem com a IA desligada): orientação automática suspensa, atendimento humano, evento `CON-SUSPEITO`, original preservado; aviso "Em revisão" na Base de Conhecimento e no "Testar" | ✅ S24 (política 1.1) |
 | Versão, histórico, autoria, tipo e classificação de acesso e do dado | ✅ S24 |
 | Propostas a partir de chamados, curadoria, papel Curador, publicação com aprovação, remoção de dados pessoais, conflitos para revisão | S27 |
 
@@ -149,6 +150,7 @@ houver) ou o pedido de esclarecimento ou o encaminhamento. O motivo fica no even
   | Recuperação | `REC-PERFIL`, `REC-SEMPERFIL`, `REC-DADOS`, `REC-EXTERNO`, `REC-CONFLITO`, `REC-INJ` (instrução ou orientação perigosa no conhecimento), `REC-FALHA` |
   | Operacional | `OPE-BLOQUEIO`, `OPE-PROVEDOR`, `OPE-EXTERNO`, `OPE-INDISP`, `OPE-FALHA-CONTROLE` |
   | Saída | `SAI-ESQUEMA`, `SAI-FONTE`, `SAI-CONSISTENCIA`, `SAI-PASSOS`, `SAI-ACAO`, `SAI-PERIGO`, `SAI-PII`, `SAI-VAZAMENTO` |
+  | Conhecimento | `CON-SUSPEITO` (1.1) |
   | Ação | `ACA-RECUSADA` |
 
 **Aprovação** (decisão de 26/11/2026):
@@ -159,15 +161,15 @@ houver) ou o pedido de esclarecimento ou o encaminhamento. O motivo fica no even
 
 ### Registro de versões
 
-| Campo | Versão 1 (Sprint 24) |
-|---|---|
-| Número | `1 (Sprint 24)` |
-| Data de aprovação | Pendente (aprovação técnica da responsável) |
-| Responsável pela aprovação | Responsável pelo projeto (técnica). Uso institucional: autoridade competente da STI, ouvido o Encarregado de Dados |
-| Histórico | Primeira versão |
-| Justificativa | Diretriz de AI Guardrails e aprovação da Sprint 24: RAG seguro, independente do provedor, com dados mascarados e sem envio externo não autorizado |
-| Evidências dos testes | [`sprint-24/IMPACTO_E_EVIDENCIAS.md`](sprint-24/IMPACTO_E_EVIDENCIAS.md) e [`sprint-24/evidencias/`](sprint-24/evidencias/): unidade, fluxo, red teaming, banco e navegador. **Só simulação e integração: sem teste com modelo real** |
-| Riscos residuais | [`SEGURANCA_IA.md`](SEGURANCA_IA.md) §4 |
+| Campo | Versão 1 (Sprint 24) | Versão 1.1 (Sprint 24) |
+|---|---|---|
+| Número | `1 (Sprint 24)` | `1.1 (Sprint 24)` (vigente no branch) |
+| Data de aprovação | Não publicada; substituída pela 1.1 | **Aprovação técnica em 26/11/2026**, condicionada ao tratamento dos riscos e à conclusão dos testes com modelo real. **Aprovação institucional pendente** |
+| Responsável pela aprovação | Responsável pelo projeto (técnica) | Responsável pelo projeto (técnica). Uso institucional: autoridade competente da STI, ouvido o Encarregado de Dados da SEMA-MT |
+| Histórico | Primeira versão | Política conservadora como padrão e única (sem "legado"); texto com sinais de dado real e conhecimento não sintético não vão ao externo; procedimento suspeito suspenso (`CON-SUSPEITO`); mascaramento ampliado (nomes, endereço sem número, RG, CNH, matrícula, IP, servidor interno, formatos fora do comum) |
+| Justificativa | Diretriz de AI Guardrails e aprovação da Sprint 24 | Decisão de 26/11/2026 ("continuidade e homologação final"): tratar os riscos residuais antes de encerrar a sprint e não publicar com envio de dado real ao Gemini |
+| Evidências dos testes | Unidade, fluxo, red teaming, banco e navegador (simulação e integração) | Os mesmos, atualizados, e a homologação com modelo real ([`sprint-24/IMPACTO_E_EVIDENCIAS.md`](sprint-24/IMPACTO_E_EVIDENCIAS.md), etapas 8 e 9) |
+| Riscos residuais | [`SEGURANCA_IA.md`](SEGURANCA_IA.md) §4 | [`SEGURANCA_IA.md`](SEGURANCA_IA.md) §4, atualizado |
 
 ## 4. Eventos de segurança
 

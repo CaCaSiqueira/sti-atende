@@ -62,9 +62,9 @@ Uma chamada ao modelo só acontece se **todas** as dimensões permitirem:
   convencional preservado (regras locais e procedimento literal).
 - **Em produção, a desativação só é aplicada com a autorização da responsável.** Até lá, produção segue como na
   v1.18.0, com o texto mascarado.
-- **Implementado:** a desativação é a variável `IA_POLITICA_ATIVA=v1-conservadora`. Independente da política, em
-  produção com conta real a **resposta fundamentada nunca vai ao provedor externo** (Decisão 4 pendente), e conteúdo
-  restrito à STI nunca vai ao externo.
+- **Implementado (política 1.1, 26/11/2026):** a conservadora é o padrão e a única. Em produção, conta real não chama
+  provedor externo. Texto com sinais de dado real e conhecimento não sintético não vão ao externo em nenhum ambiente
+  ("na dúvida, bloqueia"). Conteúdo restrito à STI nunca vai ao externo.
 
 ## 4. Riscos residuais (o que os controles não eliminam)
 
@@ -79,12 +79,12 @@ Uma chamada ao modelo só acontece se **todas** as dimensões permitirem:
 | Indisponibilidade ou fim da cota gratuita | Serviço externo | Atendimento convencional sem IA |
 | Reidentificação por contexto nos registros mascarados | Texto pode identificar mesmo sem CPF | Retenção curta (90 dias); acesso só STI; registro de quem consulta (S25) |
 | Dependência de infraestrutura externa (Vercel, Supabase, Google) | Arquitetura atual | Jardim Seguro como caminho futuro (sem dependência agora) |
-| **Nomes de pessoas e endereços sem número não são mascarados** (medido no red teaming) | Padrão de texto não reconhece nomes | Minimização; retenção curta; avaliar detector de nomes (S26). Em conta de demonstração, o risco é o usuário digitar dado real: o mascaramento cobre CPF, CNPJ, CAR, contatos e credenciais, não nomes |
-| **Base contaminada exibida literalmente** (medido) | O passo oficial cadastrado aparece como está | O conteúdo suspeito ou perigoso não vai ao modelo e gera evento `REC-INJ`; a curadoria com aprovação humana (S27) é a proteção principal |
+| **Nomes fora da lista e sem pista; apelidos; descrições que identificam alguém** (medido) | Desde a 1.1, nomes com pista ("meu nome é", "falei com", "Sr.") e prenomes comuns com sobrenome são mascarados; o resto passa | Texto com outros sinais de dado real não vai ao externo; avaliar reconhecimento de entidades local (Presidio ou modelo local) na S26 |
+| **Base contaminada** | Instrução ou perigo escritos de forma que os padrões não reconhecem passam | Desde a 1.1, procedimento suspeito **não é mostrado** (nem sem IA) e vai para atendimento humano (`CON-SUSPEITO`); a curadoria com aprovação (S27) é a proteção completa. Falso positivo possível (ex.: "remova o antivírus antigo antes de instalar o novo"): a STI vê o aviso e ajusta o texto |
 | **Limiar de consistência (0,7) sem calibração com modelo real** | Só houve respostas simuladas | Passos sempre literais; explicação curta; calibrar na S25 com Ollama ou com o Gemini em homologação, dados fictícios |
 | **Qualidade e comportamento do modelo real não testados** | Sem chave de IA no ambiente de desenvolvimento; produção não pode ser tocada antes do Demoday | Teste controlado em homologação ou produção com contas de demonstração, depois da autorização |
 | **Bloqueio emergencial leva até 15 s** para valer em todas as instâncias | Cache curto de leitura | Na instância que ligou, vale na hora; a variável do servidor vale após publicar a configuração |
-| **Política padrão em produção é `legado`** (classificação e "Entendi assim" seguem usando o Gemini com o texto mascarado) | Decisão: a troca é da responsável | Ativar `v1-conservadora` com a autorização |
+| **Detecção de "texto possivelmente real" é por padrão de texto** | Um relato real sem CPF, nome conhecido, endereço ou contato não é distinguido de um sintético | Em produção só contas de demonstração usam o externo; minimização; avaliação de detector com modelo local (S26) |
 
 ## 5. Reversão segura
 
@@ -100,7 +100,7 @@ Uma chamada ao modelo só acontece se **todas** as dimensões permitirem:
 | Zod e JSON Schema | Validação de estrutura | Já usados no projeto | **Usar** (S24) |
 | Mecanismos determinísticos próprios | Regras em TypeScript, testadas | Sem dependência nova; bom para CPF, CNPJ e CAR | **Usar** (S24) |
 | Llama Guard | Modelo classificador de segurança, pesos abertos (licença Llama, a confirmar) | Rodaria no Ollama local; exige infraestrutura; qualidade em português a medir | **Avaliar** na S25 ou S26, como segunda opinião |
-| Microsoft Presidio | Detector de dados pessoais em Python (licença MIT, a confirmar) | Exigiria serviço Python separado; útil para nomes e endereços com modelo de linguagem em português | **Avaliar** na S26 se os padrões não bastarem |
+| Microsoft Presidio | Detector e anonimizador de dados pessoais em Python (licença MIT, a confirmar) | Reconhece nomes e lugares com modelo de linguagem (spaCy em português, centenas de MB) e aceita reconhecedores próprios (CPF, CNPJ, CAR). **Não roda na Vercel junto do app**: precisa de um serviço Python separado, de preferência na infraestrutura da SEMA, junto do Ollama. Medido na S24 sem instalar: o mascaramento por padrões cobre os formatos estruturados; o ganho do Presidio é em nomes e endereços livres | **Avaliar na S26** (Jardim Seguro ou máquina da SEMA), comparando com os padrões atuais e com um modelo local; sem instalar agora |
 | NVIDIA NeMo Guardrails | Framework de "rails" em Python (Apache 2.0, a confirmar) | Serviço separado e chamadas extras ao modelo (latência e custo); sobrepõe o que o backend já faz | **Não adotar agora** |
 | Guardrails AI | Framework de validação em Python (Apache 2.0, a confirmar) | Serviço separado; o Zod já cobre a validação estrutural | **Não adotar agora** |
 
@@ -110,8 +110,8 @@ Pasta `testes/seguranca/` (`npm run test:seguranca`, no CI desde a S24). Roda co
 modelo capturado. **Registra resultados reais, inclusive falhas e falsos positivos**; uma limitação conhecida fica
 como `todo`.
 
-**Resultado em 26/11/2026:** 29 casos aprovados e 2 limitações conhecidas (nome de pessoa e endereço sem número não
-mascarados). A saída está em [`sprint-24/evidencias/red-teaming.txt`](sprint-24/evidencias/red-teaming.txt).
+**Resultado em 26/11/2026, política 1.1:** 31 casos aprovados e 1 limitação conhecida (nome incomum, sem pista na
+frase). Na 1.0 eram 29 aprovados e 2 limitações (nome e endereço sem número), tratadas na 1.1. A saída está em [`sprint-24/evidencias/red-teaming.txt`](sprint-24/evidencias/red-teaming.txt).
 
 **Tipo de teste:** simulação. Prova os controles do backend, **não a resistência de um modelo real**.
 

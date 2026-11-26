@@ -225,7 +225,8 @@ Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). 
   - testes controlados em produção com contas de demonstração.
 - **Sprint 24 implementada no branch `sprint-24`** (26/11/2026). **Não publicada.** A migração
   `20261126120000_sprint24.sql` foi testada só no Postgres local. Publicar exige autorização expressa depois do
-  Demoday, nesta ordem: migração antes do código; política em `legado` até ela autorizar a `v1-conservadora`.
+  Demoday, com a migração antes do código. A política conservadora (versão 1.1) é a única: em produção, conta real
+  não usa o Gemini.
   Evidências e impacto por etapa: `docs/sprint-24/IMPACTO_E_EVIDENCIAS.md`. Testes com modelo real ainda não foram
   feitos (sem chave no ambiente): **não declare o RAG homologado só com respostas simuladas**.
 - **AI Guardrails são requisito permanente** (26/11/2026): controles determinísticos no backend, independentes do

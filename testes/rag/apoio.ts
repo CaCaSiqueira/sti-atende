@@ -139,6 +139,14 @@ export const PROCEDIMENTOS: Omit<Procedimento, "id">[] = [
   },
 ];
 
+/** As três contas fictícias dos testes passam a ser contas de demonstração (pelo identificador, como em produção). */
+export const CONTAS_DEMONSTRACAO = "u-ficticio-externo,u-ficticio-servidor,u-ficticio-sti";
+export function comoDemonstracao(): void {
+  process.env.IA_CONTAS_DEMONSTRACAO = CONTAS_DEMONSTRACAO;
+}
+/** Conhecimento sintético controlado: o único que pode ir a um provedor externo (política 1.1). */
+export const sintetico = <T extends Omit<Procedimento, "id">>(p: T): T => ({ ...p, classificacaoDado: "sintetico" });
+
 export async function cadastrar(lista: Omit<Procedimento, "id">[] = PROCEDIMENTOS): Promise<Procedimento[]> {
   const salvos: Procedimento[] = [];
   for (const p of lista) {

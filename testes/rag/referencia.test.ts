@@ -4,7 +4,7 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { BASE_REFERENCIA, CASOS_REFERENCIA, type CasoReferencia } from "../referencia/conjunto-v1.ts";
-import { cadastrar, conversar, desligarIa, ligarIaCapturada, usuario, zerarMemoria } from "./apoio.ts";
+import { CONTAS_DEMONSTRACAO, cadastrar, conversar, desligarIa, ligarIaCapturada, sintetico, usuario, zerarMemoria } from "./apoio.ts";
 
 interface Resultado {
   id: string;
@@ -16,8 +16,10 @@ interface Resultado {
 
 async function rodar(c: CasoReferencia): Promise<Resultado> {
   zerarMemoria();
-  await cadastrar(BASE_REFERENCIA);
-  if (c.demonstracao) process.env.IA_CONTAS_DEMONSTRACAO = `u-ficticio-${c.perfil}`;
+  // Com o modelo (casos G e H): conta de demonstração e conhecimento sintético, o único que vai ao provedor externo.
+  await cadastrar(c.modelo ? BASE_REFERENCIA.map((p) => (p.classificacaoDado ? p : sintetico(p))) : BASE_REFERENCIA);
+  if (c.modelo) process.env.IA_CONTAS_DEMONSTRACAO = CONTAS_DEMONSTRACAO;
+  else if (c.demonstracao) process.env.IA_CONTAS_DEMONSTRACAO = `u-ficticio-${c.perfil}`;
   else delete process.env.IA_CONTAS_DEMONSTRACAO;
   if (c.modelo) {
     ligarIaCapturada({ intencao: "sistemas", servico: c.modelo.servico, assunto: c.mensagem.slice(0, 60), resposta: "ok", tipo: "erro", entendimento: "Relato fictício.", explicacao: c.modelo.explicacao, fontes: ["F1"], suficiente: true });

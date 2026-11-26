@@ -28,6 +28,24 @@ const casos: [string, string, string][] = [
   ["JWT", "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnop", "[TOKEN]"],
   ["token do GitHub", "ghp_abcdefghijklmnopqrstuvwxyz0123456789", "[TOKEN]"],
   ["chave do Supabase", "sb_secret_abcdefghij1234567890", "[TOKEN]"],
+  // Sprint 24, política 1.1: nomes, endereço sem número, dados institucionais e formatos fora do comum.
+  ["nome com pista", "Meu nome é Maria Fictícia de Souza e o SIMLAM não abre", "Meu nome é [NOME] e o SIMLAM não abre"],
+  ["nome com pista, em minúsculas", "meu nome é joão pedro e o siga não abre", "meu nome é [NOME] e o siga não abre"],
+  ["nome depois de 'falei com'", "Falei com o Carlos Teste ontem", "Falei com o [NOME] ontem"],
+  ["nome depois de 'Sou a'", "Sou a Beatriz e preciso de ajuda", "Sou a [NOME] e preciso de ajuda"],
+  ["prenome da lista com sobrenome", "A Ana Paula Fictícia abriu o chamado", "A [NOME] abriu o chamado"],
+  ["endereço sem número", "moro na rua das flores perto da praça", "moro na [ENDERECO] perto da praça"],
+  ["avenida sem número, minúsculas", "fica na avenida getúlio vargas", "fica na [ENDERECO]"],
+  ["propriedade rural com nome", "O CAR da Fazenda Boa Esperança não sincroniza", "O CAR da [ENDERECO] não sincroniza"],
+  ["CPF com hífens", "cpf 529-982-247-25", "cpf [CPF]"],
+  ["CNPJ com espaços", "cnpj 11 222 333 0001 81", "cnpj [CNPJ]"],
+  ["celular com espaços", "cel 65 9 9999 1234", "cel [TELEFONE]"],
+  ["e-mail por extenso", "fulano arroba example ponto com", "[EMAIL]"],
+  ["matrícula funcional", "matrícula 123456", "matrícula [MATRICULA]"],
+  ["RG", "RG 12.345.678-9", "RG [RG]"],
+  ["IP interno", "o servidor 10.0.0.5 caiu", "o servidor [IP] caiu"],
+  ["servidor interno", "o app.intranet está fora", "o [HOST_INTERNO] está fora"],
+  ["cadeia de conexão", "postgres://usuario:segredo@db.local:5432/x", "[TOKEN]"],
 ];
 
 for (const [nome, entrada, esperado] of casos) {
@@ -48,6 +66,12 @@ const legitimos = [
   "conversa 3f2a9c1e-7b4d-4e8a-9c0f-1a2b3c4d5e6f",
   "o processo 1234/2026 não abre",
   "token expirado ao entrar no SISFLORA",
+  "o sistema da fazenda está dando erro",
+  "sou o responsável pelo setor de licenciamento",
+  "rua sem saída",
+  "versão 1.18.0",
+  "Jardim Seguro",
+  "o processo da Analista A",
 ];
 for (const texto of legitimos) {
   test(`não mascara texto legítimo: "${texto}"`, () => assert.equal(mascarar(texto).texto, texto));

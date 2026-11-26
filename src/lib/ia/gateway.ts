@@ -44,12 +44,19 @@ export interface ContextoIa {
   conversaId?: string | null;
   /** Classificação da informação enviada (a mais alta entre as partes). */
   classificacao: Classificacao;
+  /** Conhecimento enviado junto é todo sintético (true), não é (false) ou não há conhecimento (null/ausente). */
+  conhecimentoSintetico?: boolean | null;
 }
 
 export interface PedidoIa<T> {
   tarefa: Tarefa;
   instrucoes: string;
   entrada: string;
+  /**
+   * O que a pessoa escreveu (texto livre), para ver se há sinais de dado real. Sem ele, vale a entrada inteira.
+   * Na resposta fundamentada, a entrada tem também o conhecimento (controlado), que não conta como texto livre.
+   */
+  textoLivre?: string;
   /** JSON Schema da resposta (saída estruturada). */
   esquema: object;
   /** Confere o formato (zod). Lança erro se a resposta não servir. */
@@ -191,6 +198,7 @@ export async function gerar<T>(p: PedidoIa<T>): Promise<ResultadoIa<T>> {
     meta.provedor = provedor;
     meta.modelo = modeloDoProvedor(provedor);
 
+    const sinais = mascarar(p.textoLivre ?? p.entrada);
     const decisao = decidirPolitica({
       politica: meta.politica,
       provedor,
@@ -199,9 +207,11 @@ export async function gerar<T>(p: PedidoIa<T>): Promise<ResultadoIa<T>> {
       contextoDados: meta.contextoDados,
       classificacao: p.contexto.classificacao,
       localAutorizadoEmProducao: /^sim$/i.test(env().IA_OLLAMA_PRODUCAO_AUTORIZADO?.trim() ?? ""),
+      sinaisDeDadoReal: sinais.total > 0,
+      conhecimentoSintetico: p.contexto.conhecimentoSintetico ?? null,
     });
     if (!decisao.permitido) {
-      eventos.push({ ...base, regra: decisao.regra, motivo: decisao.motivo, detalhe: { classificacao: p.contexto.classificacao, externo: PROVEDORES_EXTERNOS.has(provedor) } });
+      eventos.push({ ...base, regra: decisao.regra, motivo: decisao.motivo, detalhe: { classificacao: p.contexto.classificacao, externo: PROVEDORES_EXTERNOS.has(provedor), ...sinais.ocorrencias } });
       return terminar({ ok: false, motivo: "bloqueado_politica", regra: decisao.regra, detalhe: decisao.motivo });
     }
 
