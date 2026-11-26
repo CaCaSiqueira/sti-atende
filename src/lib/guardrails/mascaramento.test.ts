@@ -7,6 +7,7 @@ const casos: [string, string, string][] = [
   ["CPF formatado", "Meu CPF é 529.982.247-25", "Meu CPF é [CPF]"],
   ["CPF sem pontos (dígito válido)", "cpf 52998224725", "cpf [CPF]"],
   ["CPF com hífen só no fim", "529982247-25", "[CPF]"],
+  ["CPF com espaços (dígito válido)", "cpf 529 982 247 25", "cpf [CPF]"],
   ["CNPJ formatado", "CNPJ 11.222.333/0001-81", "CNPJ [CNPJ]"],
   ["CNPJ sem pontos (dígito válido)", "empresa 11222333000181", "empresa [CNPJ]"],
   ["CAR com pontos", "CAR MT-5103403-C2A3.4F5B.89AD.4E0F.8C1D.0A2B.3C4D.5E6F não sincroniza", "CAR [CAR] não sincroniza"],

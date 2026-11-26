@@ -9,7 +9,7 @@ import { PRAZO_SLA_HORAS } from "../sla.ts";
  * referência (supabase/testes/analise.test.ts). As regras estão descritas no README ("Regras dos indicadores").
  */
 
-export const VERSAO_REGRAS = "3 (Sprint 21)";
+export const VERSAO_REGRAS = "4 (Sprint 24)";
 
 const HORA_MS = 3_600_000;
 const DIA_MS = 24 * HORA_MS;

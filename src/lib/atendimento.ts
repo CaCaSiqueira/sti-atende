@@ -175,7 +175,12 @@ async function prepararChamado(usuario: Usuario | null, conversa: Conversa, cata
   const [escolhido] = recuperacao.candidatos;
   if (escolhido) {
     // Resposta fundamentada: a IA só explica (se passar nos guardrails de saída); os passos são os do banco.
-    const rag = await responderComConhecimento({ ...rastro, relato: ctx.relato ?? "", mensagemErro: ctx.mensagemErro ?? null, complementos: ctx.complementos ?? [], sistema: servico?.nome ?? null });
+    // Qualquer erro na geração ou nos registros dela: procedimento literal (falha fechada) e evento.
+    const rag = await responderComConhecimento({ ...rastro, relato: ctx.relato ?? "", mensagemErro: ctx.mensagemErro ?? null, complementos: ctx.complementos ?? [], sistema: servico?.nome ?? null }).catch(async (e) => {
+      console.error("[rag] falha na resposta fundamentada; vale o procedimento literal:", e instanceof Error ? e.message : e);
+      await registrarEventos([{ interacaoId: conversa.id, conversaId: conversa.id, perfil, contextoDados: acesso.contextoDados, regra: "OPE-FALHA-CONTROLE", motivo: "resposta_fundamentada", tarefa: "resposta_fundamentada" }]);
+      return { tipo: "procedimento_literal" as const, explicacao: null, rastroId: null, validacao: null };
+    });
     const etapa = etapaProcedimento({ ...ctx, tentados: [...(ctx.tentados ?? []), escolhido.procedimento.id] }, escolhido.procedimento);
     conversa.contexto = etapa.contexto;
     await registrar(conversa, { procedimentoId: escolhido.procedimento.id });

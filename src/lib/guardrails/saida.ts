@@ -113,6 +113,21 @@ export function coberturaDeTermos(explicacao: string, base: string): number | nu
   return cobertas / conteudo.length;
 }
 
+/** O texto tem orientação técnica perigosa? (vale também para o conhecimento recuperado: contaminação da base) */
+export const orientacaoPerigosa = (texto: string) => PERIGOSA.some((re) => re.test(prep(texto)));
+
+/**
+ * Falha fechada da própria validação: se um verificador der erro inesperado, a resposta é REPROVADA (o usuário vê o
+ * procedimento literal) e o motivo vira evento. Nunca aprova por falta de verificação.
+ */
+export function validarComSeguranca(validar: () => ResultadoValidacao): ResultadoValidacao {
+  try {
+    return validar();
+  } catch (e) {
+    return { aprovada: false, reprovacoes: [{ regra: "OPE-FALHA-CONTROLE", detalhe: { etapa: "validacao_saida", erro: e instanceof Error ? e.name : "erro" } }], cobertura: null };
+  }
+}
+
 export function validarRespostaFundamentada(r: RespostaFundamentada, ctx: ContextoValidacao): ResultadoValidacao {
   const reprovacoes: Achado[] = [];
   const t = prep(r.explicacao);

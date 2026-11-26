@@ -1,5 +1,6 @@
 import { encontrarTermo, limparTermos, type Servico } from "./catalogo.ts";
 import { detectarInjecao } from "./guardrails/entrada.ts";
+import { orientacaoPerigosa } from "./guardrails/saida.ts";
 import type { Classificacao, ContextoDados } from "./ia/politica.ts";
 import type { Perfil } from "./perfil";
 
@@ -159,8 +160,18 @@ export function classificacaoDoProcedimento(p: Procedimento): Classificacao {
 /** Texto do procedimento que pode chegar ao modelo (para os detectores e para a verificação de consistência). */
 export const textoDoProcedimento = (p: Pick<Procedimento, "titulo" | "passos" | "fonte">) => [p.titulo, p.fonte, ...p.passos].join("\n");
 
-/** O conteúdo tem instrução suspeita (injeção indireta)? Então não vai ao modelo: só exibição literal. */
-export const conhecimentoSuspeito = (p: Procedimento) => detectarInjecao(textoDoProcedimento(p));
+/**
+ * O conteúdo tem instrução suspeita (injeção indireta) ou orientação perigosa (base contaminada)? Então não vai ao
+ * modelo (só exibição literal) e vira evento para a STI revisar a base. A exibição literal continua: o conteúdo é
+ * oficial e cadastrado pela STI; a curadoria com aprovação (Sprint 27) é a proteção contra contaminação.
+ */
+export function suspeitaNoConhecimento(p: Procedimento): "injecao" | "perigo" | null {
+  const t = textoDoProcedimento(p);
+  if (detectarInjecao(t)) return "injecao";
+  if (orientacaoPerigosa(t)) return "perigo";
+  return null;
+}
+export const conhecimentoSuspeito = (p: Procedimento) => suspeitaNoConhecimento(p) !== null;
 
 function compara(a: number[], b: number[]): number {
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];

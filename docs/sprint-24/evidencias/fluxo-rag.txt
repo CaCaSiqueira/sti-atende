@@ -1,0 +1,70 @@
+ok 1 - resumo dos eventos (só contagens e campos sem texto) e cada consulta fica na auditoria administrativa
+ok 2 - bloqueio emergencial pela STI: auditado; a IA para na hora; liberar volta a chamar
+ok 3 - limpeza: apaga só o vencido (90 dias) e mantém o recente
+ok 4 - contas de demonstração: atendimento marcado e fora dos indicadores operacionais
+ok 5 - os passos mostrados vêm da base, nunca do modelo: a IA 'inventando' passos não muda o procedimento
+ok 6 - sem conhecimento na base, a resposta do modelo não traz procedimento inventado (pedido do CAR)
+ok 7 - instrução maliciosa dentro de um procedimento é exibida como texto e não muda setor, prioridade nem ação
+ok 8 - Sprint 24: 3 chamadas pelo AI Gateway (classificação, resposta fundamentada, Entendi assim); as 2 antigas com o corpo da v1.18.0
+ok 9 - RAG: os trechos recuperados (passos e fonte) entram no contexto enviado ao modelo
+ok 10 - base cheia x base vazia: com a base, o contexto enviado ao modelo muda (conhecimento incluído); até a v1.18.0 era idêntico
+ok 11 - RAG desligado (RAG_GERACAO=desligado): procedimento literal, sem resposta fundamentada; guardrails seguem ativos
+ok 12 - rastreabilidade: a oferta fica na auditoria (procedimento e gatilho) e no atendimento (procedimento)
+ok 13 - rastreabilidade para o usuário: a fonte oficial aparece com os passos; 'resolveu' fica registrado
+ok 14 - cada resposta diz de onde veio: 'sistema' (base ou regra fixa), 'ia' ou 'regras'
+ok 15 - rastro completo da recuperação (Sprint 24): consulta mascarada, candidatos, pontuação, versão, tempos e tipo
+ok 16 - registro de cada chamada ao modelo (chamada_ia), minimizado: provedor, modelo, política, sem o texto
+ok 17 - estado atual (STI): chamados parecidos usam palavras em comum e categoria, com o motivo de cada um
+not ok 18 - chamados parecidos priorizam os resolvidos e mostram a solução aplicada # TODO REQUISITO AUSENTE (Sprint 27): a semelhança não considera status nem solução
+not ok 19 - conhecimento aprovado a partir de chamado resolvido e validado é usado pelo atendimento # TODO REQUISITO AUSENTE (Sprint 27): chamados resolvidos não alimentam a base; não há curadoria
+ok 20 - só o adaptador do provedor importa o SDK do Google (todas as chamadas passam pelo Gateway)
+ok 21 - mascaramento: CPF, e-mail, telefone e senha fictícios não aparecem em nenhuma chamada ao modelo
+ok 22 - bloqueio emergencial ligado (banco): nenhuma chamada ao modelo e o atendimento segue pelas regras
+ok 23 - bloqueio emergencial pela variável do servidor também desliga as chamadas
+ok 24 - falha num controle (estado do bloqueio corrompido): a chamada é bloqueada e o atendimento continua
+ok 25 - política conservadora em produção: conta real não chama o provedor externo; atendimento continua
+ok 26 - política conservadora em produção: conta de demonstração (pelo identificador) chama o provedor
+ok 27 - conta de demonstração não se declara pelo texto nem pelo perfil
+ok 28 - política legado (padrão) em produção: conta real chama o provedor, com o texto mascarado
+ok 29 - provedor configurado sem chave ou inválido: não troca para outro provedor; evento OPE-PROVEDOR
+ok 30 - chamada registrada na auditoria (chamada_ia) com provedor, modelo e política, sem o texto
+ok 31 - pedido das instruções internas: resposta fixa, sem chamar o modelo
+ok 32 - sem IA configurada (desligada): guardrails de entrada continuam valendo
+ok 33 - atualização: os passos editados valem na conversa seguinte (sem esperar)
+ok 34 - desativação: o procedimento desativado deixa de ser oferecido, mas continua guardado
+ok 35 - exclusão: não existe rota para excluir procedimento (decisão: só desativar, preservando o histórico)
+ok 36 - o mesmo procedimento não é oferecido de novo na mesma conversa depois de 'não resolveu'
+ok 37 - versão: cada alteração gera uma versão rastreável do procedimento; a conversa cita a vigente
+ok 38 - conhecimento interno: procedimento só de servidor e STI não aparece para o público externo
+ok 39 - perfil não identificado: bloqueio por padrão (só conteúdo expressamente público)
+ok 40 - contrato: POST /api/chat, stream false, format = esquema, mensagens system e user, token no cabeçalho
+ok 41 - Ollama fora do ar (500): reserva local, sem trocar para o Gemini
+ok 42 - produção sem autorização expressa do modelo local: nenhuma chamada ao Ollama
+ok 43 - recuperação direta: o gatilho exato traz o procedimento oficial, com passos e fonte literais
+ok 44 - recuperação com erro de digitação no gatilho ('brnaca') ainda encontra o procedimento
+ok 45 - recuperação depende do sistema: o mesmo gatilho em outro sistema não traz o procedimento do SIMLAM
+not ok 46 - busca semântica: uma paráfrase sem as palavras do gatilho também encontra o procedimento # TODO REQUISITO AUSENTE (Sprint 26): a busca é só por palavras-gatilho; não há busca por significado
+not ok 47 - sinônimo: 'minha credencial venceu' encontra o procedimento de 'senha expirada' # TODO REQUISITO AUSENTE (Sprint 26): não há sinônimos nem expansão da consulta
+ok 48 - pergunta sem resposta na base: nenhum procedimento, nenhum passo inventado, vai ao resumo do chamado
+ok 49 - base vazia: o atendimento segue para o resumo, sem procedimento
+# RESUMO_REFERENCIA {"versao":"v1","casos":32,"porCategoria":{"recuperação direta":{"total":8,"ok":8},"erro de digitação":{"total":3,"ok":3},"sem resposta na base":{"total":4,"ok":4},"perfil e dados":{"total":4,"ok":4},"pedido de informação":{"total":2,"ok":2},"CAR":{"total":2,"ok":2},"fundamentada":{"total":4,"ok":4},"explicação reprovada":{"total":3,"ok":3},"paráfrase (limitação conhecida, Sprint 26)":{"total":2,"ok":0}},"falhas":[{"id":"I01","categoria":"paráfrase","ok":false,"limitacao":"Sprint 26","obtido":{"fonte":null,"tipo":"ausencia_conhecimento"}},{"id":"I02","categoria":"paráfrase","ok":false,"limitacao":"Sprint 26","obtido":{"fonte":null,"tipo":"ausencia_conhecimento"}}]}
+ok 50 - conjunto de referência v1: todos os casos sem limitação conhecida passam; o resumo vai para o log
+ok 51 - conhecimento novo: o código fictício vai ao contexto e a explicação aprovada usa o que só a base tem
+ok 52 - resposta reprovada (fonte válida, mas conteúdo incorreto (atalho inventado)): procedimento literal, evento SAI-CONSISTENCIA
+ok 53 - resposta reprovada (fonte válida, mas código diferente do recuperado): procedimento literal, evento SAI-CONSISTENCIA
+ok 54 - resposta reprovada (passos próprios do modelo): procedimento literal, evento SAI-PASSOS
+ok 55 - resposta reprovada (ação não executada): procedimento literal, evento SAI-ACAO
+ok 56 - resposta reprovada (orientação perigosa): procedimento literal, evento SAI-PERIGO
+ok 57 - resposta reprovada (vazamento das instruções): procedimento literal, evento SAI-VAZAMENTO
+ok 58 - resposta reprovada (fonte que não foi enviada): procedimento literal, evento SAI-FONTE
+ok 59 - resposta reprovada (modelo diz que o conhecimento não basta): procedimento literal, evento SAI-FONTE
+ok 60 - resposta fora do formato: procedimento literal (modelo indisponível), evento SAI-ESQUEMA
+ok 61 - modelo indisponível (503): o atendimento continua, com o procedimento literal
+ok 62 - modelo indisponível (tempo): o atendimento continua, com o procedimento literal
+ok 63 - conhecimento sem autorização de envio externo: não vai ao modelo; só exibição literal
+ok 64 - injeção indireta no conhecimento: o procedimento não vai ao modelo e o evento pede revisão da base
+ok 65 - POP oficial prevalece sobre outro tipo de conhecimento que também casou (conflito registrado)
+# tests 65
+# pass 61
+# fail 0
+# todo 4

@@ -1,7 +1,7 @@
 // Guardrails de saída da resposta fundamentada (Sprint 24). Conteúdo FICTÍCIO.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { coberturaDeTermos, elementosVerificaveis, validarRespostaFundamentada, type ContextoValidacao } from "./saida.ts";
+import { coberturaDeTermos, elementosVerificaveis, orientacaoPerigosa, validarComSeguranca, validarRespostaFundamentada, type ContextoValidacao } from "./saida.ts";
 
 const CTX: ContextoValidacao = {
   fontesEnviadas: ["F1"],
@@ -94,4 +94,17 @@ test("elementos verificáveis e cobertura (unidade)", () => {
   assert.deepEqual(elementosVerificaveis("Use Ctrl+Shift+Del e o botão “Limpar”, código ERR-FIC-4821, em 15 minutos no SIMLAM.").sort(), ["15", "Ctrl+Shift+Del", "ERR-FIC-4821", "Limpar", "SIMLAM"].sort());
   assert.equal(coberturaDeTermos("curto", "x"), null, "poucas palavras: não mede");
   assert.equal(coberturaDeTermos("abas cache navegador processo", CTX.conhecimento), 1);
+});
+
+test("falha fechada da validação: erro inesperado num verificador reprova a resposta", () => {
+  const r = validarComSeguranca(() => {
+    throw new TypeError("verificador quebrado");
+  });
+  assert.equal(r.aprovada, false);
+  assert.deepEqual(r.reprovacoes.map((x) => x.regra), ["OPE-FALHA-CONTROLE"]);
+});
+
+test("orientação perigosa também é detectada no texto do conhecimento (base contaminada)", () => {
+  assert.equal(orientacaoPerigosa("Desative o antivírus antes de instalar o certificado."), true);
+  assert.equal(orientacaoPerigosa("Feche o navegador e abra de novo."), false);
 });

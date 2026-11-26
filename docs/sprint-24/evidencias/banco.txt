@@ -1,0 +1,57 @@
+ok 1 - total, situação e limites do período batem com o SQL de referência
+ok 2 - chamados por sistema (com 'não informado') batem com o SQL de referência
+ok 3 - tempo médio de resolução e SLA batem com o SQL de referência
+ok 4 - filtros combinados batem com o SQL de referência
+ok 5 - categoria técnica (Sprint 19): contagem por categoria e recorrência por categoria batem com o SQL de referência
+ok 6 - efetividade do agente (Sprint 21): desfechos, procedimentos e perguntas batem com o SQL de referência
+ok 7 - o banco recusa tipo de erro e desfecho fora da lista; um chamado nasce de um atendimento só
+ok 8 - parâmetros das regras gravados com os padrões documentados
+ok 9 - busca no banco ignora acentos e maiúsculas, como a busca antiga
+ok 10 - a coluna acompanha as mudanças (é calculada pelo banco)
+ok 11 - 10 pedidos simultâneos do mesmo solicitante: só 1 aceito; os 9 recebem a mesma próxima liberação
+ok 12 - solicitantes diferentes não se bloqueiam
+ok 13 - passada a janela, um novo pedido é aceito
+ok 14 - pedido nasce como 'solicitada' e simulação; 'concluída' exige protocolo do serviço real
+ok 15 - o navegador (anon e authenticated) não pode pedir sincronização direto no banco
+ok 16 - o catálogo gravado pela migração é igual ao catálogo padrão do código
+ok 17 - todo serviço do catálogo inicial passa nas regras da tela de edição
+ok 18 - o banco recusa ação, perfil e dado obrigatório fora da lista
+ok 19 - módulo precisa de um sistema principal que exista; o principal com módulos não pode ser apagado
+ok 20 - começa vazio: nenhuma categoria e nenhum chamado classificado por suposição
+ok 21 - categoria exige nome, gatilho e sistema do catálogo (ou nenhum = todos)
+ok 22 - uma categoria atual por chamado, coerente com a situação
+ok 23 - histórico guarda sugestão e correção; apagar o chamado apaga o histórico; a categoria em uso não some do chamado sem querer
+ok 24 - a base de conhecimento começa vazia (nada inventado)
+ok 25 - procedimento exige serviço do catálogo, gatilho, passo e fonte oficial
+ok 26 - serviço com procedimento não pode ser apagado do catálogo
+ok 27 - chamado guarda o sistema afetado (serviço do catálogo); chamados antigos ficam sem
+ok 28 - registro das perguntas: começa vazio, sem coluna para o texto da pergunta
+ok 29 - registro das perguntas: só origens e resultados da lista; interpretação é um objeto
+ok 30 - registro das perguntas: RLS ligado e sem políticas (o navegador não lê nada)
+ok 31 - trava contra clique duplo: 10 cliques simultâneos, só 1 passa a conversa para 'processando'
+ok 32 - auditoria aceita só os eventos previstos e continua se a conversa for apagada
+ok 33 - 20 requisições simultâneas com limite 5: exatamente 5 passam
+ok 34 - chaves diferentes não se misturam
+ok 35 - a janela vence e a contagem recomeça
+ok 36 - o navegador (anon e authenticated) não pode chamar a função; o servidor (service_role) pode
+ok 37 - todas as migrações aplicam em ordem num banco vazio
+ok 38 - toda tabela pública tem RLS ligado (o navegador não lê nada direto)
+ok 39 - com as permissões padrão do Supabase, o navegador (anon) não lê nem grava nada: o RLS barra
+ok 40 - bucket dos prints é privado e só aceita imagens
+ok 41 - histórico inicial: abertura de todos os chamados e resolução dos resolvidos
+ok 42 - RP aceita só números (regra também no banco)
+ok 43 - procedimentos antigos: versão 1 no histórico, campos novos 'não informado' e sem envio externo
+ok 44 - os 3 procedimentos fictícios da apresentação viram demonstração (versão 2, conteúdo igual)
+ok 45 - versão: cada mudança de conteúdo gera N+1 no histórico; sem mudança, nada; o app não escolhe o número
+ok 46 - procedimento com histórico não pode ser apagado (só desativado)
+ok 47 - auditoria do atendimento aceita chamada_ia e continua recusando evento fora da lista
+ok 48 - contexto dos dados: atendimentos e chamados antigos ficam 'não informado'; valor fora da lista é recusado
+ok 49 - eventos: regra no formato do catálogo; retenção excepcional exige motivo e data
+ok 50 - limpeza: apaga só o vencido e sem retenção excepcional, guarda os agregados e registra na auditoria
+ok 51 - retenção configurável: com 200 dias, nada do que sobrou é apagado
+ok 52 - rastros do RAG: tipo de resposta fora da lista é recusado; vencidos viram agregado na limpeza
+ok 53 - o navegador (anon e authenticated) não executa as funções nem lê as tabelas novas
+# tests 53
+# pass 53
+# fail 0
+# todo 0

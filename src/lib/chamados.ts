@@ -662,6 +662,8 @@ export async function listarParaAnalise(de: string, ate: string, limite: number)
       db
         .from("chamados")
         .select("id, assunto, descricao, mensagem_erro, aberto_em, resolvido_em, status, prioridade, setor, responsavel, responsavel_id, servico_id, tipo_problema, origem, categoria_id, categoria_situacao, solucao")
+        // Sprint 24: contas de demonstração ficam fora dos indicadores operacionais.
+        .neq("contexto_dados", "demonstracao")
         .gte("aberto_em", de)
         .lt("aberto_em", ate)
         .order("aberto_em", { ascending: false })

@@ -29,6 +29,7 @@ test("Visão Geral e Configurações são exclusivas da STI", () => {
   assert.equal(exigeSti("/api/categorias/sugerir"), true);
   assert.equal(exigeSti("/inteligencia"), true);
   assert.equal(exigeSti("/api/inteligencia/consulta"), true);
+  assert.equal(exigeSti("/api/ia/seguranca"), true, "registros de segurança da IA: só STI (Sprint 24)");
   assert.equal(exigeSti("/chamados"), false);
   assert.equal(exigeSti("/chamados/INC-0500"), false);
   assert.equal(exigeSti("/assistente"), false);

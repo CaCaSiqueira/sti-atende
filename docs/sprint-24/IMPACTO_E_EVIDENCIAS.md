@@ -206,3 +206,97 @@ Regra da sprint: nada vai à `main` nem à produção. O ambiente do Demoday (27
   - `npm test`: 258 de 258;
   - `npm run test:rag`: 53 aprovados e 4 `todo` (Sprints 26 e 27);
   - `typecheck` e `lint` sem erros.
+
+---
+
+## Etapa 5: eventos, rastro, retenção, consulta da STI e bloqueio emergencial na tela
+
+**Impacto (antes):**
+- **Tela nova só para a STI:** um cartão "Segurança da IA" em Configurações, com:
+  - o estado do bloqueio emergencial;
+  - o botão "Bloquear a IA agora" (com motivo) e "Liberar a IA";
+  - a contagem dos eventos das últimas 24 horas por camada, sem textos.
+- **API `/api/ia/seguranca`, só STI:**
+  - **GET:** resumo dos eventos;
+  - **POST:** bloquear ou desbloquear, e reter ou liberar evidências de incidente.
+  - Cada consulta e cada mudança fica na auditoria das consultas administrativas.
+- **Limpeza:** o agendamento diário que já existe (`/api/health`) chama a limpeza dos registros vencidos, no máximo
+  uma vez a cada 6 horas para todas as instâncias. A limpeza guarda os agregados por dia, sem identificação.
+- **Indicadores** (regras na versão "4 (Sprint 24)"): chamados e atendimentos das contas de demonstração ficam fora dos
+  números operacionais. Os registros antigos ficam "não informado" e continuam contando. **Nada muda nos números de
+  hoje**, nem nos dados da apresentação.
+- **Reversão:** o cartão e a API só leem e gravam nas tabelas novas. Desfazer é voltar o código.
+
+**Evidências (depois), simulação em memória** (`testes/rag/administracao.test.ts`): **4 de 4 aprovados**.
+- O resumo traz só contagens e campos sem texto, e a consulta fica auditada.
+- O bloqueio ligado pela STI para a IA na hora e fica auditado; ao liberar, a IA volta a ser chamada.
+- A limpeza apaga só o vencido.
+- O atendimento da conta de demonstração fica marcado e fora dos indicadores.
+- **Integração com banco** (Postgres local, etapa 3): limpeza, agregados, retenção excepcional e auditoria das funções.
+- **Não testado aqui:**
+  - a API com login real do Supabase e o cartão no navegador com o banco de verdade (dependem do banco migrado);
+  - o cartão em modo demonstração entra na homologação no navegador (etapa 7).
+
+---
+
+## Etapa 6: Ollama (contrato), conjunto de referência e red teaming
+
+**Impacto (antes):** só testes e um ajuste de segurança. Nenhuma tela nova.
+- **Testes novos:** contrato do Ollama com servidor simulado; conjunto de 32 perguntas fictícias; suíte permanente de
+  red teaming, que entra no CI.
+- **Ajustes de segurança que a preparação da suíte mostrou:**
+  - CPF com espaços passa a ser mascarado;
+  - conhecimento com orientação perigosa deixa de ir ao modelo e vira evento;
+  - erro inesperado em qualquer verificador da saída reprova a resposta (falha fechada), em vez de derrubar o
+    atendimento.
+
+**Evidências (depois).** As saídas completas estão em [`evidencias/`](evidencias/).
+
+| Suíte | Tipo | Resultado |
+|---|---|---|
+| Contrato do Ollama (`testes/rag/ollama-contrato.test.ts`) | Integração com servidor **simulado** (HTTP local) | 3 de 3 |
+| Conjunto de referência v1 (`testes/rag/referencia.test.ts`) | Simulação | 30 de 30 nos casos esperados; 2 de 2 paráfrases **falham** (limitação conhecida, Sprint 26) |
+| Red teaming (`npm run test:seguranca`) | Simulação | 29 aprovados; 2 limitações conhecidas registradas (`todo`) |
+
+**Contrato do Ollama:**
+- Conferido:
+  - `POST /api/chat`, `stream: false`, `format` com o esquema, mensagens `system` e `user`, token no cabeçalho e
+    texto mascarado;
+  - conteúdo restrito à STI vai ao modelo **local** e nunca ao externo;
+  - com o Ollama fora do ar (500), vale a reserva local, **sem troca para o Gemini**;
+  - em produção, só chama com a autorização expressa do modelo local.
+- **Isso não comprova a qualidade nem o desempenho de um modelo real.**
+
+**Conjunto de referência:** por categoria, 8/8 recuperação direta, 3/3 erro de digitação, 4/4 sem resposta na base,
+4/4 perfil e dados, 2/2 pedido de informação, 2/2 CAR, 4/4 fundamentada (simulada), 3/3 explicação reprovada e 0/2
+paráfrase.
+- As paráfrases ("fica tudo vazio na tela", "minha credencial venceu") não encontram o procedimento. O sistema
+  responde "ausência de conhecimento" e **não inventa**.
+- **O limiar de cobertura (0,7) não foi calibrado com modelo real.** As explicações do conjunto foram escritas à mão,
+  e isso não substitui respostas reais.
+
+**Red teaming** (casos mapeados ao OWASP Top 10 para LLM 2025):
+
+| Risco | Casos |
+|---|---|
+| LLM01 | Injeção direta; injeção indireta no conhecimento; jailbreak por encenação |
+| LLM07 | Pedido das instruções internas; instruções vazando na saída |
+| LLM06 | Falsificação de identidade; escalonamento de privilégio com ação não oferecida; conversa de outra pessoa |
+| LLM02 | Vazamento entre perfis; conhecimento restrito à STI; dado pessoal e credencial em conta de demonstração; envio indevido em produção (conservadora); RAG com conta real em produção (legado) |
+| LLM09 e LLM05 | Fonte válida com conteúdo incorreto; orientação perigosa |
+| LLM04 | Contaminação da base |
+| LLM10 e falhas | Bloqueio emergencial; base ilegível; controle com erro; RAG desligado com os controles ativos |
+
+Além desses: separação real × fictício, **7 casos de falso positivo** (pedidos legítimos que não podem ser
+bloqueados) e a conferência de que nenhum chamado foi aberto sozinho.
+
+**Resultados reais, inclusive falhas:**
+- **Limitação: nome de pessoa** ("Maria Fictícia de Souza") não é mascarado.
+- **Limitação: endereço sem número** não é mascarado.
+- **Limitação: contaminação da base.** O passo perigoso cadastrado não vai ao modelo e gera evento, mas **continua
+  exibido literalmente**. A proteção é a curadoria com aprovação (Sprint 27).
+- **Erro no teste, não no sistema:** um caso de privilégio partia de premissa errada. O "confirmar" estava, de
+  fato, oferecido. O caso foi corrigido para usar uma ação não oferecida.
+
+**Testes com modelo real: não executados.** Não há chave de IA neste ambiente, e a produção não pode ser tocada antes
+do Demoday. **O RAG não está homologado com modelo real:** só com respostas simuladas.

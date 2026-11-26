@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
-import { classificacaoDoProcedimento, conhecimentoSuspeito, metadados, TIPOS_CONHECIMENTO, type Procedimento, type Recuperacao } from "../conhecimento";
-import { validarRespostaFundamentada, type ResultadoValidacao } from "../guardrails/saida";
+import { classificacaoDoProcedimento, metadados, suspeitaNoConhecimento, TIPOS_CONHECIMENTO, type Procedimento, type Recuperacao } from "../conhecimento";
+import { validarComSeguranca, validarRespostaFundamentada, type ResultadoValidacao } from "../guardrails/saida";
 import { VERSAO_POLITICA } from "../guardrails/regras";
 import type { Usuario } from "../perfil";
 import { registrarEventos, type EventoSeguranca } from "./eventos";
@@ -104,10 +104,11 @@ export async function responderComConhecimento(e: EntradaRag): Promise<SaidaRag>
   if (e.recuperacao.conflito) eventos.push({ ...base, regra: "REC-CONFLITO", detalhe: { candidatos: e.recuperacao.candidatos.length } });
 
   const { provedor } = provedorDaTarefa("resposta_fundamentada", process.env);
+  const suspeita = suspeitaNoConhecimento(p);
   if (!geracaoLigada()) motivo = "rag_desligado";
-  else if (conhecimentoSuspeito(p)) {
+  else if (suspeita) {
     motivo = "conhecimento_suspeito";
-    eventos.push({ ...base, regra: "REC-INJ", detalhe: { procedimento: p.id, versao: m.versao } });
+    eventos.push({ ...base, regra: "REC-INJ", motivo: suspeita, detalhe: { procedimento: p.id, versao: m.versao } });
   } else if (PROVEDORES_EXTERNOS.has(provedor) && !m.envioExternoPermitido) {
     motivo = "envio_externo_nao_autorizado";
     eventos.push({ ...base, regra: "REC-EXTERNO", provedor, detalhe: { procedimento: p.id, versao: m.versao } });
@@ -134,12 +135,15 @@ export async function responderComConhecimento(e: EntradaRag): Promise<SaidaRag>
       motivo = r.motivo;
       tipo = r.motivo === "sem_provedor" ? "procedimento_literal" : "modelo_indisponivel";
     } else {
-      validacao = validarRespostaFundamentada(r.dados, {
-        fontesEnviadas: [ROTULO],
-        conhecimento: [p.titulo, p.fonte, ...p.passos].join("\n"),
-        relato: [e.sistema, e.relato, ...e.complementos, e.mensagemErro].filter(Boolean).join("\n"),
-        marcadoresInternos: MARCADORES_INTERNOS,
-      });
+      const dados = r.dados;
+      validacao = validarComSeguranca(() =>
+        validarRespostaFundamentada(dados, {
+          fontesEnviadas: [ROTULO],
+          conhecimento: [p.titulo, p.fonte, ...p.passos].join("\n"),
+          relato: [e.sistema, e.relato, ...e.complementos, e.mensagemErro].filter(Boolean).join("\n"),
+          marcadoresInternos: MARCADORES_INTERNOS,
+        }),
+      );
       if (validacao.aprovada) {
         tipo = "fundamentada";
         explicacao = r.dados.explicacao;

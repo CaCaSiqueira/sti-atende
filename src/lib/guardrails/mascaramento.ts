@@ -96,6 +96,8 @@ const PESSOAIS: Padrao[] = [
   { tipo: "CNPJ", re: /\b\d{14}\b/g, trocar: (t) => (cnpjValido(t) ? marcador("CNPJ") : null) },
   { tipo: "CPF", re: /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{9}-\d{2}\b/g },
   { tipo: "CPF", re: /\b\d{11}\b/g, trocar: (t) => (cpfValido(t) ? marcador("CPF") : null) },
+  // CPF com espaços no lugar dos pontos ("529 982 247 25"): só com dígito verificador válido.
+  { tipo: "CPF", re: /\b\d{3}\s\d{3}\s\d{3}\s?-?\s?\d{2}\b/g, trocar: (t) => (cpfValido(so(t)) ? marcador("CPF") : null) },
   { tipo: "CEP", re: /\b\d{5}-\d{3}\b/g },
   { tipo: "CEP", re: /\b(cep)(\s*:?\s*)\d{8}\b/gi, trocar: (_t, rotulo, sep) => `${rotulo}${sep}${marcador("CEP")}` },
   // Telefone com DDD (entre parênteses ou seguido de espaço/hífen) ou com o hífen no meio.

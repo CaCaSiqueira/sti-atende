@@ -239,7 +239,7 @@ busca híbrida, Gestor do Conhecimento) estão em [`docs/auditoria-rag/`](docs/a
 
 ## Inteligência de Chamados: regras dos indicadores
 
-Só a equipe da STI, vendo tudo. Regras na versão "3 (Sprint 21)", em `src/lib/analise/indicadores.ts` e
+Só a equipe da STI, vendo tudo. Regras na versão "4 (Sprint 24)", em `src/lib/analise/indicadores.ts` e
 `src/lib/analise/agente.ts`, com testes contra
 uma base conhecida e contra consultas SQL de referência (`supabase/testes/analise.test.ts`).
 
@@ -265,6 +265,7 @@ uma base conhecida e contra consultas SQL de referência (`supabase/testes/anali
 | Sem duplicação | Chamado conta pela tabela de chamados. O atendimento que gerou chamado aponta para ele (um chamado nasce de no máximo um atendimento) |
 | Filtros do agente | Nos atendimentos valem período, sistema e tipo de erro; situação, prioridade, setor, analista, origem e texto são de chamado |
 | Busca de texto | Título, descrição e mensagem de erro; cada palavra (3+ letras) tem de aparecer, sem acento e tolerando erro de digitação |
+| Dados de demonstração (Sprint 24) | Chamados e atendimentos das **contas de demonstração** (identificadas pela conta, no servidor) ficam marcados e **fora dos indicadores operacionais**. Registros antigos ficam "não informado" e continuam contando (inclusive os dados fictícios da apresentação, até o plano de remoção depois do Demoday) |
 
 - `GET /api/inteligencia/opcoes`: opções dos filtros, período padrão (últimos 30 dias) e parâmetros.
 - `POST /api/inteligencia/consulta` `{ filtros, tabela }`: cartões, gráficos (por sistema, por tipo de erro, por categoria

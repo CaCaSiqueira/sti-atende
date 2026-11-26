@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PainelSaude } from "@/components/saude/PainelSaude";
 import { Orquestracao } from "@/components/saude/Orquestracao";
 import { PlanoEntrega } from "@/components/saude/PlanoEntrega";
+import { SegurancaIa } from "@/components/saude/SegurancaIa";
 import { Cabecalho } from "@/components/ui/Cabecalho";
 
 export const metadata: Metadata = { title: "Configurações" };
@@ -33,6 +34,7 @@ export default function Configuracoes() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
         <div className="space-y-4">
           <PainelSaude detalhado />
+          <SegurancaIa />
           <details className="rounded-xl border border-gray-200 bg-white p-4 text-sm shadow-sm">
             <summary className="cursor-pointer font-semibold text-gray-800">Como ler o painel de saúde</summary>
             <dl className="mt-3 grid gap-2 sm:grid-cols-2">

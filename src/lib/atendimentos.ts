@@ -114,7 +114,7 @@ export async function listarAtendimentosParaAnalise(de: string, ate: string, lim
   const db = obterSupabase();
   if (!db) {
     return memoria()
-      .filter((a) => a.iniciadoEm >= de && a.iniciadoEm < ate)
+      .filter((a) => a.iniciadoEm >= de && a.iniciadoEm < ate && a.contextoDados !== "demonstracao")
       .slice(0, limite)
       .map(({ iniciadoEm, atualizadoEm, servicoId, tipoProblema, desfecho, chamadoId, fonte, perguntas, procedimentoId }) => ({ iniciadoEm, atualizadoEm, servicoId, tipoProblema, desfecho, chamadoId, fonte, perguntas, procedimentoId }));
   }
@@ -124,6 +124,8 @@ export async function listarAtendimentosParaAnalise(de: string, ate: string, lim
       db
         .from("atendimentos")
         .select("iniciado_em, atualizado_em, servico_id, tipo_problema, desfecho, chamado_id, fonte, perguntas, procedimento_id")
+        // Sprint 24: contas de demonstração ficam fora dos indicadores operacionais.
+        .neq("contexto_dados", "demonstracao")
         .gte("iniciado_em", de)
         .lt("iniciado_em", ate)
         .order("iniciado_em", { ascending: false })
