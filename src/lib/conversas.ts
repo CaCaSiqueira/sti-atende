@@ -15,7 +15,7 @@ export interface Conversa {
   contexto: ContextoConversa;
 }
 
-export type EventoAuditoria = "classificacao" | "decisao" | "acao_executada" | "acao_recusada" | "falha";
+export type EventoAuditoria = "classificacao" | "decisao" | "acao_executada" | "acao_recusada" | "falha" | "chamada_ia";
 
 interface Memoria {
   conversas: Map<string, Conversa & { estadoTrava: string }>;

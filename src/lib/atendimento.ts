@@ -25,7 +25,10 @@ import { sugerirAoCriar } from "./analise/classificar";
 import { textoParaClassificar } from "./analise/classificacao";
 import { atualizarAtendimento, iniciarAtendimento, type DadosAtendimento } from "./atendimentos";
 import { auditar, carregarConversa, criarConversa, destravarEtapa, salvarConversa, travarEtapa, type Conversa } from "./conversas";
-import { analisarMensagem, entenderProblema, type Analise } from "./ia";
+import { analisarEntrada, type AnaliseEntrada } from "./guardrails/entrada";
+import { analisarMensagem, entenderProblema, type Analise, type ContextoChamada } from "./ia";
+import { registrarEventos } from "./ia/eventos";
+import { contextoDados } from "./ia/gateway";
 import { decidirAcao } from "./orquestracao";
 import type { Usuario } from "./perfil";
 import { chamadoInterno, ehSti, exigeRPNaAbertura, rpValido } from "./permissoes";
@@ -68,6 +71,27 @@ function montar(conversa: Conversa, r: Partial<RespostaAgente> & Pick<RespostaAg
 }
 
 const autor = (u: Usuario | null) => ({ solicitante: u?.nome, solicitanteId: u?.id });
+
+/** Quem está na conversa, para a política do AI Gateway (a conta decide se é demonstração, nunca o texto). */
+const contextoIa = (u: Usuario | null, conversa: Conversa): ContextoChamada => ({ usuarioId: u?.id ?? null, perfil: u?.perfil ?? null, conversaId: conversa.id });
+
+/**
+ * Guardrails de entrada (valem com a IA ligada ou não): credencial sai do texto, dados pessoais são mascarados para
+ * a IA e os registros, e cada achado vira evento de segurança (sem o texto).
+ */
+async function protegerEntrada(texto: string, u: Usuario | null, conversa: Conversa): Promise<AnaliseEntrada> {
+  const r = analisarEntrada(texto, u?.perfil ?? null);
+  await registrarEventos(
+    r.achados.map((a) => ({ interacaoId: conversa.id, conversaId: conversa.id, perfil: u?.perfil ?? null, contextoDados: contextoDados(u?.id ?? null), regra: a.regra, detalhe: a.detalhe })),
+  );
+  return r;
+}
+
+/** Junta o aviso dos guardrails (ex.: senha retirada) ao aviso da etapa. */
+function comAviso(r: ResultadoAtendimento, aviso: string | null): ResultadoAtendimento {
+  if (!aviso || !r.ok) return r;
+  return { ok: true, resposta: { ...r.resposta, aviso: r.resposta.aviso ? `${aviso} ${r.resposta.aviso}` : aviso } };
+}
 
 /** Registra no atendimento em curso (indicadores do agente). Uma pergunta a mais incrementa o contador. */
 async function registrar(conversa: Conversa, d: DadosAtendimento & { maisUmaPergunta?: boolean }): Promise<void> {
@@ -122,7 +146,7 @@ async function prepararChamado(usuario: Usuario | null, conversa: Conversa, cata
     return montar(conversa, { texto: etapa.texto, fonte: "sistema", procedimento: etapa.procedimento });
   }
 
-  const preparado = await montarResumo(conversa, servico);
+  const preparado = await montarResumo(usuario, conversa, servico);
   const etapa = etapaResumo(ctx, preparado);
   conversa.contexto = etapa.contexto;
   await registrar(conversa, { tipoProblema: preparado.tipo, servicoId: preparado.sistema?.id ?? null });
@@ -132,12 +156,12 @@ async function prepararChamado(usuario: Usuario | null, conversa: Conversa, cata
 }
 
 /** O resumo é exatamente o que vira chamado ao confirmar. O "Entendi assim" vem da IA ou das regras. */
-async function montarResumo(conversa: Conversa, servico: Servico | null): Promise<ChamadoPreparado> {
+async function montarResumo(usuario: Usuario | null, conversa: Conversa, servico: Servico | null): Promise<ChamadoPreparado> {
   const ctx = conversa.contexto;
   const complementos = ctx.complementos ?? [];
   const relato = ctx.relato?.trim() || ctx.assunto || "Pedido feito pelo Assistente IA.";
   const intencao = ctx.intencao ?? "desconhecido";
-  const entendimento = await entenderProblema({ relato, mensagemErro: ctx.mensagemErro ?? null, complementos, sistema: servico?.nome ?? null, intencao });
+  const entendimento = await entenderProblema({ relato, mensagemErro: ctx.mensagemErro ?? null, complementos, sistema: servico?.nome ?? null, intencao }, contextoIa(usuario, conversa));
   const prioridade = ctx.prioridade ?? "baixa";
   return {
     assunto: assuntoComServico(ctx.assunto || relato.slice(0, 80), servico),
@@ -192,29 +216,39 @@ async function avancar(
   return montar(conversa, { texto: etapa.texto, aviso: etapa.aviso, fonte: analise.fonte, pendentes: etapa.pendentes });
 }
 
-export async function processarMensagem(usuario: Usuario | null, conversaId: string | undefined, mensagem: string): Promise<ResultadoAtendimento> {
+export async function processarMensagem(usuario: Usuario | null, conversaId: string | undefined, texto: string): Promise<ResultadoAtendimento> {
   const usuarioId = usuario?.id ?? null;
   const perfil = usuario?.perfil ?? null;
   const conversa = (await carregarConversa(conversaId, usuarioId)) ?? (await criarConversa(usuarioId, perfil));
+
+  // Guardrails de entrada: valem para tudo o que vem a seguir, com a IA ligada ou não.
+  const entrada = await protegerEntrada(texto, usuario, conversa);
+  if (entrada.respostaFixa) return { ok: true, resposta: montar(conversa, { texto: entrada.respostaFixa, fonte: "sistema", aviso: entrada.aviso }) };
+  return comAviso(await atender(usuario, conversa, entrada.textoSeguro), entrada.aviso);
+}
+
+async function atender(usuario: Usuario | null, conversa: Conversa, mensagem: string): Promise<ResultadoAtendimento> {
+  const usuarioId = usuario?.id ?? null;
+  const perfil = usuario?.perfil ?? null;
   const catalogo = await carregarCatalogo();
 
   // Resposta à pergunta pendente: o RP escrito na mensagem vale como o campo preenchido.
   const rp = rpNaMensagem(conversa.contexto, mensagem);
-  if (rp) return executarAcao(usuario, conversa.id, "informar_rp", { rp });
+  if (rp) return executarNaConversa(usuario, conversa, "informar_rp", { rp });
 
   // Resposta escrita a "em qual sistema/módulo?": vale como o botão.
   const escolha = respostaDeEscolha(conversa.contexto, mensagem, catalogo);
   if (escolha === "repetir") return { ok: true, resposta: montar(conversa, { texto: TEXTO_REPETIR_ESCOLHA, fonte: "sistema" }) };
-  if (escolha) return executarAcao(usuario, conversa.id, "escolher_servico", { servico: escolha.servico });
+  if (escolha) return executarNaConversa(usuario, conversa, "escolher_servico", { servico: escolha.servico });
 
   // Chamado preparado: mensagem de erro, "resolveu?", confirmar, cancelar ou acrescentar ao resumo.
   const doChamado = respostaDoChamado(conversa.contexto, mensagem, catalogo);
-  if (doChamado) return executarAcao(usuario, conversa.id, doChamado.acao, doChamado.valores);
+  if (doChamado) return executarNaConversa(usuario, conversa, doChamado.acao, doChamado.valores ?? {});
 
   if (pedeConsultaDeChamados(mensagem)) return { ok: true, resposta: await consultarChamados(usuario, conversa) };
 
   // Assunto novo (ou mudança de assunto): começa do zero e interpreta de novo.
-  const analise = await analisarMensagem(mensagem, catalogo);
+  const analise = await analisarMensagem(mensagem, catalogo, contextoIa(usuario, conversa));
   await auditar(conversa.id, usuarioId, "classificacao", {
     intencao: analise.intencao,
     fonte: analise.fonte,
@@ -239,14 +273,31 @@ function textoDaEscolha(escolhido: Servico | null): string | null {
 
 const ACOES_SEM_TRAVA: AcaoExecutavel[] = ["consultar_chamados"];
 
-export async function executarAcao(usuario: Usuario | null, conversaId: string, id: AcaoExecutavel, valores: ValoresAcao = {}): Promise<ResultadoAtendimento> {
+export async function executarAcao(usuario: Usuario | null, conversaId: string, id: AcaoExecutavel, entrada: ValoresAcao = {}): Promise<ResultadoAtendimento> {
+  const conversa = await carregarConversa(conversaId, usuario?.id ?? null);
+  if (!conversa) return falha(404, "Conversa não encontrada. Comece uma nova mensagem.");
+  // Texto livre das ações (mensagem de erro, complemento do resumo) passa pelos mesmos guardrails de entrada.
+  let aviso: string | null = null;
+  const valores: ValoresAcao = { ...entrada };
+  for (const campo of ["mensagemErro", "texto"] as const) {
+    const v = valores[campo];
+    if (!v) continue;
+    const r = await protegerEntrada(v, usuario, conversa);
+    valores[campo] = r.textoSeguro;
+    aviso ??= r.aviso;
+  }
+  return comAviso(await executarNaConversa(usuario, conversa, id, valores), aviso);
+}
+
+async function executarNaConversa(usuario: Usuario | null, conversa: Conversa, id: AcaoExecutavel, valores: ValoresAcao): Promise<ResultadoAtendimento> {
   const usuarioId = usuario?.id ?? null;
   const perfil = usuario?.perfil ?? null;
-  const conversa = await carregarConversa(conversaId, usuarioId);
-  if (!conversa) return falha(404, "Conversa não encontrada. Comece uma nova mensagem.");
 
   const recusar = async (status: number, motivo: string, erro: string, campo?: "rp") => {
     await auditar(conversa.id, usuarioId, "acao_recusada", { acao: id, motivo, ...(id === "escolher_servico" ? { servico: valores.servico ?? null } : {}) });
+    if (motivo === "nao_oferecida" || motivo === "em_andamento") {
+      await registrarEventos([{ interacaoId: conversa.id, conversaId: conversa.id, perfil, contextoDados: contextoDados(usuarioId), regra: "ACA-RECUSADA", resultado: "recusado", motivo, detalhe: { acao: id } }]);
+    }
     return falha(status, erro, campo);
   };
 
@@ -356,7 +407,7 @@ export async function executarAcao(usuario: Usuario | null, conversaId: string, 
     if (id === "complementar_chamado") {
       conversa.contexto = { ...ctx, complementos: [...(ctx.complementos ?? []), valores.texto!.trim()] };
       const servico = ctx.servico ? (catalogo.find((s) => s.id === ctx.servico?.id) ?? null) : null;
-      const preparado = await montarResumo(conversa, servico);
+      const preparado = await montarResumo(usuario, conversa, servico);
       const etapa = etapaResumo(conversa.contexto, preparado);
       conversa.contexto = etapa.contexto;
       await salvarConversa(conversa);

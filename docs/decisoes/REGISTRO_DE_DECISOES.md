@@ -52,8 +52,66 @@ Plano aprovado (RAG funcional, versionamento, mascaramento, rastreabilidade, AI 
      provedor e modelo, resultado, motivo, data e horário; **sem valores originais**;
    - na Sprint 25, o Guardrails Monitor, **integrado ao RAG Inspector**, compartilhando a mesma estrutura.
 9. **Skills de memória compartilhada** passam a recomendadas: criar `/carregar-contexto` (só leitura) e
-   `/atualizar-contexto` com a skill-creator oficial. Nenhuma delas deve executar operações destrutivas, merge ou
-   *[a mensagem chegou cortada neste ponto; o restante será registrado quando for reenviado]*.
+   `/atualizar-contexto` com a skill-creator oficial, seguindo as boas práticas de criação e avaliação de skills.
+   Nenhuma delas executa operações destrutivas, merge, push ou deploy sem autorização. O GitHub é a fonte única de
+   verdade do projeto.
+10. **Testes e critérios de aceite adicionais:**
+    - injeção de prompt direta e indireta;
+    - falsificação de identidade e escalonamento de privilégios;
+    - vazamento entre perfis e recuperação de conhecimento restrito;
+    - fonte válida com conteúdo incorreto;
+    - contaminação da base;
+    - mascaramento incompleto e envio indevido a provedor externo;
+    - falsos positivos dos guardrails;
+    - falha do modelo, da recuperação e dos próprios mecanismos de validação;
+    - RAG desligado sem desligar os controles;
+    - separação entre dados reais e fictícios.
+
+    Separar testes com simulação (mocks), de integração e com modelo real. **Não declarar o RAG homologado só com
+    respostas simuladas.** Referências: OWASP Top 10 para LLM e NIST AI RMF.
+11. **Documentação:** atualizar os documentos existentes do branch `sprint-24` sem recriá-los, registrar as decisões
+    aqui e manter plano e `CLAUDE.md` sem duplicar informação.
+12. **Autorização de desenvolvimento** da Sprint 24 no branch `sprint-24`, com estas condições:
+    - documentar o impacto antes de cada alteração estrutural;
+    - apresentar a migração SQL antes de aplicar;
+    - não alterar a `main`, não publicar em produção, não aplicar migração em produção;
+    - não remover dados de demonstração e não mexer no ambiente do Demoday (27/11).
+
+    Ao concluir, apresentar: funcionalidades, arquitetura, testes, evidências reais, riscos residuais, pendências,
+    documentação e proposta de pull request. A publicação depende de autorização expressa, depois da homologação e
+    do Demoday.
+
+## 26/11/2026: Decisões complementares da Sprint 24
+
+1. **Política de AI Guardrails:**
+   - aprovação técnica pela responsável pelo projeto;
+   - para uso institucional em produção, submissão à autoridade competente da STI, com consulta ao **Encarregado de
+     Dados da SEMA-MT** (privacidade, LGPD, dados pessoais, provedores externos);
+   - cada versão registra: número, data de aprovação, responsável, histórico, justificativa, evidências dos testes e
+     riscos residuais ([`AI_GUARDRAILS.md`](../AI_GUARDRAILS.md) §3);
+   - **a IA nunca altera as próprias políticas de segurança.**
+2. **Retenção dos registros de segurança:**
+   - 90 dias, configurável, sujeito à política institucional de retenção;
+   - limpeza automática dos expirados;
+   - acesso controlado e **auditoria das consultas administrativas**;
+   - indicadores agregados e anonimizados preservados;
+   - retenção excepcional de evidências de incidente, mediante autorização;
+   - sem texto original, credenciais ou dados pessoais desnecessários nos registros.
+3. **Contas de demonstração:** as três existentes (público externo, público interno e analista STI).
+   - Identificadas no backend por identificadores confiáveis e autorizados explicitamente, **nunca pelo perfil nem
+     pelo que o usuário declara**.
+   - Só dados fictícios nos fluxos enviados ao Gemini; nenhuma recuperação de documento institucional real nesses
+     fluxos; **nenhum dado real ao Gemini, mesmo se digitado por engano**.
+   - Indicadores de demonstração separados dos operacionais.
+   - Permissões verificadas no backend; contas desativáveis depois.
+   - Ser conta de demonstração **não dispensa os guardrails**.
+   - Depois do Demoday: proposta de segregação definitiva do ambiente de demonstração.
+4. **Bloqueio emergencial da IA (AI Kill Switch), obrigatório na Sprint 24:** desliga as chamadas aos modelos sem
+   interromper o atendimento convencional. **Falha nos controles de autorização, de classificação ou de segurança
+   bloqueia a chamada e segue o fluxo convencional.** Os controles valem com o RAG ligado ou desligado.
+5. **Autorização:** implementação iniciada em 26/11, começando pelo mascaramento e pelos controles essenciais, depois
+   o AI Gateway e o RAG funcional. Tudo só no branch `sprint-24`. Nada de merge, deploy, produção ou ambiente do
+   Demoday sem autorização expressa. Evidências reais por etapa e memória compartilhada atualizada.
 
 ## 26/11/2026: Diretriz complementar de AI Guardrails
 

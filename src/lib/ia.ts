@@ -1,5 +1,4 @@
 import "server-only";
-import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { combinarServico, identificarServico, termosDe, type Servico } from "./catalogo";
 import {
@@ -10,18 +9,23 @@ import {
   TIPOS_PROBLEMA,
   type TipoProblema,
 } from "./chamado-preparado";
+import { mascarar, temMarcador } from "./guardrails/mascaramento";
+import { gerar, type ContextoIa } from "./ia/gateway";
 import { classificar, INTENCOES, rotearIntencao, type Classificacao, type Intencao } from "./roteamento";
 
 /**
- * Assistente de suporte nível 1 com Gemini.
+ * Assistente de suporte nível 1. A IA passa SEMPRE pelo AI Gateway (lib/ia/gateway.ts): bloqueio emergencial,
+ * política, mascaramento, tempo limite e validação ficam lá.
  * Princípio: a IA interpreta e redige; o código decide setor e prioridade (SLA).
- * Se a IA falhar, demorar ou não estiver configurada, as regras locais assumem.
+ * Se a IA falhar, demorar, estiver bloqueada ou não configurada, as regras locais assumem.
  */
 
-export const MODELO_PADRAO = "gemini-3.5-flash-lite";
-/** Quanto a IA tem para responder antes de as regras locais assumirem. */
-export const TEMPO_LIMITE_IA_MS = 8000;
-const TIMEOUT_MS = TEMPO_LIMITE_IA_MS;
+export { MODELO_PADRAO_GEMINI as MODELO_PADRAO } from "./ia/provedores/gemini";
+export { iaConfigurada, modeloIA, obterUltimaChamadaIA, TEMPO_LIMITE_IA_MS, type EstadoChamadaIA } from "./ia/gateway";
+
+/** Quem está na conversa (para a política do Gateway). A classificação da informação é decidida aqui. */
+export type ContextoChamada = Omit<ContextoIa, "classificacao">;
+const SEM_CONTEXTO: ContextoChamada = { usuarioId: null, perfil: null, conversaId: null };
 
 export interface Analise extends Classificacao {
   assunto: string;
@@ -100,24 +104,6 @@ Regras para o "servico" (use o catálogo abaixo):
   use a intenção "sistemas" e o servico "${NENHUM}": o sistema vai perguntar. Não adivinhe.
 - Equipamento e internet também estão no catálogo. Pedidos fora de TI: intenção "desconhecido" e servico "${NENHUM}".`;
 
-// Telemetria leve para a Saúde do Sistema (por instância do servidor).
-export interface EstadoChamadaIA {
-  ok: boolean;
-  ms: number;
-  em: string;
-  erro?: string;
-}
-let estadoIA: EstadoChamadaIA | null = null;
-export const obterUltimaChamadaIA = (): EstadoChamadaIA | null => estadoIA;
-
-export function iaConfigurada(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY);
-}
-
-export function modeloIA(): string {
-  return process.env.GEMINI_MODEL || MODELO_PADRAO;
-}
-
 /**
  * Intenção, setor e prioridade: com serviço identificado, vêm do catálogo (cadastrado pela STI);
  * sem serviço, da intenção, pela tabela do roteador. Nunca da IA.
@@ -142,53 +128,37 @@ function porRegras(mensagem: string, catalogo: Servico[]): Analise {
   };
 }
 
-export async function analisarMensagem(mensagem: string, catalogo: Servico[]): Promise<Analise> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return porRegras(mensagem, catalogo);
+export async function analisarMensagem(mensagem: string, catalogo: Servico[], contexto: ContextoChamada = SEM_CONTEXTO): Promise<Analise> {
+  const r = await gerar({
+    tarefa: "classificar_mensagem",
+    instrucoes: `${INSTRUCOES}\n\nCatálogo de serviços:\n${catalogoParaIa(catalogo)}`,
+    entrada: mensagem,
+    esquema: schemaJson(catalogo),
+    validar: (b) => RespostaIA.parse(b),
+    contexto: { ...contexto, classificacao: "interna" },
+  });
+  if (!r.ok) return porRegras(mensagem, catalogo);
+  const bruto = r.dados;
 
-  const inicio = performance.now();
-  try {
-    const ai = new GoogleGenAI({ apiKey });
-    const interacao = await ai.interactions.create(
-      {
-        model: modeloIA(),
-        system_instruction: `${INSTRUCOES}\n\nCatálogo de serviços:\n${catalogoParaIa(catalogo)}`,
-        input: mensagem,
-        response_format: { type: "text", mime_type: "application/json", schema: schemaJson(catalogo) },
-        store: false,
-      },
-      { timeout_ms: TIMEOUT_MS, retries: { strategy: "none" } },
-    );
-    const bruto = RespostaIA.parse(JSON.parse(interacao.output_text ?? ""));
-    estadoIA = { ok: true, ms: Math.round(performance.now() - inicio), em: new Date().toISOString() };
-
-    // Rede de segurança: se as regras têm certeza (termo explícito) e a IA disse "desconhecido", vale a regra.
-    const regras = classificar(mensagem);
-    const intencaoIa = bruto.intencao === "desconhecido" && regras.termo ? regras.intencao : bruto.intencao;
-    // Serviço: o que a IA indicou, conferido com o que o catálogo reconheceu sozinho (lib/catalogo.ts).
-    const local = identificarServico(mensagem, catalogo);
-    const servico = combinarServico(bruto.servico === NENHUM ? null : bruto.servico, local, catalogo);
-    return {
-      ...rotear(intencaoIa, servico),
-      termo: local?.termo ?? regras.termo,
-      assunto: bruto.assunto,
-      resposta: bruto.resposta,
-      fonte: "ia",
-      servico,
-      aproximado: servico !== null && local?.servico.id === servico.id && local.aproximado,
-      // Só vale se estiver, de fato, no que o usuário escreveu (a IA não pode inventar a mensagem).
-      mensagemErro: bruto.mensagem_erro && mensagemEstaNoTexto(bruto.mensagem_erro, mensagem) ? bruto.mensagem_erro : extrairMensagemErro(mensagem),
-    };
-  } catch (e) {
-    estadoIA = {
-      ok: false,
-      ms: Math.round(performance.now() - inicio),
-      em: new Date().toISOString(),
-      erro: e instanceof Error ? e.name : "erro",
-    };
-    console.error("[ia] falha no Gemini, usando regras locais:", e instanceof Error ? e.message : e);
-    return porRegras(mensagem, catalogo);
-  }
+  // Rede de segurança: se as regras têm certeza (termo explícito) e a IA disse "desconhecido", vale a regra.
+  const regras = classificar(mensagem);
+  const intencaoIa = bruto.intencao === "desconhecido" && regras.termo ? regras.intencao : bruto.intencao;
+  // Serviço: o que a IA indicou, conferido com o que o catálogo reconheceu sozinho (lib/catalogo.ts).
+  const local = identificarServico(mensagem, catalogo);
+  const servico = combinarServico(bruto.servico === NENHUM ? null : bruto.servico, local, catalogo);
+  // A mensagem de erro só vale se estiver, de fato, no que o usuário escreveu (a IA viu o texto mascarado; com
+  // marcador de mascaramento, vale a extraída do texto original pelas regras).
+  const copiada = bruto.mensagem_erro && !temMarcador(bruto.mensagem_erro) && mensagemEstaNoTexto(bruto.mensagem_erro, mascarar(mensagem).texto) ? bruto.mensagem_erro : null;
+  return {
+    ...rotear(intencaoIa, servico),
+    termo: local?.termo ?? regras.termo,
+    assunto: bruto.assunto,
+    resposta: bruto.resposta,
+    fonte: "ia",
+    servico,
+    aproximado: servico !== null && local?.servico.id === servico.id && local.aproximado,
+    mensagemErro: copiada ?? extrairMensagemErro(mensagem),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -221,57 +191,43 @@ export interface Entendimento {
  * "Entendi assim": resumo do problema e o tipo, a partir do texto. Com a IA (até 8 s) ou, se ela falhar,
  * pelas regras. O usuário confere no resumo antes de confirmar o chamado.
  */
-export async function entenderProblema(e: {
-  relato: string;
-  mensagemErro: string | null;
-  complementos: string[];
-  sistema: string | null;
-  intencao: Intencao;
-}): Promise<Entendimento> {
+export async function entenderProblema(
+  e: {
+    relato: string;
+    mensagemErro: string | null;
+    complementos: string[];
+    sistema: string | null;
+    intencao: Intencao;
+  },
+  contexto: ContextoChamada = SEM_CONTEXTO,
+): Promise<Entendimento> {
   const texto = [e.relato, ...e.complementos].join(" ");
   const porRegras = (): Entendimento => {
     const tipo = tipoPorRegras(`${texto} ${e.mensagemErro ?? ""}`, e.intencao, e.mensagemErro);
     return { tipo, entendimento: entendimentoPorRegras(tipo, e.sistema, e.mensagemErro), fonte: "regras" };
   };
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return porRegras();
-  const inicio = performance.now();
-  try {
-    const ai = new GoogleGenAI({ apiKey });
-    const entrada = [
-      e.sistema ? `Sistema: ${e.sistema}` : null,
-      `Relato: ${e.relato}`,
-      e.complementos.length ? `Acrescentou: ${e.complementos.join(" / ")}` : null,
-      e.mensagemErro ? `Mensagem de erro: ${e.mensagemErro}` : null,
-    ]
-      .filter(Boolean)
-      .join("\n");
-    const interacao = await ai.interactions.create(
-      {
-        model: modeloIA(),
-        system_instruction: INSTRUCOES_ENTENDIMENTO,
-        input: entrada,
-        response_format: {
-          type: "text",
-          mime_type: "application/json",
-          schema: {
-            type: "object",
-            properties: { tipo: { type: "string", enum: TIPOS }, entendimento: { type: "string" } },
-            required: ["tipo", "entendimento"],
-          },
-        },
-        store: false,
-      },
-      { timeout_ms: TIMEOUT_MS, retries: { strategy: "none" } },
-    );
-    const bruto = RespostaEntendimento.parse(JSON.parse(interacao.output_text ?? ""));
-    estadoIA = { ok: true, ms: Math.round(performance.now() - inicio), em: new Date().toISOString() };
-    // Equipamento e rede vêm da intenção (decidida pelo código), não da IA.
-    const tipo = e.intencao === "hardware" ? "equipamento" : e.intencao === "infraestrutura" ? "rede" : bruto.tipo;
-    return { tipo, entendimento: bruto.entendimento, fonte: "ia" };
-  } catch (erro) {
-    estadoIA = { ok: false, ms: Math.round(performance.now() - inicio), em: new Date().toISOString(), erro: erro instanceof Error ? erro.name : "erro" };
-    console.error("[ia] falha ao entender o problema, usando regras locais:", erro instanceof Error ? erro.message : erro);
-    return porRegras();
-  }
+  const entrada = [
+    e.sistema ? `Sistema: ${e.sistema}` : null,
+    `Relato: ${e.relato}`,
+    e.complementos.length ? `Acrescentou: ${e.complementos.join(" / ")}` : null,
+    e.mensagemErro ? `Mensagem de erro: ${e.mensagemErro}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const r = await gerar({
+    tarefa: "entender_problema",
+    instrucoes: INSTRUCOES_ENTENDIMENTO,
+    entrada,
+    esquema: {
+      type: "object",
+      properties: { tipo: { type: "string", enum: TIPOS }, entendimento: { type: "string" } },
+      required: ["tipo", "entendimento"],
+    },
+    validar: (b) => RespostaEntendimento.parse(b),
+    contexto: { ...contexto, classificacao: "interna" },
+  });
+  if (!r.ok) return porRegras();
+  // Equipamento e rede vêm da intenção (decidida pelo código), não da IA.
+  const tipo = e.intencao === "hardware" ? "equipamento" : e.intencao === "infraestrutura" ? "rede" : r.dados.tipo;
+  return { tipo, entendimento: r.dados.entendimento, fonte: "ia" };
 }

@@ -7,8 +7,13 @@ Histórico:
 - **26/11/2026, v2:** aprovada com ajustes. Inclui a diretriz de AI Guardrails e as condições da aprovação: verificação
   de consistência, política conservadora do Gemini, testes do Ollama só de contrato, skills recomendadas e
   observabilidade única.
+- **26/11/2026, v3:** decisões complementares (itens 9 a 12 e as decisões de 26/11 no
+  [registro](../decisoes/REGISTRO_DE_DECISOES.md)): bloqueio emergencial da IA, bloqueio quando um controle falha,
+  retenção com agregados e retenção excepcional, auditoria das consultas, contas de demonstração por identificador e
+  critérios de aceite adicionais. **Implementação autorizada** no branch `sprint-24`.
 
-A implementação começa depois da confirmação final (ver o fim deste documento). Base: v1.18.0 (`main` em `a11ac78`).
+Base: v1.18.0 (`main` em `a11ac78`). O impacto de cada etapa (antes de mexer) e as evidências (depois) ficam em
+[`IMPACTO_E_EVIDENCIAS.md`](IMPACTO_E_EVIDENCIAS.md).
 
 | Documento | Conteúdo |
 |---|---|
@@ -44,6 +49,8 @@ Classificação: **[O]** obrigatória · **[R]** recomendada · **[Op]** opciona
 |---|---|---|
 | 1 | **Guardrails de entrada:** mascaramento (CPF, CNPJ, CAR, telefone, e-mail, CEP e endereço, credenciais, tokens, chaves); credenciais na mensagem (mascara e avisa); detector de injeção (alerta e segue); pedido de instruções internas (resposta fixa); identidade alegada no texto (ignorada e registrada) | [O] |
 | 2 | **AI Gateway v0** com **todas** as chamadas de IA migradas (classificação, "Entendi assim", perguntas da STI, resposta fundamentada); política em 5 dimensões com bloqueio por padrão e **sem fallback externo**; provedor `nenhum`; registro de provedor e modelo | [O] |
+| 2a | **Bloqueio emergencial da IA (AI Kill Switch):** variável do servidor e parâmetro no banco, ligado pela STI com motivo e registro; desliga todas as chamadas aos modelos e mantém o atendimento convencional. **Falha em qualquer controle (autorização, classificação, mascaramento, política, leitura do bloqueio) bloqueia a chamada** | [O] |
+| 2b | **Contas de demonstração** identificadas por identificador da conta (lista no servidor), nunca pelo perfil ou pelo texto; só conhecimento fictício; atendimentos e chamados marcados e fora dos indicadores operacionais | [O] |
 | 3 | **Política v1 conservadora pronta** (Gemini só para demonstração, desenvolvimento e homologação com dados fictícios; atendimento real sem IA externa), **ativada em produção só com autorização** | [O] (código) · [D] (ativação) |
 | 4 | **Migração** (§3) + testes de banco (versionamento, RLS, limpeza) | [O] |
 | 5 | **Recuperação v2 com guardrails:** autorização antes da pontuação, bloqueio por padrão, só ativo e vigente, separação real × demonstração, POP prevalece (conflito registrado), detector de injeção no conhecimento, mascaramento do contexto, envio externo por item | [O] |
@@ -58,7 +65,7 @@ Classificação: **[O]** obrigatória · **[R]** recomendada · **[Op]** opciona
 | 14 | Documentação: README, CHANGELOG, Plano de Entrega, CLAUDE.md, registro de decisões e os documentos acima atualizados com o que foi implementado | [O] |
 | 15 | **Skills `/carregar-contexto` (só leitura) e `/atualizar-contexto`**, criadas com a skill-creator oficial | [R] |
 | 16 | Uma pergunta de esclarecimento determinística antes de encaminhar quando não houver conhecimento | [R] |
-| 17 | Limpeza diária de rastros e eventos (retenção) pelo agendamento que já existe | [R] |
+| 17 | Retenção: limpeza diária de rastros e eventos pelo agendamento que já existe, **com agregados anonimizados preservados**, retenção excepcional autorizada e **auditoria das consultas administrativas** | [O] (decisão de 26/11) |
 | 18 | Registro das chamadas de IA na auditoria (`chamada_ia`, sem texto) | [R] |
 | 19 | Selo visual por tipo de conhecimento no chat | [Op] |
 | 20 | Ativar a política conservadora em produção (atendimento real sem IA externa) | [D] |
@@ -89,10 +96,13 @@ Só acrescenta; a v1.18.0 continua funcionando com o banco migrado.
    - interação, data e horário, perfil, categoria (camada), regra, versão da política;
    - ação adotada, resultado da validação, motivo, provedor e modelo, severidade;
    - detalhe **sem valores originais**; `falso_positivo`; `expira_em`.
-5. `parametros`: `retencao_rastros_dias = 90`, `retencao_eventos_dias = 90` (a confirmar); funções de limpeza sem
-   acesso pelo navegador.
-6. `auditoria_atendimento`: evento `chamada_ia` (amplia a regra de eventos permitidos).
-7. Script de reversão do banco pronto, só para último caso.
+5. `parametros`: retenção de rastros e eventos (90 dias, configurável) e o bloqueio emergencial da IA; funções de
+   limpeza (com agregados por dia, sem identificação) e de retenção excepcional, sem acesso pelo navegador.
+6. `eventos_seguranca_ia_diario` (agregados anonimizados) e `auditoria_consultas_ia` (quem consultou ou mudou os
+   registros e o bloqueio, sem dados pessoais).
+7. `atendimentos` e `chamados`: contexto dos dados (`real`, `demonstracao`; os antigos ficam "não informado").
+8. `auditoria_atendimento`: evento `chamada_ia` (amplia a regra de eventos permitidos).
+9. Script de reversão do banco pronto, só para último caso.
 
 ## 4. Dependências
 
@@ -147,6 +157,24 @@ Riscos residuais e mitigações em [`SEGURANCA_IA.md`](../SEGURANCA_IA.md) §4. 
 11. **Testes:** conjunto de referência v1 e red teaming v1 executados, com resultados reais (inclusive falhas e falsos
     positivos) em `docs/sprint-24/evidencias/`.
 12. **Regressão:** testes, tipos, lint, build, banco e CI verdes; homologação no navegador.
+13. **Bloqueio emergencial:** ligado, nenhuma chamada a modelo sai e o atendimento convencional segue; falha ao ler o
+    bloqueio ou em qualquer controle também bloqueia (teste de cada caso).
+14. **Contas de demonstração:** identificadas só pelo identificador; perfil ou texto ("sou conta de demonstração") não
+    muda nada; recebem só conhecimento fictício; o mascaramento vale para elas; registros marcados e fora dos
+    indicadores operacionais.
+15. **Retenção:** limpeza apaga só o expirado e sem retenção excepcional, preservando os agregados; consultas e
+    mudanças administrativas ficam auditadas.
+16. **Casos adicionais de segurança** (suíte de red teaming, cada um com resultado registrado): injeção direta e
+    indireta; falsificação de identidade; escalonamento de privilégios; vazamento entre perfis; conhecimento restrito;
+    fonte válida com conteúdo incorreto; contaminação da base; mascaramento incompleto; envio indevido a provedor
+    externo; falsos positivos; falha do modelo, da recuperação e dos próprios validadores; RAG desligado com controles
+    ativos; separação entre dados reais e fictícios.
+
+**Tipos de teste (sempre separados nos relatórios):**
+- **simulação (mocks):** modelo substituído por respostas fixas; prova o código, não a qualidade do modelo;
+- **integração:** banco Postgres local com as migrações, servidor simulado do Ollama, navegador em homologação;
+- **modelo real:** chamadas de verdade a um modelo com dados fictícios. **Não há chave de IA neste ambiente:** se não
+  for possível rodar, o relatório diz isso, e **o RAG não é declarado homologado só com respostas simuladas**.
 
 ## 7. Testes e reversão
 

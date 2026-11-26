@@ -44,7 +44,7 @@ export async function POST(req: Request) {
     const { mensagem, perfil } = entrada.data;
     const inicio = performance.now();
     const catalogo = await carregarCatalogo();
-    const analise = await analisarMensagem(mensagem, catalogo);
+    const analise = await analisarMensagem(mensagem, catalogo, { usuarioId: sessao.usuario?.id ?? null, perfil: sessao.usuario?.perfil ?? null, conversaId: null });
     const ms = Math.round(performance.now() - inicio);
     const acao = decidirAcao({ ...analise, servico: resumoServico(catalogo, analise.servico, perfil) }, perfil);
     const esclarecimento = acao.tipo === "esclarecer_servico" ? montarEsclarecimento(catalogo, analise.servico, perfil) : null;

@@ -52,7 +52,7 @@ export async function responderPergunta(pergunta: string, usuario: Usuario | nul
   // Rede de segurança: pedido de alterar, apagar, dado pessoal ou comando de banco é recusado antes de chamar a IA.
   if (pareceForaDoEscopo(pergunta)) reservaIa = "recusada_antes_da_ia";
   else {
-    const pelaIa = await interpretarComIa(pergunta, ctx);
+    const pelaIa = await interpretarComIa(pergunta, ctx, usuario);
     if (!pelaIa.ok) reservaIa = pelaIa.motivo;
     else {
       const r = resolverPergunta(pelaIa.pergunta, ctx);
