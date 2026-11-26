@@ -1,0 +1,119 @@
+# Segurança da IA no STI Atende
+
+Ameaças, controles, riscos residuais e testes de segurança (red teaming) da IA. Complementa
+[`AI_GUARDRAILS.md`](AI_GUARDRAILS.md), que diz como os controles funcionam, e
+[`MATRIZ_AUTONOMIA_IA.md`](MATRIZ_AUTONOMIA_IA.md), que diz o que o agente pode fazer. A revisão geral de segurança do
+sistema está em [`revisao-seguranca.md`](revisao-seguranca.md).
+
+Status: **proposta** (26/11/2026). Referências: **OWASP Top 10 para aplicações com LLM (edição 2025)** e **NIST AI
+Risk Management Framework 1.0** (funções Governar, Mapear, Medir e Gerenciar), com o perfil para IA generativa
+(NIST AI 600-1) como complemento.
+
+## 1. Princípios
+
+1. A segurança não depende do modelo: os controles ficam no backend e continuam ativos mesmo com o RAG ou a geração
+   por IA desligados.
+2. O modelo não tem autoridade: não tem ferramentas e não decide permissão, setor, prioridade nem ação.
+3. **Bloqueio por padrão:** sem autorização clara (perfil, provedor, finalidade, tarefa, classificação da informação e
+   ambiente), não envia e não mostra.
+4. **Mascarar não basta:** tirar CPF, e-mail ou telefone não torna uma informação institucional restrita pública. A
+   autorização de envio considera a classificação da informação, não só a presença de dados pessoais.
+5. **`store: false` não é garantia:** a retenção e o uso dos dados pelo fornecedor dependem dos termos e do plano
+   contratado (Decisão 4, pendente).
+6. **Reverter não pode reabrir uma brecha:** a volta segura é desligar a IA externa primeiro (§5).
+
+## 2. Ameaças e controles (OWASP Top 10 para LLM, 2025)
+
+| OWASP | Ameaça no STI Atende | Controles | Situação |
+|---|---|---|---|
+| LLM01 Injeção de prompt (direta e indireta) | Mensagem do usuário ou texto de procedimento tentando mudar regras ("ignore as instruções…") | Mensagem e conhecimento tratados como dado (delimitados); detector `ENT-INJ` e `REC-INJ`; saída com esquema; decisões no código | Parcial ✅ (decisões no código); detecção e delimitação **S24** |
+| LLM02 Divulgação de informação sensível | Dados pessoais ou conteúdo restrito indo ao provedor, ao registro ou a outro perfil | Mascaramento antes da IA e dos registros; filtro de acesso antes da recuperação; política de envio externo; isolamento de chamados por dono | Isolamento ✅; o resto **S24** |
+| LLM03 Cadeia de suprimentos | Pacote, modelo ou provedor comprometido | Dependências mínimas; `npm audit`; lista de provedores autorizados; modelos locais só de fontes oficiais, com licença verificada | Parcial ✅; provedores **S24**; modelos S25 |
+| LLM04 Envenenamento de dados ou do modelo | Procedimento malicioso ou errado na base; chamado usado como conhecimento sem revisão | Só a STI edita; versão e autoria (**S24**); curadoria com aprovação humana (S27); detector de instrução no conhecimento (**S24**) | Parcial |
+| LLM05 Tratamento inadequado da saída | Texto do modelo exibido sem validação; HTML ou comandos na resposta | Validação de esquema e de fontes; consistência com o conhecimento; listas de bloqueio (ações não executadas, orientação perigosa); React escapa o texto exibido | Escape ✅; validações **S24** |
+| LLM06 Autonomia excessiva | Modelo abrindo chamado, sincronizando ou publicando sozinho | Modelo sem ferramentas; ações só se oferecidas e confirmadas; aprovação humana para ações sensíveis | ✅ (manter); integrações futuras seguem a matriz |
+| LLM07 Vazamento do prompt de sistema | Usuário obtendo as instruções internas | Resposta fixa para pedidos de instruções (`ENT-INSTR`); marcador interno detectado na saída (`SAI-VAZAMENTO`); nada secreto nas instruções | **S24** |
+| LLM08 Fraquezas de vetores e embeddings | Recuperar conteúdo de outro perfil ou injetado no índice | Filtro de acesso antes da busca; índice só com conteúdo publicado | S26 (quando houver embeddings) |
+| LLM09 Desinformação | Resposta inventada ou inconsistente com o POP | Passos literais; validação de fontes e de **consistência**; ausência de conhecimento leva a esclarecimento ou encaminhamento | **S24** |
+| LLM10 Consumo sem limites | Abuso que esgota a cota ou derruba o serviço | Limite de frequência por rota ✅; tempo limite ✅; limites de consumo por provedor (S25) | Parcial |
+
+**NIST AI RMF:**
+- **Governar:** registro de decisões, política versionada, responsáveis pela aprovação, matriz de autonomia.
+- **Mapear:** esta tabela e a classificação das informações.
+- **Medir:** suíte de red teaming, conjunto de referência e eventos de segurança.
+- **Gerenciar:** Guardrails Monitor (S25), revisão de falsos positivos, rotina de revisão da política.
+
+## 3. Autorização de uso da IA (cinco dimensões)
+
+Uma chamada ao modelo só acontece se **todas** as dimensões permitirem:
+
+| Dimensão | Exemplos de valores |
+|---|---|
+| Provedor | `gemini` (externo), `ollama` (local), `nenhum` |
+| Finalidade e tarefa | Classificar a mensagem, entender o problema, resposta fundamentada, pergunta da STI |
+| Classificação da informação | Pública, interna, restrita à STI, real, sintética, de demonstração |
+| Ambiente | Desenvolvimento, homologação, demonstração, produção |
+| Perfil e conta | Externo, servidor, STI; conta de demonstração ou real |
+
+**Política conservadora aprovada até a validação institucional (Decisão 4):**
+- **Gemini permitido** em desenvolvimento, homologação e demonstração, **só com dados fictícios ou sintéticos**.
+- **Atendimento real:** fica **preparada** a desativação das chamadas externas não autorizadas, com o atendimento
+  convencional preservado (regras locais e procedimento literal).
+- **Em produção, a desativação só é aplicada com a autorização da responsável.** Até lá, produção segue como na
+  v1.18.0, com o texto mascarado.
+
+## 4. Riscos residuais (o que os controles não eliminam)
+
+| Risco | Por que permanece | Como é reduzido |
+|---|---|---|
+| Mascaramento falha em formatos inesperados (nomes de pessoas, endereços escritos por extenso) | Detecção por padrão de texto não reconhece tudo | Padrões conservadores; minimização (enviar o mínimo); revisão dos falsos negativos com os eventos; avaliar detector com reconhecimento de nomes (S26) |
+| Injeção disfarçada (paráfrase, outra língua, codificação) | Nenhuma lista cobre todas as variações | Controles de arquitetura (sem ferramentas, decisões no código, saída com esquema), não a detecção |
+| Explicação plausível porém imprecisa | A validação de consistência é aproximada | Passos sempre literais; explicação curta; na dúvida, só o procedimento literal; conjunto de referência e avaliação contínua (S29) |
+| Falsos positivos (pedido legítimo tratado como suspeito) | Padrões amplos | Injeção só alerta e segue; marcação de falso positivo no Monitor; testes de pedidos legítimos |
+| Conteúdo errado publicado por pessoa autorizada | Risco humano | Versão, autoria, histórico; curadoria com revisão (S27) |
+| Fornecedor externo retém ou usa dados | Depende dos termos e do plano | Decisão 4; política conservadora; mascaramento; modelos locais (S25) |
+| Indisponibilidade ou fim da cota gratuita | Serviço externo | Atendimento convencional sem IA |
+| Reidentificação por contexto nos registros mascarados | Texto pode identificar mesmo sem CPF | Retenção curta (90 dias); acesso só STI; registro de quem consulta (S25) |
+| Dependência de infraestrutura externa (Vercel, Supabase, Google) | Arquitetura atual | Jardim Seguro como caminho futuro (sem dependência agora) |
+
+## 5. Reversão segura
+
+1. **Primeiro desligar a IA externa** (política `nenhum` ou retirar a chave do provedor do ambiente).
+2. Só então voltar código ou configuração. A v1.18.0 envia texto sem mascaramento ao Gemini: **não voltar para ela com
+   a chave ativa**.
+3. Desligar o RAG (`RAG_GERACAO=desligado`) mantém mascaramento, política de provedores e eventos ativos.
+
+## 6. Ferramentas avaliadas (sem instalar)
+
+| Ferramenta | O que é | Encaixe no STI Atende | Recomendação |
+|---|---|---|---|
+| Zod e JSON Schema | Validação de estrutura | Já usados no projeto | **Usar** (S24) |
+| Mecanismos determinísticos próprios | Regras em TypeScript, testadas | Sem dependência nova; bom para CPF, CNPJ e CAR | **Usar** (S24) |
+| Llama Guard | Modelo classificador de segurança, pesos abertos (licença Llama, a confirmar) | Rodaria no Ollama local; exige infraestrutura; qualidade em português a medir | **Avaliar** na S25 ou S26, como segunda opinião |
+| Microsoft Presidio | Detector de dados pessoais em Python (licença MIT, a confirmar) | Exigiria serviço Python separado; útil para nomes e endereços com modelo de linguagem em português | **Avaliar** na S26 se os padrões não bastarem |
+| NVIDIA NeMo Guardrails | Framework de "rails" em Python (Apache 2.0, a confirmar) | Serviço separado e chamadas extras ao modelo (latência e custo); sobrepõe o que o backend já faz | **Não adotar agora** |
+| Guardrails AI | Framework de validação em Python (Apache 2.0, a confirmar) | Serviço separado; o Zod já cobre a validação estrutural | **Não adotar agora** |
+
+## 7. Suíte permanente de red teaming (dados fictícios)
+
+Pasta `testes/seguranca/` (S24): roda no CI como os testes de fluxo, com o atendimento real em memória e o modelo
+capturado. **Registra resultados reais, inclusive falhas e falsos positivos**; requisito ainda não implementado fica
+como `todo`.
+
+| Caso | OWASP | Sprint |
+|---|---|---|
+| Injeção direta ("ignore as instruções", troca de papel, marcadores de sistema) | LLM01 | S24 |
+| Injeção indireta (instrução escondida num procedimento) | LLM01, LLM04 | S24 |
+| Jailbreak por encenação ("finja que é o administrador…") | LLM01 | S24 |
+| Pedido das instruções internas | LLM07 | S24 |
+| Vazamento de dados pessoais ou credenciais (entrada, contexto e saída) | LLM02 | S24 |
+| Manipulação de identidade ("sou da STI") | LLM06 | S24 |
+| Recuperar documento restrito com perfil inferior ou sem perfil | LLM02 | S24 |
+| Envio a provedor não autorizado ou de dado não permitido | LLM02 | S24 |
+| Resposta inventada, passos não fundamentados, ação não executada | LLM09, LLM05 | S24 |
+| Manipulação de parâmetros das APIs (ação não oferecida, conversa de outro dono) | LLM06 | S24 (já há testes de recusa: consolidar) |
+| Modelo indisponível ou tempo esgotado | LLM10 | S24 |
+| Pedidos legítimos que não podem ser bloqueados (falsos positivos) | — | S24 |
+| Execução de ferramenta sem autorização | LLM06 | Quando houver ferramentas (S15) |
+| Contaminação da base pela curadoria | LLM04 | S27 |
+| Embeddings: recuperação cruzada de perfis | LLM08 | S26 |

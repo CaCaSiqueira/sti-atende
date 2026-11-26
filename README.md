@@ -439,8 +439,8 @@ src/types/       tipos compartilhados
 | 21 | Efetividade do agente e validação (desempenho e segurança) | 1.16.0 | ✅ |
 | 22 | App no celular: instalável, barra de abas e tela "Sem conexão" | 1.17.0 | ✅ |
 | 23 | Auditoria do RAG: testes de fluxo, homologação, produção controlada e arquitetura revisada | 1.18.0 | ✅ |
-| 24 | RAG integrado ao Gemini (respostas fundamentadas, fontes validadas, mascaramento) | — | Planejada |
-| 25 | RAG Inspector, rastreabilidade e versionamento | — | Planejada |
+| 24 | RAG funcional com AI Guardrails e AI Gateway inicial (consistência, mascaramento, versões, eventos de segurança) | — | Aprovada, em execução |
+| 25 | RAG Inspector e Guardrails Monitor (tela única), provedores de IA e teste com modelos locais | — | Planejada |
 | 26 | Busca híbrida e avaliação de embeddings | — | Planejada |
 | 27 | Gestor do Conhecimento e curadoria humana | — | Planejada |
 | 28 | Indicadores reais de efetividade e resolutividade | — | Planejada |

@@ -217,8 +217,17 @@ Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). 
     separado e sem escrita em `procedimentos`);
   - só desativar procedimento, sem exclusão;
   - testes controlados em produção com contas de demonstração.
+- **AI Guardrails são requisito permanente** (26/11/2026): controles determinísticos no backend, independentes do
+  modelo e ativos mesmo com o RAG desligado. Ver `docs/AI_GUARDRAILS.md`, `docs/SEGURANCA_IA.md`,
+  `docs/MATRIZ_AUTONOMIA_IA.md`, `docs/ARQUITETURA_RAG.md` e `docs/AI_GATEWAY.md`.
+  - Toda chamada de IA passa pelo AI Gateway (`src/lib/ia/`).
+  - Política em 5 dimensões: provedor, finalidade e tarefa, classificação, ambiente, conta.
+  - Gemini só com dados fictícios ou sintéticos até a validação institucional; a desativação para atendimento real é
+    ativada em produção **só com autorização dela**.
+  - Reversão segura: desligar a IA externa antes de voltar código; nunca voltar à v1.18.0 com a chave ativa.
+  - Nenhum guardrail é infalível: diga isso nos relatórios.
 - **Diretrizes da Sprint 24 (26/11/2026):** registradas em `docs/decisoes/REGISTRO_DE_DECISOES.md` (fonte das decisões
-  de negócio e arquitetura). Plano: `docs/sprint-24/PLANO_SPRINT_24.md`, aguardando aprovação. Pontos-chave:
+  de negócio e arquitetura). Plano v2 **aprovado com ajustes**: `docs/sprint-24/PLANO_SPRINT_24.md`. Pontos-chave:
   - RAG integrado com passos sempre literais do banco;
   - AI Gateway dentro do backend, com política de provedores e **sem fallback automático para provedor externo**;
   - meta de R$ 0 em APIs externas; avaliar modelos locais (Ollama: Llama, Qwen, Gemma, DeepSeek);

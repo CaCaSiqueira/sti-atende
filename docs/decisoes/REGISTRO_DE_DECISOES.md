@@ -5,6 +5,74 @@ o que ela muda. Quando uma decisão substituir outra, a antiga fica aqui, marcad
 
 ---
 
+## 26/11/2026: Aprovação da Sprint 24 com ajustes
+
+Plano aprovado (RAG funcional, versionamento, mascaramento, rastreabilidade, AI Gateway inicial), com estas condições:
+
+1. **Passos oficiais literais.** A IA só personaliza a explicação. A resposta fundamentada exige, além da fonte citada
+   estar entre as recuperadas, **consistência com o conteúdo recuperado**, com mecanismos e testes. Sem
+   fundamentação: procedimento literal, esclarecimento ou encaminhamento humano.
+2. **Gemini, política conservadora até a validação institucional:**
+   - disponível para demonstração, desenvolvimento e homologação **só com dados fictícios ou sintéticos**;
+   - para atendimentos reais, **preparar** a desativação das chamadas externas não autorizadas, preservando o
+     atendimento convencional; **não aplicar em produção sem autorização**;
+   - **todas** as chamadas de IA centralizadas no AI Gateway (classificação, entendimento, perguntas da STI) e
+     mascaramento antes de qualquer chamada e antes da observabilidade;
+   - mascarar dados pessoais não protege informação institucional restrita;
+   - a autorização considera provedor, finalidade, tarefa, classificação da informação e ambiente;
+   - `store: false` não é garantia suficiente.
+3. **Modelos locais:**
+   - na Sprint 25, priorizar uma máquina da SEMA (com levantamento e autorização institucional); alternativa: o
+     computador da responsável, com modelos menores;
+   - antes disso, apresentar requisitos e um procedimento simples de instalação do Ollama
+     ([`OLLAMA_INSTALACAO.md`](../OLLAMA_INSTALACAO.md));
+   - na Sprint 24, só testes de contrato com servidor simulado (não comprovam qualidade nem desempenho);
+   - escolha do modelo só com evidência real;
+   - **o Ollama nunca é exposto diretamente à internet**: conectividade privada e autenticada.
+4. **Jardim Seguro:** iniciativa de ambiente institucional controlado e seguro para soluções com IA na SEMA, com:
+   - desenvolvimento de aplicações com IA e modelos locais;
+   - ambientes segregados de desenvolvimento, homologação e produção;
+   - proteção do código, gestão de credenciais, segurança, governança, controle de acesso e auditoria;
+   - gestão de provedores, integração segura com os sistemas e reaproveitamento de componentes.
+
+   O STI Atende pode ser o primeiro caso de uso. É uma possibilidade futura, **sem dependência na Sprint 24**;
+   infraestrutura, volume, hospedagem e requisitos ainda serão definidos. Não presumir o que não foi confirmado.
+5. **Gemini, termos e plano:** validação pendente. Documentar as informações para a análise institucional
+   ([`GEMINI_ANALISE_INSTITUCIONAL.md`](../GEMINI_ANALISE_INSTITUCIONAL.md)). Meta de R$ 0 mantida; nenhum serviço
+   pago nem faturamento sem autorização.
+6. **AI Guardrails (diretriz obrigatória):**
+   - camada transversal independente do modelo, com controles determinísticos no backend, nas categorias entrada,
+     diálogo e escopo, recuperação, saída, ação, conhecimento e operacional ([`AI_GUARDRAILS.md`](../AI_GUARDRAILS.md));
+   - sem frameworks novos sem avaliar a necessidade;
+   - **controles ativos mesmo com o RAG ou a geração desligados**;
+   - **a reversão não pode reintroduzir comportamento inseguro nem envio não autorizado**.
+7. **Matriz de autonomia** como referência para APIs e MCP futuros ([`MATRIZ_AUTONOMIA_IA.md`](../MATRIZ_AUTONOMIA_IA.md)).
+8. **Observabilidade dos guardrails:**
+   - na Sprint 24, registro mínimo dos eventos de segurança: interação, categoria, regra, versão da política, ação,
+     provedor e modelo, resultado, motivo, data e horário; **sem valores originais**;
+   - na Sprint 25, o Guardrails Monitor, **integrado ao RAG Inspector**, compartilhando a mesma estrutura.
+9. **Skills de memória compartilhada** passam a recomendadas: criar `/carregar-contexto` (só leitura) e
+   `/atualizar-contexto` com a skill-creator oficial. Nenhuma delas deve executar operações destrutivas, merge ou
+   *[a mensagem chegou cortada neste ponto; o restante será registrado quando for reenviado]*.
+
+## 26/11/2026: Diretriz complementar de AI Guardrails
+
+Camada transversal de segurança e governança da IA, independente do modelo, com mecanismos determinísticos no
+backend (não só instruções no prompt), nas camadas entrada, escopo e diálogo, recuperação, saída, ação, conhecimento e
+operacional.
+
+Pedidos da diretriz:
+- matriz de autonomia;
+- Guardrails Monitor (dados reais, privacidade preservada);
+- avaliação, sem instalar, de NeMo Guardrails, Llama Guard, Presidio, Guardrails AI, Zod e JSON Schema;
+- suíte permanente de red teaming com dados fictícios, tendo como referências o OWASP Top 10 para LLM e o NIST AI
+  RMF;
+- documentação: `AI_GUARDRAILS.md`, `MATRIZ_AUTONOMIA_IA.md`, `SEGURANCA_IA.md`, arquitetura do RAG, AI Gateway,
+  CLAUDE.md e roteiro;
+- versionamento da política e responsáveis pela aprovação.
+
+Escopo da Sprint 24: só os guardrails indispensáveis ao RAG seguro. **Nenhum guardrail é apresentado como infalível.**
+
 ## 26/11/2026: Diretrizes e autorização da Sprint 24
 
 **Objetivo estratégico.** O STI Atende deve ser um analista inteligente de suporte N1, disponível 24 horas por dia,
@@ -45,14 +113,15 @@ administração dos provedores (só administradores) a avaliar.
 **Memória compartilhada.** O repositório é a fonte única de verdade. As skills `/carregar-contexto` e
 `/atualizar-contexto` ainda não existem: até lá, usar o `CLAUDE.md`, este registro e os documentos de cada sprint.
 
-**Plano da Sprint 24:** [`docs/sprint-24/PLANO_SPRINT_24.md`](../sprint-24/PLANO_SPRINT_24.md), aguardando aprovação.
+**Plano da Sprint 24:** [`docs/sprint-24/PLANO_SPRINT_24.md`](../sprint-24/PLANO_SPRINT_24.md) (v2, aprovado com
+ajustes em 26/11; ver a entrada acima).
 
-### Pontos que ainda dependem dela
+### Pontos que dependiam dela (respondidos na aprovação de 26/11, acima)
 
-- Fluxos atuais do Gemini com o texto real dos usuários (classificação, "Entendi assim", perguntas da STI): manter,
-  passando a mascarar (recomendado), ou desligar até a validação da Decisão 4?
-- Rede para os testes com Ollama: liberar este ambiente, usar uma máquina da SEMA ou o computador da responsável?
-- Descrição do projeto Jardim Seguro, para avaliar a integração.
+- Fluxos atuais do Gemini com texto real: política conservadora, com desativação para atendimento real preparada e
+  aplicada em produção só com autorização.
+- Testes com Ollama: máquina da SEMA (preferência) ou o computador da responsável.
+- Jardim Seguro: descrito; possibilidade futura, sem dependência.
 
 ---
 

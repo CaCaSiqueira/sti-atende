@@ -155,14 +155,14 @@ export const SPRINTS: Sprint[] = [
   },
   {
     numero: 24,
-    titulo: "RAG integrado ao Gemini",
-    entrega: "Respostas fundamentadas na base, fontes validadas no código e dados pessoais mascarados.",
+    titulo: "RAG funcional com AI Guardrails",
+    entrega: "Respostas fundamentadas e consistentes com a base, AI Gateway, mascaramento, versões e eventos de segurança.",
     status: "pendente",
   },
   {
     numero: 25,
-    titulo: "RAG Inspector",
-    entrega: "Rastro de cada recuperação, versões dos procedimentos e tela de auditoria só da STI.",
+    titulo: "RAG Inspector e Guardrails Monitor",
+    entrega: "Tela única de observabilidade (RAG e segurança), provedores de IA e teste com modelos locais.",
     status: "pendente",
   },
   {
