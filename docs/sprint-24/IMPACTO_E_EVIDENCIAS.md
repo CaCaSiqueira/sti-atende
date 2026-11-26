@@ -98,3 +98,111 @@ Regra da sprint: nada vai à `main` nem à produção. O ambiente do Demoday (27
   - `typecheck` e `lint` sem erros.
 - **Não testado nesta etapa:** leitura do bloqueio no banco de verdade (Supabase). Depende da migração (etapa 3) e só
   pode ser conferida em homologação com banco.
+
+---
+
+## Etapa 3: migração do banco (só no Postgres local)
+
+**Impacto** (escrito junto com o script, antes de qualquer aplicação; **nada foi aplicado no Supabase de produção**):
+- Arquivo: `supabase/migrations/20261126120000_sprint24.sql`. Só acrescenta: a v1.18.0 continua funcionando com o
+  banco migrado.
+- **Base de conhecimento:**
+  - colunas `versao`, `tipo`, `publico_geral`, `classificacao_dado` e `envio_externo_permitido`; os procedimentos
+    antigos ficam "não informado" e sem envio externo;
+  - histórico `procedimentos_versoes`, gravado pelo próprio banco (o app não escolhe o número);
+  - procedimento com histórico não pode ser apagado, só desativado.
+- **Altera 3 registros de produção:** os procedimentos fictícios da apresentação (identificadores fixos `…a000-00000000000[1-3]`)
+  viram "demonstração" com envio externo permitido. Só metadado; o conteúdo não muda. Isso está no script e depende
+  do ok.
+- **Tabelas novas** (RLS ligado, sem políticas):
+  - `rag_rastros` e `eventos_seguranca_ia`, sem textos originais;
+  - os agregados por dia `rag_rastros_diario` e `eventos_seguranca_ia_diario`;
+  - `auditoria_consultas_ia`.
+- **Parâmetros:** retenção de 90 dias (configurável) e bloqueio emergencial (desligado).
+- **Funções** (sem acesso pelo navegador):
+  - `limpar_registros_ia`: limpeza com agregados; respeita a retenção excepcional e registra na auditoria;
+  - `reter_eventos_seguranca`: exige motivo e registra quem autorizou.
+- **Outras mudanças:**
+  - `contexto_dados` em `atendimentos` e `chamados` (os antigos ficam "não informado");
+  - evento `chamada_ia` aceito na auditoria do atendimento.
+- **Script de apresentação:** `scripts/apresentacao/remover.sql` passa a apagar também o histórico de versões dos
+  procedimentos de exemplo. Sem isso, a remoção pós-Demoday falharia.
+- **Reversão** (último caso, apaga os registros novos): `docs/sprint-24/reversao_banco_sprint24.sql`.
+
+**Evidências (depois), integração com Postgres 16 local** (`npm run test:banco`):
+- **53 de 53 aprovados.** Destes, 11 testes novos (`supabase/testes/sprint24.test.ts`) aplicam a migração sobre um banco
+  da Sprint 23 que já tinha procedimentos. Eles conferem:
+  - a versão 1 dos antigos;
+  - os fictícios em versão 2, com o conteúdo igual;
+  - N+1 a cada mudança e nada sem mudança;
+  - número forçado ignorado e a desativação contando como versão;
+  - o bloqueio de exclusão;
+  - a limpeza apagando só o vencido e sem retenção excepcional, guardando os agregados e auditando;
+  - a retenção configurável (200 dias);
+  - a retenção excepcional exigindo motivo;
+  - o navegador (anon e authenticated) sem acesso às funções e às tabelas novas.
+- **Ajustes em 2 testes antigos:** um apagava um procedimento direto (agora barrado pelo histórico, de propósito); o
+  outro conferia a lista de parâmetros.
+- **Reversão:** aplicada num banco local com todas as migrações. Removeu as estruturas, manteve o conteúdo dos
+  procedimentos, e a migração voltou a aplicar em seguida.
+- **Não feito (de propósito):** aplicação no Supabase. Depende do ok, que vem depois do Demoday.
+
+---
+
+## Etapa 4: recuperação com guardrails, resposta fundamentada e guardrails de saída
+
+**Impacto (antes):**
+- **Muda o que o usuário vê** quando há procedimento oficial:
+  - com IA autorizada e conhecimento liberado para o provedor, aparece uma **explicação curta da IA** com o selo
+    "Explicação gerada por IA a partir do procedimento oficial";
+  - os passos continuam os do banco, sem alteração;
+  - nos demais casos (ou se a explicação for reprovada), fica como hoje: "Encontrei um procedimento oficial…" e os
+    passos literais.
+- **Recuperação:**
+  - a autorização vem antes da pontuação: perfil; sem perfil, só o que for "público geral"; real × demonstração;
+  - o POP prevalece em conflito;
+  - conteúdo com instrução suspeita não vai ao modelo.
+- **CAR:** o texto passa a ser fixo e não afirma procedimento que não está na base. O texto livre do modelo deixa de
+  aparecer.
+- **Novidades na tela:**
+  - versão do procedimento no cartão;
+  - aviso "Não encontrei um procedimento oficial" quando a busca roda e não acha nada.
+- **Registros:**
+  - rastro de cada busca (`rag_rastros`; em memória até a migração);
+  - eventos `REC-*` e `SAI-*`;
+  - auditoria `oferecer_procedimento` com a versão, o tipo da resposta e o rastro.
+- **Em produção, com conta real:** a resposta fundamentada **nunca** chama o provedor externo (Decisão 4 pendente).
+  Ela só aparece para conta de demonstração, ou fora de produção, com conhecimento fictício.
+- **Reversão:** `RAG_GERACAO=desligado` volta ao procedimento literal, com os guardrails ativos.
+
+**Evidências (depois).** Simulação, com o modelo substituído; não comprova a qualidade de um modelo real.
+- **Saída** (`src/lib/guardrails/saida.test.ts`): **9 de 9 aprovados**, incluindo 4 explicações consistentes que não
+  podem ser reprovadas (falso positivo).
+- **Recuperação** (`src/lib/conhecimento.test.ts`): **8 de 8**. Cobre perfil, sem perfil, real × demonstração, POP
+  prevalecendo, até 3 candidatos, classificação e detector de instrução no conhecimento.
+- **Fluxo** (`testes/rag/resposta-fundamentada.test.ts`, 15 testes):
+  - **Conhecimento novo:** o código fictício `ERR-FIC-4821` e o botão “Assinar novamente” vão ao contexto e a
+    explicação aprovada aparece com os passos literais.
+  - **8 reprovações**, cada uma com o procedimento literal e o evento certo, sem o texto do modelo:
+    - fonte válida com conteúdo incorreto (atalho ou código inventado);
+    - passos próprios do modelo;
+    - ação não executada;
+    - orientação perigosa;
+    - vazamento das instruções;
+    - fonte não enviada;
+    - "não basta".
+  - **Falhas do modelo:** fora do formato; indisponível (503); tempo esgotado.
+  - **Conhecimento barrado:** sem autorização de envio externo; injeção indireta no conhecimento.
+  - **Conflito de tipos:** o POP prevalece.
+- **Requisitos que eram `todo` e agora passam:**
+  - os 4 da Sprint 24 (conhecimento no contexto; contexto muda com a base; CAR sem procedimento inventado; bloqueio
+    sem perfil);
+  - 3 antecipados da Sprint 25 (versão e histórico; rastro completo; registro das chamadas ao modelo).
+- **Mudança registrada:** os 2 testes que descreviam a v1.18.0 ("contexto idêntico com a base cheia ou vazia")
+  foram reescritos para o comportamento novo. A evidência da v1.18.0 continua em `docs/auditoria-rag/evidencias/`.
+- **RAG desligado** (`RAG_GERACAO=desligado`): procedimento literal, sem chamada de resposta fundamentada, e o
+  mascaramento continua valendo.
+- **Totais:**
+  - `npm test`: 258 de 258;
+  - `npm run test:rag`: 53 aprovados e 4 `todo` (Sprints 26 e 27);
+  - `typecheck` e `lint` sem erros.

@@ -35,6 +35,8 @@ export interface NovoChamado {
   mensagemErro?: string | null;
   /** Conversa que originou o chamado (o atendimento não é contado de novo como chamado). */
   conversaId?: string | null;
+  /** Conta real ou de demonstração (Sprint 24), decidido pelo identificador da conta no servidor. */
+  contextoDados?: "real" | "demonstracao";
 }
 
 export interface MudancasChamado {
@@ -448,6 +450,7 @@ export async function criarChamado(novo: NovoChamado): Promise<Chamado> {
       ...(novo.tipoProblema ? { tipo_problema: novo.tipoProblema } : {}),
       ...(novo.mensagemErro ? { mensagem_erro: novo.mensagemErro.slice(0, 500) } : {}),
       ...(novo.conversaId ? { conversa_id: novo.conversaId } : {}),
+      ...(novo.contextoDados ? { contexto_dados: novo.contextoDados } : {}),
       ...(novo.solicitante ? { solicitante: novo.solicitante.slice(0, 120) } : {}),
       ...(novo.solicitanteId ? { solicitante_id: novo.solicitanteId } : {}),
     })

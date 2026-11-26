@@ -43,8 +43,20 @@ function CartaoProcedimento({ p }: { p: NonNullable<RespostaAgente["procedimento
       <ol className="mt-2 list-decimal space-y-1 pl-5 text-gray-800">
         {p.passos.map((passo, i) => <li key={i}>{passo}</li>)}
       </ol>
-      <p className="mt-2 text-xs text-emerald-800">Fonte oficial: {p.fonte}</p>
+      <p className="mt-2 text-xs text-emerald-800">
+        Fonte oficial: {p.fonte}
+        {p.versao ? ` · versão ${p.versao}` : ""}
+      </p>
     </div>
+  );
+}
+
+/** Selo da resposta fundamentada (Sprint 24): a explicação é da IA; os passos são literais do procedimento oficial. */
+function SeloFundamentada() {
+  return (
+    <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-600">
+      <Sparkles className="size-3.5 shrink-0" aria-hidden /> Explicação gerada por IA a partir do procedimento oficial abaixo. Os passos são os do procedimento, sem alteração.
+    </p>
   );
 }
 
@@ -291,7 +303,9 @@ function RespostaDoAgente({
         </div>
       )}
       {r.chamados && <ListaChamadosChat chamados={r.chamados} />}
+      {r.tipoResposta === "fundamentada" && <SeloFundamentada />}
       {r.procedimento && <CartaoProcedimento p={r.procedimento} />}
+      {r.tipoResposta === "ausencia_conhecimento" && <p className="mt-2 text-xs text-gray-600">Não encontrei um procedimento oficial para isso.</p>}
       {r.resumo && <CartaoResumo r={r.resumo} prints={ativa ? prints.length : 0} />}
       {ativa && ACEITA_PRINT.includes(r.estado) && (
         <div className="mt-3">

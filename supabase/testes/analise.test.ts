@@ -188,6 +188,8 @@ test("efetividade do agente (Sprint 21): desfechos, procedimentos e perguntas ba
   } finally {
     await c.query(`delete from public.atendimentos where chamado_id is null`);
     await c.query(`delete from public.consultas_inteligencia`);
+    // Desde a Sprint 24 o histórico de versões protege o procedimento: o teste apaga o histórico antes.
+    await c.query(`delete from public.procedimentos_versoes where procedimento_id = $1`, [p]);
     await c.query(`delete from public.procedimentos where id = $1`, [p]);
   }
 });
@@ -203,6 +205,10 @@ test("parâmetros das regras gravados com os padrões documentados", { skip: SEM
   const { rows } = await c.query(`select chave, valor from public.parametros order by chave`);
   assert.deepEqual(rows, [
     { chave: "abandono", valor: { horas: 24 } },
+    // Sprint 24: bloqueio emergencial da IA (desligado) e retenção dos registros da IA (90 dias).
+    { chave: "ia_bloqueio_emergencial", valor: { ativo: false, motivo: null, desde: null } },
     { chave: "recorrencia", valor: { minimo: 3, dias: 30 } },
+    { chave: "retencao_eventos_ia", valor: { dias: 90 } },
+    { chave: "retencao_rastros_rag", valor: { dias: 90 } },
   ]);
 });

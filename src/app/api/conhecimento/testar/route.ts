@@ -3,6 +3,7 @@ import { sessaoDaApi } from "@/lib/auth";
 import { listarCatalogo } from "@/lib/catalogo-repo";
 import { escolherProcedimento } from "@/lib/conhecimento";
 import { listarProcedimentos } from "@/lib/conhecimento-repo";
+import { contextoDados } from "@/lib/ia/gateway";
 import { ipDaRequisicao, permitir } from "@/lib/limite";
 import { ehSti } from "@/lib/permissoes";
 
@@ -32,7 +33,8 @@ export async function POST(req: Request) {
     const { servicoId, mensagem, perfil } = entrada.data;
     const servico = (await listarCatalogo()).find((s) => s.id === servicoId) ?? null;
     if (!servico) return Response.json({ erro: "Serviço não encontrado no catálogo." }, { status: 404 });
-    const achado = escolherProcedimento(mensagem, servico, await listarProcedimentos(), perfil);
+    // Mesmas regras do chat: o contexto dos dados (real ou demonstração) é o da conta de quem testa.
+    const achado = escolherProcedimento(mensagem, servico, await listarProcedimentos(), perfil, [], contextoDados(sessao.usuario?.id ?? null));
     const resultado: ResultadoTesteConhecimento = {
       procedimento: achado
         ? { id: achado.procedimento.id, titulo: achado.procedimento.titulo, passos: achado.procedimento.passos, fonte: achado.procedimento.fonte, termo: achado.termo, aproximado: achado.aproximado }

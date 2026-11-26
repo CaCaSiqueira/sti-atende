@@ -3,8 +3,8 @@ import { assuntoComServico, montarEsclarecimento, OUTRO_SISTEMA, resumoServico, 
 import { carregarCatalogo } from "./catalogo-repo";
 import { descricaoDoChamado, type ChamadoPreparado } from "./chamado-preparado";
 import { criarChamado, listarChamados } from "./chamados";
-import { escolherProcedimento } from "./conhecimento";
-import { carregarProcedimentos } from "./conhecimento-repo";
+import { recuperar, type Recuperacao } from "./conhecimento";
+import { carregarBase, carregarProcedimentos } from "./conhecimento-repo";
 import {
   ACAO_CONSULTAR,
   acaoOferecida,
@@ -18,6 +18,7 @@ import {
   respostaDoChamado,
   rpNaMensagem,
   TEXTO_REPETIR_ESCOLHA,
+  tipoDaResposta,
   type IdAcao,
   type RespostaAgente,
 } from "./conversa";
@@ -29,6 +30,7 @@ import { analisarEntrada, type AnaliseEntrada } from "./guardrails/entrada";
 import { analisarMensagem, entenderProblema, type Analise, type ContextoChamada } from "./ia";
 import { registrarEventos } from "./ia/eventos";
 import { contextoDados } from "./ia/gateway";
+import { registrarBuscaSemResultado, responderComConhecimento } from "./ia/resposta-fundamentada";
 import { decidirAcao } from "./orquestracao";
 import type { Usuario } from "./perfil";
 import { chamadoInterno, ehSti, exigeRPNaAbertura, rpValido } from "./permissoes";
@@ -57,7 +59,7 @@ type AcaoExecutavel = Exclude<IdAcao, "responder">;
 const falha = (status: number, erro: string, campo?: "rp"): ResultadoAtendimento => ({ ok: false, status, erro, campo });
 
 function montar(conversa: Conversa, r: Partial<RespostaAgente> & Pick<RespostaAgente, "texto" | "fonte">): RespostaAgente {
-  return {
+  const resposta: RespostaAgente = {
     conversaId: conversa.id,
     aviso: null,
     intencao: conversa.contexto.intencao ?? null,
@@ -68,6 +70,23 @@ function montar(conversa: Conversa, r: Partial<RespostaAgente> & Pick<RespostaAg
     protocolo: null,
     ...r,
   };
+  return { ...resposta, tipoResposta: r.tipoResposta ?? tipoDaResposta(resposta) };
+}
+
+/** Conhecimento tirado pela autorização antes da pontuação: um evento por regra, com a quantidade (sem conteúdo). */
+async function registrarBloqueios(u: Usuario | null, conversa: Conversa, r: Recuperacao): Promise<void> {
+  const porRegra = new Map<string, number>();
+  for (const b of r.bloqueados) porRegra.set(b.regra, (porRegra.get(b.regra) ?? 0) + 1);
+  await registrarEventos(
+    [...porRegra].map(([regra, total]) => ({
+      interacaoId: conversa.id,
+      conversaId: conversa.id,
+      perfil: u?.perfil ?? null,
+      contextoDados: contextoDados(u?.id ?? null),
+      regra: regra as "REC-PERFIL" | "REC-SEMPERFIL" | "REC-DADOS",
+      detalhe: { procedimentos: total },
+    })),
+  );
 }
 
 const autor = (u: Usuario | null) => ({ solicitante: u?.nome, solicitanteId: u?.id });
@@ -135,16 +154,45 @@ async function prepararChamado(usuario: Usuario | null, conversa: Conversa, cata
     return montar(conversa, { texto: etapa.texto, fonte });
   }
 
+  // Recuperação com guardrails: autorização (perfil, contexto dos dados) ANTES da pontuação; o código escolhe.
   const textoDoProblema = [ctx.relato, ctx.mensagemErro, ...(ctx.complementos ?? [])].filter(Boolean).join(" ");
-  const escolhido = escolherProcedimento(textoDoProblema, servico, await carregarProcedimentos(), perfil, ctx.tentados ?? []);
+  const inicioBusca = performance.now();
+  const base = await carregarBase();
+  const acesso = { perfil, contextoDados: contextoDados(usuarioId) };
+  const recuperacao = recuperar(textoDoProblema, servico, base.procedimentos, acesso, ctx.tentados ?? []);
+  const msRecuperacao = performance.now() - inicioBusca;
+  await registrarBloqueios(usuario, conversa, recuperacao);
+  const rastro = {
+    usuario,
+    conversaId: conversa.id,
+    atendimentoId: ctx.atendimentoId ?? null,
+    contextoDados: acesso.contextoDados,
+    servicoId: servico?.id ?? null,
+    consulta: textoDoProblema,
+    recuperacao,
+    msRecuperacao,
+  };
+  const [escolhido] = recuperacao.candidatos;
   if (escolhido) {
+    // Resposta fundamentada: a IA só explica (se passar nos guardrails de saída); os passos são os do banco.
+    const rag = await responderComConhecimento({ ...rastro, relato: ctx.relato ?? "", mensagemErro: ctx.mensagemErro ?? null, complementos: ctx.complementos ?? [], sistema: servico?.nome ?? null });
     const etapa = etapaProcedimento({ ...ctx, tentados: [...(ctx.tentados ?? []), escolhido.procedimento.id] }, escolhido.procedimento);
     conversa.contexto = etapa.contexto;
     await registrar(conversa, { procedimentoId: escolhido.procedimento.id });
     await salvarConversa(conversa);
-    await auditar(conversa.id, usuarioId, "decisao", { acao: "oferecer_procedimento", procedimento: escolhido.procedimento.id, termo: escolhido.termo });
-    return montar(conversa, { texto: etapa.texto, fonte: "sistema", procedimento: etapa.procedimento });
+    await auditar(conversa.id, usuarioId, "decisao", {
+      acao: "oferecer_procedimento",
+      procedimento: escolhido.procedimento.id,
+      termo: escolhido.termo,
+      versao: escolhido.procedimento.versao ?? 1,
+      tipo_resposta: rag.tipo,
+      rastro: rag.rastroId,
+    });
+    return montar(conversa, { texto: rag.explicacao ?? etapa.texto, fonte: rag.explicacao ? "ia" : "sistema", procedimento: etapa.procedimento, tipoResposta: rag.tipo });
   }
+  // A busca rodou (havia sistema) e nada autorizado e relevante foi encontrado, ou a base não pôde ser lida.
+  const buscouPelaPrimeiraVez = servico !== null && !(ctx.tentados ?? []).length;
+  if (servico !== null) await registrarBuscaSemResultado({ ...rastro, falhouBase: base.falhou });
 
   const preparado = await montarResumo(usuario, conversa, servico);
   const etapa = etapaResumo(ctx, preparado);
@@ -152,7 +200,8 @@ async function prepararChamado(usuario: Usuario | null, conversa: Conversa, cata
   await registrar(conversa, { tipoProblema: preparado.tipo, servicoId: preparado.sistema?.id ?? null });
   await salvarConversa(conversa);
   await auditar(conversa.id, usuarioId, "decisao", { acao: "mostrar_resumo", setor: preparado.setor, servico: preparado.sistema?.id ?? null, tipo: preparado.tipo });
-  return montar(conversa, { texto: etapa.texto, fonte, resumo: preparado });
+  const tipoResposta = base.falhou ? "falha_tecnica" : buscouPelaPrimeiraVez ? "ausencia_conhecimento" : "encaminhamento_humano";
+  return montar(conversa, { texto: etapa.texto, fonte, resumo: preparado, tipoResposta });
 }
 
 /** O resumo é exatamente o que vira chamado ao confirmar. O "Entendi assim" vem da IA ou das regras. */
@@ -259,7 +308,12 @@ async function atender(usuario: Usuario | null, conversa: Conversa, mensagem: st
     aproximado: analise.aproximado,
     mensagemErro: Boolean(analise.mensagemErro),
   });
-  const atendimentoId = await iniciarAtendimento(conversa.id, perfil, { intencao: analise.intencao, servicoId: analise.servico?.id ?? null, fonte: analise.fonte });
+  const atendimentoId = await iniciarAtendimento(conversa.id, perfil, {
+    intencao: analise.intencao,
+    servicoId: analise.servico?.id ?? null,
+    fonte: analise.fonte,
+    contextoDados: contextoDados(usuarioId),
+  });
   conversa.contexto = { estado: conversa.contexto.estado, acoes: conversa.contexto.acoes, atendimentoId, perguntas: 0 };
   const resumo = resumoServico(catalogo, analise.servico, perfil);
   return { ok: true, resposta: await avancar(usuario, conversa, analise, mensagem, catalogo, resumo) };
@@ -441,6 +495,7 @@ async function executarNaConversa(usuario: Usuario | null, conversa: Conversa, i
         tipoProblema: p.tipo,
         mensagemErro: p.mensagemErro,
         conversaId: conversa.id,
+        contextoDados: contextoDados(usuarioId),
         ...autor(usuario),
       });
       // Categoria técnica sugerida pelas regras (só o relato do usuário; a STI confirma depois).

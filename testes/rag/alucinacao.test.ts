@@ -20,12 +20,13 @@ test("os passos mostrados vêm da base, nunca do modelo: a IA 'inventando' passo
 
 test(
   "sem conhecimento na base, a resposta do modelo não traz procedimento inventado (pedido do CAR)",
-  { todo: "REQUISITO AUSENTE (Sprint 24): no atendimento do CAR, o texto livre do modelo é exibido sem base e sem verificação" },
   async () => {
     ligarIaCapturada({ intencao: "pop_car", servico: "car", assunto: "CAR não sincroniza", resposta: `Existe um procedimento padrão. ${PASSOS_INVENTADOS}`, tipo: "erro", entendimento: "CAR não sincroniza." });
     const r = await conversar(usuario("externo"), "Meu CAR não sincroniza desde ontem");
     assert.equal(r.estado, "pop_car");
     assert.ok(!/passo 1/i.test(r.texto), `o usuário viu passos que não estão na base: "${r.texto}"`);
+    assert.ok(!/procedimento padrão/i.test(r.texto), "não afirma procedimento que não está na base");
+    assert.equal(r.tipoResposta, "sem_conhecimento_recuperado");
   },
 );
 

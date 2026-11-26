@@ -187,7 +187,7 @@ test("procedimento oficial: mostra passos e fonte; 'resolveu' e 'não resolveu' 
   const e = etapaProcedimento(sigaLic, p);
   assert.equal(e.contexto.estado, "procedimento");
   assert.equal(e.contexto.procedimentoAtual, "p1");
-  assert.deepEqual(e.procedimento, { titulo: "Usuário bloqueado", passos: ["Passo 1"], fonte: "POP CSTI nº 1" });
+  assert.deepEqual(e.procedimento, { titulo: "Usuário bloqueado", passos: ["Passo 1"], fonte: "POP CSTI nº 1", versao: 1 });
   assert.deepEqual(e.contexto.acoes.map((a) => a.id), ["procedimento_resolveu", "procedimento_nao_resolveu"]);
   assert.deepEqual(respostaDoChamado(e.contexto, "resolveu!", CATALOGO_PADRAO), { acao: "procedimento_resolveu" });
   assert.deepEqual(respostaDoChamado(e.contexto, "não funcionou", CATALOGO_PADRAO), { acao: "procedimento_nao_resolveu" });

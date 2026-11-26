@@ -9,6 +9,7 @@ import { MENSAGEM_RP_OBRIGATORIO, RP_REGEX, aceitaRPNaAbertura, chamadoInterno, 
 import { ehProblemaDoCidadao, orientacaoExterno } from "@/lib/orquestracao";
 import { classificar, rotearIntencao } from "@/lib/roteamento";
 import type { Prioridade } from "@/types/chamado";
+import { contextoDados } from "@/lib/ia/gateway";
 
 // Mesma prioridade que o SLA aplica quando a IA/regras chegam ao setor.
 const PRIORIDADE_POR_CATEGORIA: Record<"CSTI" | "GATI" | "INFRA", Prioridade> = {
@@ -78,6 +79,7 @@ export async function POST(req: Request) {
       solicitante: usuario?.nome,
       solicitanteId: usuario?.id,
       servicoId: doCatalogo?.id ?? null,
+      contextoDados: contextoDados(usuario?.id ?? null),
     });
     await sugerirAoCriar({ id: chamado.id, texto: textoParaClassificar(assunto, descricao, null), servicoId: doCatalogo?.id ?? null });
     return Response.json({ protocolo: chamado.id, setor: chamado.setor, classificadoAutomaticamente: !categoria && !doCatalogo }, { status: 201 });

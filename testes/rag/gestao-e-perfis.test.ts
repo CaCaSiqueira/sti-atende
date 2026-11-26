@@ -2,7 +2,7 @@
 import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { gravarProcedimento, listarProcedimentos } from "../../src/lib/conhecimento-repo.ts";
+import { gravarProcedimento, listarProcedimentos, listarVersoes } from "../../src/lib/conhecimento-repo.ts";
 import { PROCEDIMENTOS, acionar, cadastrar, conversar, desligarIa, usuario, zerarMemoria } from "./apoio.ts";
 
 const [TELA_BRANCA, , INTERNO] = PROCEDIMENTOS;
@@ -47,15 +47,22 @@ test("o mesmo procedimento não é oferecido de novo na mesma conversa depois de
   assert.match(depois.resumo?.tentativas.join(" ") ?? "", /POP FICTÍCIO 101/, "a tentativa fica no resumo, com a fonte");
 });
 
-test(
-  "versão: cada alteração gera uma versão rastreável do procedimento",
-  { todo: "REQUISITO AUSENTE (Sprint 25): a edição sobrescreve o procedimento; não há versão nem histórico do conteúdo" },
-  async () => {
-    const [salvo] = await cadastrar([TELA_BRANCA]);
-    const r = await gravarProcedimento({ ...salvo, passos: ["Outro passo fictício."] }, null);
-    assert.ok(r.ok && "versao" in r.procedimento, "o procedimento não tem versão");
-  },
-);
+test("versão: cada alteração gera uma versão rastreável do procedimento; a conversa cita a vigente", async () => {
+  const [salvo] = await cadastrar([TELA_BRANCA]);
+  assert.equal(salvo.versao, 1);
+  const r = await gravarProcedimento({ ...salvo, passos: ["Outro passo fictício."] }, null);
+  assert.ok(r.ok);
+  assert.equal(r.procedimento.versao, 2);
+  const semMudanca = await gravarProcedimento({ ...r.procedimento }, null);
+  assert.ok(semMudanca.ok && semMudanca.procedimento.versao === 2, "salvar sem mudar não cria versão");
+  const historico = await listarVersoes(salvo.id);
+  assert.deepEqual(historico.map((v) => [v.versao, v.passos[0]]), [
+    [1, TELA_BRANCA.passos[0]],
+    [2, "Outro passo fictício."],
+  ]);
+  const conversa = await conversar(usuario("servidor"), MENSAGEM);
+  assert.equal(conversa.procedimento?.versao, 2);
+});
 
 test("conhecimento interno: procedimento só de servidor e STI não aparece para o público externo", async () => {
   await cadastrar([INTERNO]);
@@ -67,12 +74,14 @@ test("conhecimento interno: procedimento só de servidor e STI não aparece para
   assert.equal(sti.procedimento?.fonte, INTERNO.fonte, "STI recebe");
 });
 
-test(
-  "perfil não identificado: bloqueio por padrão (só conteúdo expressamente público)",
-  { todo: "REQUISITO AUSENTE (Sprint 24): sem perfil, o filtro não se aplica e o procedimento interno é oferecido" },
-  async () => {
-    await cadastrar([INTERNO]);
-    const semPerfil = await conversar(null, MENSAGEM_INTERNA);
-    assert.equal(semPerfil.procedimento, undefined, "o procedimento interno foi oferecido a quem não tem perfil");
-  },
-);
+test("perfil não identificado: bloqueio por padrão (só conteúdo expressamente público)", async () => {
+  await cadastrar([INTERNO, { ...TELA_BRANCA }]);
+  const semPerfil = await conversar(null, MENSAGEM_INTERNA);
+  assert.equal(semPerfil.procedimento, undefined, "o procedimento interno foi oferecido a quem não tem perfil");
+  const naoPublico = await conversar(null, MENSAGEM);
+  assert.equal(naoPublico.procedimento, undefined, "sem perfil, nem o procedimento do público externo aparece se não for público geral");
+  zerarMemoria();
+  await cadastrar([{ ...TELA_BRANCA, publicoGeral: true }]);
+  const publicoGeral = await conversar(null, MENSAGEM);
+  assert.equal(publicoGeral.procedimento?.fonte, TELA_BRANCA.fonte, "marcado como público geral: aparece");
+});

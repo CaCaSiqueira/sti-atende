@@ -19,7 +19,8 @@ test("recuperação direta: o gatilho exato traz o procedimento oficial, com pas
   const r = await conversar(servidor, "O SIMLAM fica com tela branca quando abro o processo");
   assert.equal(r.texto, TEXTO_PROCEDIMENTO);
   assert.equal(r.fonte, "sistema");
-  assert.deepEqual(r.procedimento, { titulo: TELA_BRANCA.titulo, passos: TELA_BRANCA.passos, fonte: TELA_BRANCA.fonte });
+  assert.deepEqual(r.procedimento, { titulo: TELA_BRANCA.titulo, passos: TELA_BRANCA.passos, fonte: TELA_BRANCA.fonte, versao: 1 });
+  assert.equal(r.tipoResposta, "procedimento_literal", "sem IA: procedimento literal");
   assert.deepEqual(r.acoes.map((a) => a.id), ["procedimento_resolveu", "procedimento_nao_resolveu"]);
 });
 

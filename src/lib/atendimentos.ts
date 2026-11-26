@@ -21,6 +21,8 @@ export interface DadosAtendimento {
   desfecho?: Desfecho;
   procedimentoId?: string | null;
   chamadoId?: string | null;
+  /** Conta real ou de demonstração (Sprint 24): os indicadores operacionais deixam a demonstração de fora. */
+  contextoDados?: "real" | "demonstracao";
 }
 
 interface Registro extends AtendimentoAnalise {
@@ -32,6 +34,7 @@ interface Registro extends AtendimentoAnalise {
   perguntas: number;
   procedimentoId: string | null;
   encerradoEm: string | null;
+  contextoDados: "real" | "demonstracao" | "nao_informado";
 }
 
 const escopo = globalThis as typeof globalThis & { __stiAtendeAtendimentos?: Registro[] };
@@ -48,6 +51,7 @@ const paraLinha = (d: DadosAtendimento) => ({
   ...(d.desfecho !== undefined ? { desfecho: d.desfecho } : {}),
   ...(d.procedimentoId !== undefined ? { procedimento_id: d.procedimentoId } : {}),
   ...(d.chamadoId !== undefined ? { chamado_id: d.chamadoId } : {}),
+  ...(d.contextoDados !== undefined ? { contexto_dados: d.contextoDados } : {}),
 });
 
 /** Começa um atendimento (assunto novo). Devolve o id, ou null se não conseguiu gravar. */
@@ -67,6 +71,7 @@ export async function iniciarAtendimento(conversaId: string, perfil: Perfil | nu
       desfecho: d.desfecho ?? "em_andamento",
       procedimentoId: d.procedimentoId ?? null,
       chamadoId: d.chamadoId ?? null,
+      contextoDados: d.contextoDados ?? "nao_informado",
       iniciadoEm: agora,
       atualizadoEm: agora,
       encerradoEm: encerra(d) ? agora : null,

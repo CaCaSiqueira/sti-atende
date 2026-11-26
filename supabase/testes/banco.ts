@@ -53,6 +53,8 @@ export interface BancoDeTeste {
   url: string;
   cliente: () => Promise<pg.Client>;
   apagar: () => Promise<void>;
+  /** Aplica as migrações que ficaram de fora (quando o banco foi criado com `antesDe`). */
+  aplicarRestantes: () => Promise<void>;
 }
 
 /**
@@ -66,8 +68,11 @@ export function criarPool(banco: BancoDeTeste, max = 20): pg.Pool {
   return pool;
 }
 
-/** Cria um banco novo, com a estrutura mínima do Supabase e todas as migrações aplicadas em ordem. */
-export async function criarBancoDeTeste(): Promise<BancoDeTeste> {
+/**
+ * Cria um banco novo, com a estrutura mínima do Supabase e todas as migrações aplicadas em ordem.
+ * Com `antesDe`, para antes dessa migração (para testar a migração sobre dados que já existiam).
+ */
+export async function criarBancoDeTeste(opcoes: { antesDe?: string } = {}): Promise<BancoDeTeste> {
   const base = new URL(URL_BANCO_TESTE!);
   const nome = `sti_teste_${process.pid}_${Date.now()}`;
   const admin = new pg.Client({ connectionString: base.toString() });
@@ -83,16 +88,22 @@ export async function criarBancoDeTeste(): Promise<BancoDeTeste> {
     return c;
   };
 
-  const c = await conectar();
-  try {
-    await c.query(ESTRUTURA_SUPABASE);
-    for (const arquivo of migracoes()) {
+  const aplicar = async (c: pg.Client, arquivos: string[]) => {
+    for (const arquivo of arquivos) {
       try {
         await c.query(readFileSync(new URL(arquivo, PASTA_MIGRACOES), "utf8"));
       } catch (e) {
         throw new Error(`A migração ${arquivo} falhou: ${(e as Error).message}`);
       }
     }
+  };
+  const antes = migracoes().filter((m) => !opcoes.antesDe || m < opcoes.antesDe);
+  const depois = migracoes().filter((m) => !antes.includes(m));
+
+  const c = await conectar();
+  try {
+    await c.query(ESTRUTURA_SUPABASE);
+    await aplicar(c, antes);
   } finally {
     await c.end();
   }
@@ -100,6 +111,14 @@ export async function criarBancoDeTeste(): Promise<BancoDeTeste> {
   return {
     url: url.toString(),
     cliente: conectar,
+    aplicarRestantes: async () => {
+      const r = await conectar();
+      try {
+        await aplicar(r, depois);
+      } finally {
+        await r.end();
+      }
+    },
     apagar: async () => {
       const a = new pg.Client({ connectionString: base.toString() });
       await a.connect();

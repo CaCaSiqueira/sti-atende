@@ -3,7 +3,8 @@ import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { atualizarChamado, criarChamado } from "../../src/lib/chamados.ts";
 import { chamadosParecidos, type ChamadoComparavel } from "../../src/lib/analise/semelhanca.ts";
-import { PROCEDIMENTOS, acionar, auditoria, cadastrar, conversar, desligarIa, usuario, zerarMemoria } from "./apoio.ts";
+import { rastrosEmMemoria } from "../../src/lib/ia/rastros.ts";
+import { PROCEDIMENTOS, acionar, auditoria, cadastrar, conversar, desligarIa, ligarIaCapturada, usuario, zerarMemoria } from "./apoio.ts";
 
 const [TELA_BRANCA] = PROCEDIMENTOS;
 const servidor = usuario("servidor");
@@ -20,7 +21,10 @@ test("rastreabilidade: a oferta fica na auditoria (procedimento e gatilho) e no 
   const [salvo] = await cadastrar([TELA_BRANCA]);
   const r = await conversar(servidor, MENSAGEM);
   const oferta = (await auditoria(r.conversaId)).find((a) => a.evento === "decisao" && a.detalhe.acao === "oferecer_procedimento");
-  assert.deepEqual(oferta?.detalhe, { acao: "oferecer_procedimento", procedimento: salvo.id, termo: "tela branca" });
+  assert.deepEqual(
+    { acao: oferta?.detalhe.acao, procedimento: oferta?.detalhe.procedimento, termo: oferta?.detalhe.termo, versao: oferta?.detalhe.versao },
+    { acao: "oferecer_procedimento", procedimento: salvo.id, termo: "tela branca", versao: 1 },
+  );
   assert.equal(atendimentos().find((a) => a.conversaId === r.conversaId)?.procedimentoId, salvo.id);
 });
 
@@ -41,25 +45,30 @@ test("cada resposta diz de onde veio: 'sistema' (base ou regra fixa), 'ia' ou 'r
   assert.equal(r.fonte, "sistema");
 });
 
-test(
-  "rastro completo da recuperação: consulta, candidatos, pontuação, tempo, versão e motivo de falha",
-  { todo: "REQUISITO AUSENTE (Sprint 25): a auditoria guarda só o procedimento escolhido e o gatilho" },
-  async () => {
-    await cadastrar();
-    const r = await conversar(servidor, MENSAGEM);
-    const oferta = (await auditoria(r.conversaId)).find((a) => a.detalhe.acao === "oferecer_procedimento");
-    for (const campo of ["consulta", "candidatos", "pontuacao", "tempo_ms", "versao"]) assert.ok(oferta && campo in oferta.detalhe, `falta "${campo}" no rastro`);
-  },
-);
+test("rastro completo da recuperação (Sprint 24): consulta mascarada, candidatos, pontuação, versão, tempos e tipo", async () => {
+  await cadastrar();
+  const r = await conversar(servidor, `${MENSAGEM}. Meu CPF é 529.982.247-25`);
+  const rastro = rastrosEmMemoria().find((x) => x.conversaId === r.conversaId);
+  assert.ok(rastro, "nenhum rastro gravado");
+  assert.match(rastro.consulta, /\[CPF\]/, "consulta mascarada");
+  assert.ok(!rastro.consulta.includes("529.982.247-25"));
+  assert.equal(rastro.candidatos[0].termo, "tela branca");
+  assert.ok(rastro.candidatos[0].pontos.length > 0 && rastro.candidatos[0].versao === 1);
+  assert.equal(rastro.selecionado?.versao, 1);
+  assert.equal(typeof rastro.tempos.recuperacao_ms, "number");
+  assert.equal(rastro.tipoResposta, "procedimento_literal", "IA desligada: literal");
+  const oferta = (await auditoria(r.conversaId)).find((a) => a.detalhe.acao === "oferecer_procedimento");
+  assert.equal(oferta?.detalhe.rastro, rastro.id, "a auditoria aponta para o rastro");
+});
 
-test(
-  "registro do que foi enviado ao modelo (minimizado e mascarado)",
-  { todo: "REQUISITO AUSENTE (Sprint 25): as chamadas ao Gemini não ficam registradas na auditoria" },
-  async () => {
-    const r = await conversar(servidor, MENSAGEM);
-    assert.ok((await auditoria(r.conversaId)).some((a) => String(a.evento) === "modelo"), "nenhum registro das chamadas ao modelo");
-  },
-);
+test("registro de cada chamada ao modelo (chamada_ia), minimizado: provedor, modelo, política, sem o texto", async () => {
+  ligarIaCapturada({ intencao: "sistemas", servico: "simlam", assunto: "Tela branca", resposta: "ok", explicacao: "x", fontes: [], suficiente: false, tipo: "erro", entendimento: "Tela branca." });
+  const r = await conversar(servidor, MENSAGEM);
+  const chamadas = (await auditoria(r.conversaId)).filter((a) => String(a.evento) === "chamada_ia");
+  assert.ok(chamadas.length >= 1, "nenhum registro das chamadas ao modelo");
+  assert.ok(chamadas.every((c) => c.detalhe.provedor === "gemini" && !JSON.stringify(c.detalhe).includes("tela branca")));
+  desligarIa();
+});
 
 // ---------- Chamados resolvidos e validados ----------
 const comparavel = (c: Partial<ChamadoComparavel> & Pick<ChamadoComparavel, "id" | "assunto">): ChamadoComparavel => ({

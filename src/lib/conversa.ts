@@ -20,6 +20,19 @@ import { SETORES } from "./setores.ts";
  * o navegador apenas exibe o texto, os campos pendentes e os botões que recebe.
  */
 
+/** Tipos de resposta do atendimento (Sprint 24, docs/ARQUITETURA_RAG.md §4). Decididos pelo código. */
+export const TIPOS_RESPOSTA = [
+  "fundamentada",
+  "procedimento_literal",
+  "sem_conhecimento_recuperado",
+  "pedido_informacao",
+  "ausencia_conhecimento",
+  "falha_tecnica",
+  "modelo_indisponivel",
+  "encaminhamento_humano",
+] as const;
+export type TipoResposta = (typeof TIPOS_RESPOSTA)[number];
+
 export type EstadoConversa =
   | "livre"
   | "aguardando_servico"
@@ -91,8 +104,13 @@ export interface RespostaAgente {
   protocolo: string | null;
   resultadoSync?: ResultadoSyncCar;
   chamados?: ResumoChamado[];
-  /** Procedimento oficial oferecido (base de conhecimento). */
-  procedimento?: Pick<Procedimento, "titulo" | "passos" | "fonte">;
+  /** Procedimento oficial oferecido (base de conhecimento), exibido literalmente, com a versão vigente. */
+  procedimento?: Pick<Procedimento, "titulo" | "passos" | "fonte"> & { versao?: number };
+  /**
+   * Tipo da resposta (decidido pelo código, Sprint 24). "fundamentada": o texto é uma explicação da IA que passou
+   * nos guardrails de saída; os passos continuam literais do banco.
+   */
+  tipoResposta?: TipoResposta;
   /** Resumo do chamado para o usuário confirmar antes da abertura. */
   resumo?: ChamadoPreparado;
 }
@@ -146,7 +164,8 @@ export const CONTEXTO_INICIAL: ContextoConversa = { estado: "livre", acoes: [] }
 
 /** Texto das regras locais quando a IA não respondeu (o chamado já foi aberto). */
 export const TEXTO_PADRAO: Record<Intencao, string> = {
-  pop_car: "Identifiquei um erro no sistema CAR. Temos um procedimento operacional padrão (POP) para isso. Deseja solicitar a sincronização da base agora?",
+  // Texto fixo: não afirma procedimento que não está na base (Sprint 24). O texto livre do modelo não é exibido aqui.
+  pop_car: "Identifiquei um problema no CAR. Você pode solicitar a sincronização da base pelo botão abaixo ou falar com um analista da CSTI.",
   hardware: `Isso parece ser um problema de equipamento. Registrei sua solicitação para a ${SETORES.GATI.sigla} (${SETORES.GATI.nome}).`,
   sistemas: `Identifiquei um problema de sistemas. Encaminhei para um analista da ${SETORES.CSTI.sigla}.`,
   infraestrutura: `Isso indica uma falha de rede ou infraestrutura. O alerta foi enviado para a ${SETORES.INFRA.nome}.`,
@@ -225,7 +244,7 @@ export function etapaParaDecisao(
       const acoes = doCatalogo ? botoes.filter((b) => doCatalogo.includes(b.id as "solicitar_sincronizacao_car" | "falar_com_analista_car")) : botoes;
       return {
         contexto: { ...base, estado: "pop_car", acoes },
-        texto: analise.resposta ?? TEXTO_PADRAO.pop_car,
+        texto: TEXTO_PADRAO.pop_car,
         aviso: acoes.some((a) => a.id === "solicitar_sincronizacao_car") ? AVISO_SLA_CAR : null,
         pendentes: [],
       };
@@ -249,7 +268,7 @@ export function etapaParaDecisao(
       // e mostra o resumo para o usuário confirmar (prepararChamado, em lib/atendimento.ts).
       return {
         contexto: { ...base, estado: "livre", acoes: [] },
-        texto: analise.resposta ?? TEXTO_PADRAO[analise.intencao],
+        texto: TEXTO_PADRAO[analise.intencao],
         aviso: null,
         pendentes: [],
       };
@@ -290,8 +309,21 @@ export function etapaProcedimento(c: ContextoConversa, p: Procedimento): Etapa {
   return {
     contexto: { ...c, estado: "procedimento", procedimentoAtual: p.id, acoes: [ACAO_RESOLVEU, ACAO_NAO_RESOLVEU] },
     texto: TEXTO_PROCEDIMENTO,
-    procedimento: { titulo: p.titulo, passos: p.passos, fonte: p.fonte },
+    procedimento: { titulo: p.titulo, passos: p.passos, fonte: p.fonte, versao: p.versao ?? 1 },
   };
+}
+
+export const TEXTO_SEM_PROCEDIMENTO = "Não encontrei um procedimento oficial para isso.";
+
+/**
+ * Tipo da resposta quando a etapa não diz outro (Sprint 24): pedido de informação, resumo para confirmar
+ * (encaminhamento humano) ou texto fixo/regra (sem conhecimento recuperado).
+ */
+export function tipoDaResposta(r: Pick<RespostaAgente, "estado" | "pendentes" | "resumo" | "procedimento" | "protocolo">): TipoResposta {
+  if (r.procedimento) return "procedimento_literal";
+  if (r.resumo) return "encaminhamento_humano";
+  if (r.pendentes.length || r.estado === "aguardando_erro" || r.estado === "aguardando_servico" || r.estado === "aguardando_rp") return "pedido_informacao";
+  return "sem_conhecimento_recuperado";
 }
 
 export function etapaResumo(c: ContextoConversa, preparado: ChamadoPreparado): Etapa {

@@ -1,4 +1,6 @@
 import { encontrarTermo, limparTermos, type Servico } from "./catalogo.ts";
+import { detectarInjecao } from "./guardrails/entrada.ts";
+import type { Classificacao, ContextoDados } from "./ia/politica.ts";
 import type { Perfil } from "./perfil";
 
 /**
@@ -20,6 +22,38 @@ export interface Procedimento {
   fonte: string;
   publico: Perfil[];
   ativo: boolean;
+  // Sprint 24 (metadados; ausentes = padrão seguro: "não informado", sem público geral, sem envio externo).
+  /** Versão vigente (o banco controla o número). */
+  versao?: number;
+  tipo?: TipoConhecimento;
+  /** Pode ser mostrado a quem não tem perfil identificado. */
+  publicoGeral?: boolean;
+  classificacaoDado?: ClassificacaoDado;
+  /** Pode ir a um provedor de IA externo. */
+  envioExternoPermitido?: boolean;
+}
+
+export const TIPOS_CONHECIMENTO = {
+  pop: "POP",
+  artigo_tecnico: "Artigo técnico",
+  manual: "Manual",
+  orientacao_tecnica: "Orientação técnica",
+  incidente_conhecido: "Solução de incidente conhecido",
+  regra_negocio: "Regra de negócio",
+  nao_informado: "Não informado",
+} as const;
+export type TipoConhecimento = keyof typeof TIPOS_CONHECIMENTO;
+export type ClassificacaoDado = "real" | "teste" | "sintetico" | "demonstracao" | "nao_informado";
+
+/** Metadados com o padrão seguro aplicado. */
+export function metadados(p: Procedimento) {
+  return {
+    versao: p.versao ?? 1,
+    tipo: p.tipo ?? ("nao_informado" as TipoConhecimento),
+    publicoGeral: p.publicoGeral ?? false,
+    classificacaoDado: p.classificacaoDado ?? ("nao_informado" as ClassificacaoDado),
+    envioExternoPermitido: p.envioExternoPermitido ?? false,
+  };
 }
 
 export interface ProcedimentoEscolhido {
@@ -30,32 +64,103 @@ export interface ProcedimentoEscolhido {
 
 export const LIMITES_PROCEDIMENTO = { titulo: 120, gatilho: 120, gatilhos: 30, passo: 300, passos: 15, fonte: 200 } as const;
 
+/** Quem pede: perfil do login e contexto dos dados da conta (real ou demonstração). */
+export interface Acesso {
+  perfil: Perfil | null;
+  contextoDados: ContextoDados;
+}
+
+export interface Candidato extends ProcedimentoEscolhido {
+  pontos: number[];
+}
+
+export interface Recuperacao {
+  /** Autorizados e com gatilho no texto, do melhor para o pior (até 3). O primeiro é o que o código escolheu. */
+  candidatos: Candidato[];
+  /** Do mesmo serviço, tirados pela autorização ANTES da pontuação (nunca chegam ao usuário nem ao modelo). */
+  bloqueados: { id: string; regra: "REC-PERFIL" | "REC-SEMPERFIL" | "REC-DADOS" }[];
+  /** Mais de um tipo de conhecimento encontrado: o POP oficial vigente prevaleceu. */
+  conflito: boolean;
+}
+
+/** Atendimento real só recebe conhecimento real (ou antigo, "não informado"); a demonstração, só o fictício. */
+const DADOS_COMPATIVEIS: Record<ContextoDados, ClassificacaoDado[]> = {
+  real: ["real", "nao_informado"],
+  demonstracao: ["demonstracao", "sintetico", "teste"],
+};
+
+/** Por que este procedimento não pode ser visto por quem pede (null = pode). Bloqueio por padrão. */
+export function motivoDeBloqueio(p: Procedimento, acesso: Acesso): Recuperacao["bloqueados"][number]["regra"] | null {
+  const m = metadados(p);
+  if (!DADOS_COMPATIVEIS[acesso.contextoDados].includes(m.classificacaoDado)) return "REC-DADOS";
+  if (acesso.perfil === null) return m.publicoGeral ? null : "REC-SEMPERFIL";
+  return p.publico.includes(acesso.perfil) ? null : "REC-PERFIL";
+}
+
 /**
- * Procedimento para oferecer: do serviço (ou do sistema principal dele), ativo, para o perfil, ainda não
- * tentado nesta conversa e com algum gatilho no texto. Prefere acerto exato, gatilho mais longo e o
- * procedimento do próprio módulo ao do sistema principal.
+ * Recuperação com guardrails: do serviço (ou do sistema principal dele), ativo, ainda não tentado nesta conversa,
+ * AUTORIZADO para quem pede (antes da pontuação) e com algum gatilho no texto. Prefere acerto exato, gatilho mais
+ * longo e o procedimento do próprio módulo. Em conflito entre tipos, o POP oficial prevalece.
  */
+export function recuperar(
+  texto: string,
+  servico: Pick<Servico, "id" | "grupo"> | null,
+  procedimentos: Procedimento[],
+  acesso: Acesso,
+  jaTentados: string[] = [],
+): Recuperacao {
+  const vazio: Recuperacao = { candidatos: [], bloqueados: [], conflito: false };
+  if (!servico || !texto.trim()) return vazio;
+  const candidatos: Candidato[] = [];
+  const bloqueados: Recuperacao["bloqueados"] = [];
+  for (const p of procedimentos) {
+    if (!p.ativo || jaTentados.includes(p.id)) continue;
+    const doModulo = p.servicoId === servico.id;
+    if (!doModulo && p.servicoId !== servico.grupo) continue;
+    const bloqueio = motivoDeBloqueio(p, acesso);
+    if (bloqueio) {
+      bloqueados.push({ id: p.id, regra: bloqueio });
+      continue;
+    }
+    const achado = encontrarTermo(texto, p.gatilhos);
+    if (!achado) continue;
+    candidatos.push({ procedimento: p, termo: achado.termo, aproximado: achado.aproximado, pontos: [...achado.pontos, doModulo ? 1 : 0] });
+  }
+  candidatos.sort((a, b) => compara(b.pontos, a.pontos));
+  const tipos = new Set(candidatos.map((c) => metadados(c.procedimento).tipo));
+  const conflito = tipos.size > 1;
+  if (conflito) {
+    const pop = candidatos.findIndex((c) => metadados(c.procedimento).tipo === "pop");
+    if (pop > 0) candidatos.unshift(...candidatos.splice(pop, 1));
+  }
+  return { candidatos: candidatos.slice(0, 3), bloqueados, conflito };
+}
+
+/** O procedimento que o código escolhe (o primeiro candidato), ou null. */
 export function escolherProcedimento(
   texto: string,
   servico: Pick<Servico, "id" | "grupo"> | null,
   procedimentos: Procedimento[],
   perfil: Perfil | null,
   jaTentados: string[] = [],
+  contextoDados: ContextoDados = "real",
 ): ProcedimentoEscolhido | null {
-  if (!servico || !texto.trim()) return null;
-  let melhor: (ProcedimentoEscolhido & { pontos: number[] }) | null = null;
-  for (const p of procedimentos) {
-    if (!p.ativo || jaTentados.includes(p.id)) continue;
-    if (perfil !== null && !p.publico.includes(perfil)) continue;
-    const doModulo = p.servicoId === servico.id;
-    if (!doModulo && p.servicoId !== servico.grupo) continue;
-    const achado = encontrarTermo(texto, p.gatilhos);
-    if (!achado) continue;
-    const pontos = [...achado.pontos, doModulo ? 1 : 0];
-    if (!melhor || compara(pontos, melhor.pontos) > 0) melhor = { procedimento: p, termo: achado.termo, aproximado: achado.aproximado, pontos };
-  }
+  const [melhor] = recuperar(texto, servico, procedimentos, { perfil, contextoDados }, jaTentados).candidatos;
   return melhor ? { procedimento: melhor.procedimento, termo: melhor.termo, aproximado: melhor.aproximado } : null;
 }
+
+/** Classificação da informação do procedimento, pelo público: externo = pública; servidor = interna; só STI = restrita. */
+export function classificacaoDoProcedimento(p: Procedimento): Classificacao {
+  if (p.publico.includes("externo") || metadados(p).publicoGeral) return "publica";
+  if (p.publico.includes("servidor")) return "interna";
+  return "restrita_sti";
+}
+
+/** Texto do procedimento que pode chegar ao modelo (para os detectores e para a verificação de consistência). */
+export const textoDoProcedimento = (p: Pick<Procedimento, "titulo" | "passos" | "fonte">) => [p.titulo, p.fonte, ...p.passos].join("\n");
+
+/** O conteúdo tem instrução suspeita (injeção indireta)? Então não vai ao modelo: só exibição literal. */
+export const conhecimentoSuspeito = (p: Procedimento) => detectarInjecao(textoDoProcedimento(p));
 
 function compara(a: number[], b: number[]): number {
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
