@@ -181,8 +181,9 @@ npm run test:rag     # testes de fluxo: atendimento real em memória, chamadas a
 5. Apresente os resultados e o SQL da migração; **espere o ok**; aplique e confira no banco.
 6. `npm run lancar -- minor` (CHANGELOG vira a versão, ajusta o `package.json`, faz o commit e a tag). Se o commit
    precisar das linhas de atribuição, use `--amend` e recrie a tag.
-7. Envie o branch e a `main` (envio direto na `main` foi autorizado). Antes, confira que a `main` remota está contida
-   no branch (`git merge-base --is-ancestor origin/main HEAD`).
+7. **Desde 26/11/2026 não envie direto à `main`** (decisão dela, substitui a autorização anterior): envie só o branch
+   da sprint; a ida para a `main` e para produção é por PR, **só com autorização expressa** dela. Antes, confira que a
+   `main` remota está contida no branch (`git merge-base --is-ancestor origin/main HEAD`).
 8. Espere `/api/health` mostrar a versão nova; confira em produção sem abrir chamados; confira no banco; espere a
    verificação do GitHub na `main`.
 9. Passe à responsável o comando da tag para o Codespaces:
@@ -216,6 +217,16 @@ Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). 
     separado e sem escrita em `procedimentos`);
   - só desativar procedimento, sem exclusão;
   - testes controlados em produção com contas de demonstração.
+- **Diretrizes da Sprint 24 (26/11/2026):** registradas em `docs/decisoes/REGISTRO_DE_DECISOES.md` (fonte das decisões
+  de negócio e arquitetura). Plano: `docs/sprint-24/PLANO_SPRINT_24.md`, aguardando aprovação. Pontos-chave:
+  - RAG integrado com passos sempre literais do banco;
+  - AI Gateway dentro do backend, com política de provedores e **sem fallback automático para provedor externo**;
+  - meta de R$ 0 em APIs externas; avaliar modelos locais (Ollama: Llama, Qwen, Gemma, DeepSeek);
+  - Gemini só nos fluxos autorizados (Decisão 4 pendente de validação institucional; até lá, só dados fictícios ou
+    sintéticos nos fluxos de IA externa não autorizados);
+  - papel **Curador do Conhecimento** (Sprint 27);
+  - Demoday em 27/11/2026: dados fictícios mantidos até lá; depois, plano de remoção controlada, sem excluir nada em
+    produção sem autorização expressa.
 - Pendências: Sprint 15 (CAR), POPs da CSTI, exportação, e as recomendações de `docs/revisao-seguranca.md` (senhas
   vazadas, cadastro aberto no Supabase, duração da sessão).
 - Gráficos: siga o guia de visualização (barras finas, uma cor por série, "Ver dados em tabela", cores validadas para
