@@ -5,6 +5,7 @@ import { atualizarChamado, obterChamado, type MudancasChamado } from "@/lib/cham
 import { ipDaRequisicao, permitir } from "@/lib/limite";
 import { MAX_SOLUCAO, reabrindo, validarSolucao } from "@/lib/historico";
 import { RP_REGEX, podeGerenciar, podeInformarRP, podeVer } from "@/lib/permissoes";
+import { registrarEventoSeguranca } from "@/lib/eventos-seguranca";
 
 const Entrada = z
   .object({
@@ -39,13 +40,18 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/chamados/[id]"
     const { usuario } = sessao;
     const { id } = await ctx.params;
     const chamado = await obterChamado(id);
+    const negar = (motivo: string) =>
+      registrarEventoSeguranca({ tipo: "acesso_negado", usuarioId: usuario?.id, perfil: usuario?.perfil, rota: `/api/chamados/${id}`, metodo: "PATCH", ip: ipDaRequisicao(req), detalhe: { motivo } });
     if (!chamado || !podeVer(usuario, chamado)) {
+      if (chamado) await negar("nao_e_dono");
       return Response.json({ erro: "Chamado não encontrado." }, { status: 404 });
     }
     if ((assumir || status !== undefined) && !podeGerenciar(usuario)) {
+      await negar("funcao_da_sti");
       return Response.json({ erro: "Só a equipe da STI assume chamados e muda o status." }, { status: 403 });
     }
     if (rp !== undefined && !podeInformarRP(usuario, chamado)) {
+      await negar("rp_nao_permitido");
       return Response.json({ erro: "O RP do equipamento não pode ser informado neste chamado." }, { status: 403 });
     }
     const erroSolucao = validarSolucao(chamado.status, status, solucao);

@@ -3,6 +3,7 @@ import { adicionarAnexo, obterChamado } from "@/lib/chamados";
 import { TAMANHO_MAX_ANEXO, detectarTipoImagem, formatarTamanho } from "@/lib/imagem";
 import { ipDaRequisicao, permitir } from "@/lib/limite";
 import { MAX_ANEXOS, podeAnexar, podeVer } from "@/lib/permissoes";
+import { registrarEventoSeguranca } from "@/lib/eventos-seguranca";
 
 /**
  * Anexa um print do erro (campo "arquivo", multipart/form-data).
@@ -23,10 +24,14 @@ export async function POST(req: Request, ctx: RouteContext<"/api/chamados/[id]/a
     const { usuario } = sessao;
     const { id } = await ctx.params;
     const chamado = await obterChamado(id);
+    const negar = (motivo: string) =>
+      registrarEventoSeguranca({ tipo: "acesso_negado", usuarioId: usuario?.id, perfil: usuario?.perfil, rota: `/api/chamados/${id}/anexos`, metodo: "POST", ip: ipDaRequisicao(req), detalhe: { motivo } });
     if (!chamado || !podeVer(usuario, chamado)) {
+      if (chamado) await negar("nao_e_dono");
       return Response.json({ erro: "Chamado não encontrado." }, { status: 404 });
     }
     if (!podeAnexar(usuario, chamado)) {
+      await negar("anexo_nao_permitido");
       return Response.json({ erro: "Não é possível anexar prints a este chamado." }, { status: 403 });
     }
     if (chamado.anexos.length >= MAX_ANEXOS) {

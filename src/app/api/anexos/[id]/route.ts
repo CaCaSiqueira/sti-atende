@@ -2,6 +2,7 @@ import { sessaoDaApi } from "@/lib/auth";
 import { lerAnexo, obterChamado } from "@/lib/chamados";
 import { ipDaRequisicao, permitir } from "@/lib/limite";
 import { podeVer } from "@/lib/permissoes";
+import { registrarEventoSeguranca } from "@/lib/eventos-seguranca";
 
 /**
  * Entrega a imagem de um print, só para quem pode ver o chamado.
@@ -18,6 +19,7 @@ export async function GET(req: Request, ctx: RouteContext<"/api/anexos/[id]">) {
     const anexo = await lerAnexo(id);
     const chamado = anexo ? await obterChamado(anexo.chamadoId) : null;
     if (!anexo || !chamado || !podeVer(sessao.usuario, chamado)) {
+      if (anexo && chamado) await registrarEventoSeguranca({ tipo: "acesso_negado", usuarioId: sessao.usuario?.id, perfil: sessao.usuario?.perfil, rota: "/api/anexos/[id]", metodo: "GET", ip: ipDaRequisicao(req), detalhe: { motivo: "nao_e_dono" } });
       return Response.json({ erro: "Imagem não encontrada." }, { status: 404 });
     }
     return new Response(new Blob([anexo.bytes as Uint8Array<ArrayBuffer>], { type: anexo.tipo }), {

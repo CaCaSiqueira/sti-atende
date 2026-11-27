@@ -4,6 +4,7 @@ import { classificarPelaSti } from "@/lib/analise/classificar";
 import { LIMITE_ALTERACOES } from "@/lib/categorias-api";
 import { ipDaRequisicao, permitir } from "@/lib/limite";
 import { ehSti } from "@/lib/permissoes";
+import { registrarEventoSeguranca } from "@/lib/eventos-seguranca";
 
 const Entrada = z.object({ categoriaId: z.string().regex(/^[a-z0-9-]{2,40}$/).nullable() });
 
@@ -15,14 +16,17 @@ export async function PUT(req: Request, ctx: RouteContext<"/api/chamados/[id]/ca
   if (!(await permitir(`classificacao:${ipDaRequisicao(req)}`, LIMITE_ALTERACOES.vezes, LIMITE_ALTERACOES.janelaMs))) {
     return Response.json({ erro: "Muitas alterações em pouco tempo. Aguarde um minuto." }, { status: 429 });
   }
-  const entrada = Entrada.safeParse(await req.json().catch(() => null));
-  if (!entrada.success) return Response.json({ erro: "Categoria inválida." }, { status: 400 });
-
   try {
+    // Perfil antes do formato (achado A-13): quem não é da STI não vê nem as regras do pedido.
     const sessao = await sessaoDaApi();
     if ("negado" in sessao) return sessao.negado;
-    if (!ehSti(sessao.usuario)) return Response.json({ erro: "Só a equipe da STI classifica chamados." }, { status: 403 });
     const { id } = await ctx.params;
+    if (!ehSti(sessao.usuario)) {
+      await registrarEventoSeguranca({ tipo: "acesso_negado", usuarioId: sessao.usuario?.id, perfil: sessao.usuario?.perfil, rota: `/api/chamados/${id}/categoria`, metodo: "PUT", ip: ipDaRequisicao(req), detalhe: { motivo: "funcao_da_sti" } });
+      return Response.json({ erro: "Só a equipe da STI classifica chamados." }, { status: 403 });
+    }
+    const entrada = Entrada.safeParse(await req.json().catch(() => null));
+    if (!entrada.success) return Response.json({ erro: "Categoria inválida." }, { status: 400 });
     const r = await classificarPelaSti(id, entrada.data.categoriaId, sessao.usuario);
     return r.ok ? Response.json({ acao: r.acao }) : Response.json({ erro: r.erro }, { status: r.status });
   } catch (e) {
