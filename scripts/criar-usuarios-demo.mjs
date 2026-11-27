@@ -1,6 +1,7 @@
 // Cria (ou atualiza) as contas de demonstração no Supabase Auth.
 // Uso: node --env-file=.env.local scripts/criar-usuarios-demo.mjs
-// Homologação (HML): defina SENHA_DEMO no arquivo de ambiente do HML (fora do GitHub) para não usar a senha pública.
+// A senha vem SEMPRE de SENHA_DEMO (no arquivo de ambiente, fora do GitHub). Desde a Sprint 24.2 (achado A-01 da
+// auditoria AppSec) não há senha fixa no repositório: a antiga era pública e dava acesso de STI a qualquer pessoa.
 // O perfil fica em app_metadata, que só a chave secreta altera.
 import { createClient } from "@supabase/supabase-js";
 
@@ -11,9 +12,9 @@ if (!url || !chave) {
   process.exit(1);
 }
 
-const SENHA = process.env.SENHA_DEMO || "Demo-STI-2026";
-if (process.env.SENHA_DEMO && process.env.SENHA_DEMO.length < 12) {
-  console.error("SENHA_DEMO precisa ter pelo menos 12 caracteres.");
+const SENHA = process.env.SENHA_DEMO ?? "";
+if (SENHA.length < 15) {
+  console.error("Defina SENHA_DEMO (pelo menos 15 caracteres) no arquivo de ambiente. Não há senha padrão.");
   process.exit(1);
 }
 // Perfis: externo (fora da SEMA), servidor (usuário interno, servidor da SEMA) e sti (equipe da STI).

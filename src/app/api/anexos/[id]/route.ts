@@ -27,7 +27,9 @@ export async function GET(req: Request, ctx: RouteContext<"/api/anexos/[id]">) {
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
         // Mesmo aberta direto no navegador, a resposta não executa nada.
-        "Content-Security-Policy": "default-src 'none'; sandbox",
+        "Content-Security-Policy": "default-src 'none'; sandbox; frame-ancestors 'none'",
+        // Nome gerado pelo sistema (o do usuário nunca é usado): achado A-08 / ASVS V5.4.1.
+        "Content-Disposition": `inline; filename="print.${anexo.tipo.split("/")[1] ?? "img"}"`,
       },
     });
   } catch (e) {

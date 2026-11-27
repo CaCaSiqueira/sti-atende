@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { MENSAGEM_BLOQUEADO, modoDoSistema } from "./ambiente";
 import { PERFIS, ehPerfil, perfilDe, type Usuario } from "./perfil";
+import { exigeMfa, MENSAGEM_MFA_PENDENTE } from "./mfa";
+import { opcoesCookieSessao } from "./sessao";
 
 /**
  * Sessão do usuário (Supabase Auth via cookies).
@@ -13,10 +15,11 @@ export function authConfigurada(): boolean {
 }
 
 /**
- * Cookie da sessão (revisão de segurança, Sprint 21): só o servidor lê (httpOnly), só vai por HTTPS em produção e
- * não acompanha pedidos vindos de outros sites (lax). O sistema não usa o Supabase no navegador.
+ * Cookie da sessão (revisão de segurança, Sprint 21; Sprint 24.2, achados A-04 e A-09): só o servidor lê (httpOnly),
+ * só vai por HTTPS em produção, não acompanha pedidos vindos de outros sites (lax), usa o prefixo `__Host-` em produção
+ * e vale no máximo a duração da sessão (8 h). O sistema não usa o Supabase no navegador.
  */
-export const OPCOES_COOKIE_SESSAO = { path: "/", sameSite: "lax", httpOnly: true, secure: process.env.NODE_ENV === "production" } as const;
+export const OPCOES_COOKIE_SESSAO = opcoesCookieSessao(process.env.NODE_ENV === "production");
 
 /** Cliente novo a cada requisição, como exige o @supabase/ssr. */
 export async function clienteAuth() {
@@ -59,7 +62,19 @@ export async function sessaoDaApi(): Promise<{ usuario: Usuario | null } | { neg
   if (authConfigurada() && !usuario) {
     return { negado: Response.json({ erro: "Faça login para continuar." }, { status: 401 }) };
   }
+  // Segunda camada do MFA (a primeira é o proxy): a STI só usa as APIs depois de confirmar o segundo fator.
+  if (usuario && authConfigurada() && exigeMfa(usuario.perfil) && (await nivelDeAutenticacao()) !== "aal2") {
+    return { negado: Response.json({ erro: MENSAGEM_MFA_PENDENTE, mfa: true }, { status: 403 }) };
+  }
   return { usuario };
+}
+
+/** Nível da sessão atual: "aal2" depois do segundo fator; "aal1" só com a senha. Erro conta como "aal1". */
+export async function nivelDeAutenticacao(): Promise<"aal1" | "aal2"> {
+  if (!authConfigurada()) return "aal1";
+  const supabase = await clienteAuth();
+  const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  return !error && data?.currentLevel === "aal2" ? "aal2" : "aal1";
 }
 
 /** Usuário logado, ou null. Valida o token no Supabase (getUser), não só lê o cookie. */
