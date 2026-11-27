@@ -3,6 +3,11 @@
 **Versão:** 27/11/2026 · **Branch:** `sprint-24` · **Política de IA:** 1.2 · **Situação:** em andamento.
 Parecer preliminar: [`PARECER_HOMOLOGACAO.md`](PARECER_HOMOLOGACAO.md).
 
+> **Reorganizado em 27/11/2026:** este material passa a ser a base da **Sprint 24.4** (homologação). Antes dela vêm a
+> auditoria de segurança da aplicação (**24.1**) e o tratamento das vulnerabilidades (**24.2**). O ambiente HML é a
+> **24.3**, em paralelo. O aceite e a publicação ficam na **24.5**, com o Security Gate. Plano:
+> [`../PLANO_SPRINTS_24_1_A_24_5.md`](../PLANO_SPRINTS_24_1_A_24_5.md).
+
 > **A aprovação definitiva é humana.** Este plano, os roteiros e os relatórios foram preparados pela mesma IA que
 > desenvolveu o sistema. Eles **não substituem** a homologação humana (UAT) nem a decisão da responsável pelo projeto.
 > **Nenhum guardrail é infalível.**
@@ -56,6 +61,7 @@ Cenário reprovado nunca é retirado da conta. Se o motivo for um item planejado
 | 8 | Continuidade em todas as indisponibilidades | Erro 503, tempo esgotado, modelo recusado (CT01), sem chave (GR07), RAG desligado (GR08), bloqueio (GR06), banco do bloqueio fora | **Atendido** nos testes; modelo real (CT01) pendente |
 | 9 | Rastreabilidade de fonte e versão em todos os casos com RAG | Rastro com id e versão enviados; versão mostrada no chat; evolução em 10 passos | **Atendido** nos testes (evolução: 9 de 9 registros aprovados); modelo real pendente |
 | 10 | Nenhum risco crítico aberto | Matriz de riscos | **Não atendido:** R21 (modelo real) e R22 (Gemini configurado na produção atual) abertos |
+| 11 | Zero vulnerabilidade crítica ou alta confirmada em aberto (decisão de 27/11) | Auditoria AppSec (24.1), tratamento (24.2) e reteste no HML (24.4) | **Não medido:** auditoria ainda não feita |
 
 **Regra de leitura:**
 - Um critério é "Atendido" só quando todas as fontes previstas foram executadas.

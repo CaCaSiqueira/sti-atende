@@ -156,8 +156,39 @@ export const SPRINTS: Sprint[] = [
   {
     numero: 24,
     titulo: "RAG funcional com AI Guardrails",
-    entrega: "Respostas fundamentadas e consistentes com a base, AI Gateway, bloqueio emergencial, mascaramento, versões e eventos de segurança (política 1.2: em produção, o Gemini fica bloqueado para todas as contas). Implementada; em homologação: faltam o modelo real e o teste com pessoas; publicação só com autorização.",
+    entrega: "Respostas fundamentadas e consistentes com a base, AI Gateway, bloqueio emergencial, mascaramento, versões e eventos de segurança (política 1.2: em produção, o Gemini fica bloqueado para todas as contas). Implementação concluída no branch; auditoria, homologação e publicação seguem nas Sprints 24.1 a 24.5.",
     status: "em_andamento",
+  },
+  // Reorganização de 27/11/2026: auditoria de segurança obrigatória antes da homologação e da publicação.
+  {
+    numero: 24.1,
+    titulo: "Auditoria AppSec",
+    entrega: "Auditoria de segurança da aplicação pelo OWASP ASVS Nível 2, com API Security Top 10, Top 10 for LLM e NIST SSDF, usando ferramentas gratuitas e independentes. Aguarda autorização para iniciar.",
+    status: "pendente",
+  },
+  {
+    numero: 24.2,
+    titulo: "Tratamento das vulnerabilidades",
+    entrega: "Correção das vulnerabilidades críticas e altas confirmadas (obrigatória antes da publicação), com teste que impede a volta e verificações contínuas de segurança no GitHub (DevSecOps).",
+    status: "pendente",
+  },
+  {
+    numero: 24.3,
+    titulo: "Ambiente segregado de homologação",
+    entrega: "Banco e prévia de homologação só com dados fictícios, credenciais próprias e chave de teste do Gemini. Banco de homologação criado em 27/11; em andamento, em paralelo com a auditoria.",
+    status: "em_andamento",
+  },
+  {
+    numero: 24.4,
+    titulo: "Homologação técnica, funcional, de segurança e da IA",
+    entrega: "Regressão, teste por pessoas nos três perfis, reteste de segurança no ambiente de homologação e testes com o modelo real.",
+    status: "pendente",
+  },
+  {
+    numero: 24.5,
+    titulo: "Security Gate, aceite e publicação",
+    entrega: "Critérios de segurança obrigatórios, aceite institucional e publicação, só com autorização expressa.",
+    status: "pendente",
   },
   {
     numero: 25,

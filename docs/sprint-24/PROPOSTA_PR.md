@@ -6,6 +6,9 @@
   `main` remota está contida no branch (`git merge-base --is-ancestor origin/main HEAD`).
 - **Merge, publicação, migração em produção e mudança de configuração produtiva:** só com autorização expressa.
 - **Antes de pedir o merge,** falta a homologação com modelo real (§1).
+- **Desde 27/11, também a auditoria AppSec e o Security Gate** (Sprints 24.1 a 24.5,
+  [`PLANO_SPRINTS_24_1_A_24_5.md`](PLANO_SPRINTS_24_1_A_24_5.md)): nenhuma vulnerabilidade crítica ou alta confirmada
+  em aberto.
 
 **De** `sprint-24` **para** `main`. **Título:** `feat: Sprint 24 com RAG fundamentado, AI Gateway e AI Guardrails`
 

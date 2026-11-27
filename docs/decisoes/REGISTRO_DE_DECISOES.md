@@ -5,6 +5,40 @@ o que ela muda. Quando uma decisão substituir outra, a antiga fica aqui, marcad
 
 ---
 
+## 27/11/2026: Auditoria AppSec obrigatória e Sprints 24.1 a 24.5
+
+Antes de concluir a homologação da Sprint 24, passa a existir uma **etapa obrigatória de auditoria de segurança da
+aplicação**. O caminho até a publicação foi reorganizado:
+- **24.1:** Auditoria AppSec;
+- **24.2:** Tratamento das vulnerabilidades identificadas;
+- **24.3:** Preparação do ambiente segregado de homologação;
+- **24.4:** Homologação técnica, funcional, de segurança e da inteligência artificial;
+- **24.5:** Security Gate, aceite institucional e publicação autorizada.
+
+1. **Referências:**
+   - principal: **OWASP ASVS Nível 2**;
+   - complementares: OWASP API Security Top 10, OWASP Top 10 for LLM Applications e NIST SSDF.
+2. **Ferramentas:** priorizar ferramentas **gratuitas e independentes** de análise de segurança.
+3. **Vulnerabilidades críticas e altas confirmadas** são tratadas **antes da autorização de publicação**.
+4. **Testes controlados** que ocorram em paralelo com a auditoria **não são interrompidos**.
+5. **DevSecOps:** a segurança é verificada continuamente nas próximas sprints ([`../DEVSECOPS.md`](../DEVSECOPS.md)).
+6. **Atualizar o roadmap e a memória compartilhada.**
+7. **Não alterar a produção nem iniciar a Sprint 25 sem autorização.**
+
+**No mesmo dia:** autorizada e feita a **criação do projeto Supabase de homologação** (plano gratuito, São Paulo,
+vazio). Esse projeto faz parte da 24.3.
+
+**O que muda:**
+- a homologação da etapa 13 passa a ser a base da 24.4;
+- a publicação exige o Security Gate da 24.5;
+- plano: [`../sprint-24/PLANO_SPRINTS_24_1_A_24_5.md`](../sprint-24/PLANO_SPRINTS_24_1_A_24_5.md), proposto e
+  **aguardando aprovação para iniciar a 24.1**.
+
+A versão do ASVS (5.0 ou 4.0.3), as ferramentas, o DAST no HML, os alertas do Dependabot, a regra para as médias e a
+revisão humana independente ficam como decisões pendentes, listadas no §8 do plano.
+
+---
+
 ## 27/11/2026: Homologação final da Sprint 24
 
 Pedido "STI Atende: homologação final da Sprint 24", itens 1 a 12. Autorizado começar pelas verificações de leitura,

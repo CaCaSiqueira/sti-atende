@@ -508,3 +508,26 @@ do app não muda. A tela de bloqueio passa a pedir o motivo "sem dados pessoais"
 - nada em produção com a Sprint 24, que não foi publicada.
 
 **Parecer preliminar:** Reprovado, por homologação incompleta ([`homologacao/PARECER_HOMOLOGACAO.md`](homologacao/PARECER_HOMOLOGACAO.md)).
+
+---
+
+## Etapa 14: auditoria AppSec obrigatória e Sprints 24.1 a 24.5 (27/11/2026)
+
+**Impacto:**
+- **No aplicativo:** nenhum. Só planejamento e documentação.
+- **No Supabase:** um **projeto novo de homologação** foi criado, gratuito, em São Paulo e vazio, com autorização dela.
+  A produção não foi tocada.
+
+**Evidências** (só leitura):
+- **Projeto de homologação:** criado com status "ativo e saudável". Sem tabelas e sem migrações (conferido pelo
+  Supabase MCP).
+- **Produção:** o projeto de produção segue ativo e sem mudança, na lista de projetos da organização.
+- **Diagnóstico inicial** para o plano:
+  - `npm audit`: 0 vulnerabilidades nas bibliotecas de produção; 7 moderadas só nas ferramentas de lint do
+    desenvolvimento;
+  - repositório privado: CodeQL e a busca de segredos do GitHub são pagas, por isso a proposta usa Semgrep e Gitleaks.
+- **Plano:** [`PLANO_SPRINTS_24_1_A_24_5.md`](PLANO_SPRINTS_24_1_A_24_5.md). **DevSecOps:**
+  [`../DEVSECOPS.md`](../DEVSECOPS.md).
+
+**Não feito:** a auditoria (24.1) **não começou**, porque aguarda aprovação. As migrações no HML também não, porque
+aguardam o ok dela.

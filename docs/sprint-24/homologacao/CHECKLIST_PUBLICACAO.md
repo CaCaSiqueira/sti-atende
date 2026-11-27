@@ -4,6 +4,16 @@
 de autorização expressa da responsável. O plano detalhado, o rollback e a descrição do PR estão em
 [`../PROPOSTA_PR.md`](../PROPOSTA_PR.md). Este checklist junta o que a homologação final acrescentou.
 
+## 0. Security Gate (Sprint 24.5), obrigatório
+
+- [ ] Todos os critérios do Security Gate cumpridos
+      ([`../PLANO_SPRINTS_24_1_A_24_5.md`](../PLANO_SPRINTS_24_1_A_24_5.md) §5.5). Entre eles:
+  - zero vulnerabilidades críticas ou altas confirmadas em aberto;
+  - nenhum segredo no histórico;
+  - bibliotecas de produção sem falha alta ou crítica;
+  - ASVS L2 atendido ou com exceção formal;
+  - SBOM gerado.
+
 ## A. Homologação (antes de pedir o merge)
 
 - [ ] Critérios de aceite validados pela responsável ([`PLANO_HOMOLOGACAO.md`](PLANO_HOMOLOGACAO.md) §3).

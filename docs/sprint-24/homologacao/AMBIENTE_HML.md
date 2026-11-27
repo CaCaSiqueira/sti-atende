@@ -1,7 +1,10 @@
 # Ambiente de homologação permanente: "STI Atende HML"
 
-**Situação em 27/11/2026:** proposto. Os scripts estão prontos e testados no banco local. **A criação depende de você**
-(itens marcados com 👤). Nada foi criado nem alterado na Vercel, no Supabase ou no Google.
+**Situação em 27/11/2026:** em andamento. Esta é a **Sprint 24.3**
+([`../PLANO_SPRINTS_24_1_A_24_5.md`](../PLANO_SPRINTS_24_1_A_24_5.md)).
+- **Já criados:** o projeto Supabase de homologação (vazio) e o ambiente de nuvem "STI Atende HML (IA)".
+- **Pendentes:** os passos marcados com 👤 dependem de você.
+- **Nada foi alterado** na produção, na Vercel nem no Google.
 
 **Princípios** (item 1 da homologação final):
 - nada copiado da produção, só dados fictícios;
@@ -34,8 +37,9 @@
 
 ## 2. Passo a passo (cada passo com a sua autorização)
 
-1. 👤 **Autorizar a criação do projeto `sti-atende-hml` no Supabase** (plano gratuito, região São Paulo).
-   - Posso criar pelo Supabase MCP, com custo zero confirmado antes, ou você cria pelo painel.
+1. ✅ **Projeto `sti-atende-hml` no Supabase criado em 27/11/2026**, com a sua autorização.
+   - Plano gratuito, região São Paulo, sem cobrança.
+   - Começou vazio: sem tabelas e sem migrações (conferido).
    - Atenção: com 2 projetos ativos, a organização fica no limite do plano gratuito. Para reativar outro projeto
      pausado, seria preciso pausar um.
    - O projeto gratuito pausa depois de cerca de 7 dias sem uso. As prévias não rodam o cron que mantém a produção

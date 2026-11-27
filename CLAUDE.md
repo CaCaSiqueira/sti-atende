@@ -35,6 +35,10 @@ estado no lugar certo. Ver `.claude/skills/`.
     responsável rodar no GitHub Codespaces (uma tag por envio, para o GitHub criar a Release de cada versão).
 11. **Decisões de negócio não se presumem** (regras de acesso, formato do número do CAR, conteúdo de POP, prazos):
     pergunte e registre a resposta.
+12. **Segurança contínua (DevSecOps, desde 27/11/2026):** toda sprint tem análise de ameaças curta no plano,
+    teste de segurança junto com o de função e o checklist do OWASP ASVS (Nível 2) dos capítulos tocados. Toda
+    publicação passa por um **Security Gate**: nenhuma vulnerabilidade crítica ou alta confirmada em aberto. Ver
+    `docs/DEVSECOPS.md`.
 
 ## 2. Regras de negócio (o código garante; não quebre)
 
@@ -183,6 +187,7 @@ npm run test:seguranca  # red teaming da IA (guardrails, OWASP Top 10 para LLM),
 2. Documente: README (seção da funcionalidade e tabela de Sprints), `CHANGELOG.md` em "Não publicado" (citando a
    migração exigida) e `src/lib/sprints.ts`.
 3. `npm test`, `typecheck`, `lint`, `build` e `test:banco`; e2e nos perfis afetados e regressão das suítes anteriores.
+   Mais as verificações de segurança de `docs/DEVSECOPS.md` e o **Security Gate** antes de publicar.
 4. Envie o branch e espere a verificação do GitHub ficar verde.
 5. Apresente os resultados e o SQL da migração; **espere o ok**; aplique e confira no banco.
 6. `npm run lancar -- minor` (CHANGELOG vira a versão, ajusta o `package.json`, faz o commit e a tag). Se o commit
@@ -246,6 +251,14 @@ Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). 
       `MODELO_REAL=sim npm run homologar:modelo-real` (casos críticos ×3, evolução em 10 passos, comparativo).
     - Sprint 25 (Central de Governança de IA): só planejar depois da homologação da 24. Roteiro S30 a S32 proposto
       em 27/11, a priorizar.
+  - **Reorganização de 27/11 (auditoria AppSec obrigatória):** o caminho até a publicação é 24.1 Auditoria AppSec
+    (ASVS L2, API Security Top 10, LLM Top 10, NIST SSDF) → 24.2 Tratamento (críticas e altas antes de publicar) →
+    24.4 Homologação → 24.5 Security Gate, aceite e publicação. A 24.3 (HML) corre em paralelo.
+    - Plano: `docs/sprint-24/PLANO_SPRINTS_24_1_A_24_5.md`, **aguardando aprovação para iniciar a 24.1**.
+    - 24.3 em andamento: **projeto Supabase de homologação criado** (vazio). Migrações e base sintética lá só com o ok
+      dela.
+    - Testes controlados em paralelo não são interrompidos pela auditoria.
+    - **Não alterar a produção nem iniciar a Sprint 25 sem autorização.**
   - A Vercel cria uma prévia a cada envio do branch. Sem `IA_AMBIENTE`, o código trata toda implantação na Vercel como
     produção.
 - **AI Guardrails são requisito permanente** (26/11/2026): controles determinísticos no backend, independentes do

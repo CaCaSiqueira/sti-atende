@@ -79,6 +79,10 @@ Documentos de detalhe (reaproveitados, sem duplicar):
 3. **R17:** análise institucional dos termos do Gemini (Decisão 4) e consulta ao Encarregado de Dados.
 4. **R19:** prévias protegidas pelo login da Vercel (conferido); falta conferir no painel as variáveis do "Preview".
 5. **R23:** montar o ambiente HML ([`sprint-24/homologacao/AMBIENTE_HML.md`](sprint-24/homologacao/AMBIENTE_HML.md)).
+   Projeto Supabase de homologação criado em 27/11 (Sprint 24.3).
+   - **Segurança da aplicação fora da IA** (autenticação, sessão, APIs, configuração): esta matriz cobre a IA. A
+     aplicação inteira passa pela auditoria AppSec da Sprint 24.1 (OWASP ASVS Nível 2), com os achados registrados
+     em `sprint-24/appsec/` ([`sprint-24/PLANO_SPRINTS_24_1_A_24_5.md`](sprint-24/PLANO_SPRINTS_24_1_A_24_5.md)).
 6. **R11 e R18:** limites de consumo e testes reais com modelo local (Sprint 25).
 7. **Governança (42001 A.2 e A.5):**
    - aprovação institucional da política;

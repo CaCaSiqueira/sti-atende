@@ -1,5 +1,10 @@
 # Homologação final da Sprint 24
 
+> **Reorganizado em 27/11/2026:** este material passa a ser a base da **Sprint 24.4** (homologação). Antes dela vêm a
+> auditoria de segurança da aplicação (**24.1**) e o tratamento das vulnerabilidades (**24.2**). O ambiente HML é a
+> **24.3**, em paralelo. O aceite e a publicação ficam na **24.5**, com o Security Gate. Plano:
+> [`../PLANO_SPRINTS_24_1_A_24_5.md`](../PLANO_SPRINTS_24_1_A_24_5.md).
+
 Pedido de 27/11/2026 ("STI Atende: homologação final da Sprint 24", itens 1 a 12). Tudo no branch `sprint-24`.
 Nada em produção. Parecer preliminar: **Reprovado, por homologação incompleta** (não por falha encontrada), em
 [`PARECER_HOMOLOGACAO.md`](PARECER_HOMOLOGACAO.md).
@@ -7,7 +12,7 @@ Nada em produção. Parecer preliminar: **Reprovado, por homologação incomplet
 | Entregável (item 10) | Documento | Situação |
 |---|---|---|
 | Plano de homologação e critérios de aceite | [`PLANO_HOMOLOGACAO.md`](PLANO_HOMOLOGACAO.md) | Pronto (critérios para a sua validação) |
-| Ambiente HML e chave de teste (itens 1 e 4) | [`AMBIENTE_HML.md`](AMBIENTE_HML.md) | Proposto; depende de você |
+| Ambiente HML e chave de teste (itens 1 e 4) | [`AMBIENTE_HML.md`](AMBIENTE_HML.md) | Em andamento (Sprint 24.3): banco de homologação e ambiente de nuvem criados; o resto depende de você |
 | Conferência das prévias da Vercel (item 2) | [`VERIFICACAO_PREVIAS_VERCEL.md`](VERIFICACAO_PREVIAS_VERCEL.md) | Leitura feita; painel pendente |
 | Roteiro de testes automatizados | [`ROTEIRO_TESTES_AUTOMATIZADOS.md`](ROTEIRO_TESTES_AUTOMATIZADOS.md) | Pronto, com os resultados de 27/11 |
 | Roteiro de UAT (item 8) | [`ROTEIRO_UAT.md`](ROTEIRO_UAT.md) | Pronto; execução por pessoas |

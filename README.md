@@ -520,7 +520,12 @@ src/types/       tipos compartilhados
 | 21 | Efetividade do agente e validação (desempenho e segurança) | 1.16.0 | ✅ |
 | 22 | App no celular: instalável, barra de abas e tela "Sem conexão" | 1.17.0 | ✅ |
 | 23 | Auditoria do RAG: testes de fluxo, homologação, produção controlada e arquitetura revisada | 1.18.0 | ✅ |
-| 24 | RAG funcional com AI Guardrails e AI Gateway (consistência, mascaramento, bloqueio emergencial, versões, eventos de segurança; política 1.2) | — | Em homologação no branch `sprint-24` ([`docs/sprint-24/homologacao/`](docs/sprint-24/homologacao/)); publicação só com autorização |
+| 24 | RAG funcional com AI Guardrails e AI Gateway (consistência, mascaramento, bloqueio emergencial, versões, eventos de segurança; política 1.2) | — | Implementação concluída no branch `sprint-24`; segue nas 24.1 a 24.5 |
+| 24.1 | Auditoria AppSec (OWASP ASVS Nível 2, API Security Top 10, Top 10 for LLM, NIST SSDF) | — | Planejada; aguarda autorização ([plano](docs/sprint-24/PLANO_SPRINTS_24_1_A_24_5.md)) |
+| 24.2 | Tratamento das vulnerabilidades (críticas e altas antes da publicação) e verificações contínuas no GitHub ([DevSecOps](docs/DEVSECOPS.md)) | — | Planejada |
+| 24.3 | Ambiente segregado de homologação | — | Em andamento (banco de homologação criado em 27/11) |
+| 24.4 | Homologação técnica, funcional, de segurança e da IA ([`docs/sprint-24/homologacao/`](docs/sprint-24/homologacao/)) | — | Planejada |
+| 24.5 | Security Gate, aceite institucional e publicação autorizada | — | Planejada |
 | 25 | Central de Governança de IA: RAG Inspector e Guardrails Monitor (tela da STI), provedores e limites de consumo, Ollama real | — | Planejada |
 | 26 | Busca híbrida e avaliação de embeddings | — | Planejada |
 | 27 | Curador do Conhecimento: evolução da base com curadoria humana | — | Planejada |

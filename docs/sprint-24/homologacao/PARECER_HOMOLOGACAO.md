@@ -14,8 +14,11 @@ A reprovação vem de outro motivo: **os critérios de aceite ainda não podem s
   - R22: a produção atual (v1.18.0) está com o Gemini configurado, sem a política nova.
 - **UAT:** ainda não foi executado por pessoas, e a homologação humana não pode ser substituída pela avaliação da IA.
 
-Com a rodada real e o UAT sem falhas críticas ou altas, e com R22 tratado, a expectativa técnica é "Aprovado com
-ressalvas". As ressalvas seriam os riscos residuais aceitos e os itens planejados para S25 a S27.
+Desde 27/11, a auditoria de segurança da aplicação (Sprint 24.1) e o Security Gate (Sprint 24.5) também são
+obrigatórios. Nenhuma das duas etapas foi feita ainda ([`../PLANO_SPRINTS_24_1_A_24_5.md`](../PLANO_SPRINTS_24_1_A_24_5.md)).
+
+Com a rodada real e o UAT sem falhas críticas ou altas, com R22 tratado e com a auditoria sem vulnerabilidade crítica
+ou alta em aberto, a expectativa técnica é "Aprovado com ressalvas". As ressalvas seriam os riscos residuais aceitos e os itens planejados para S25 a S27.
 
 ## Evidências que sustentam o parecer
 

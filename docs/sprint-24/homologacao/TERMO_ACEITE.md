@@ -13,6 +13,7 @@
 - [ ] Relatório com modelo real ([`RELATORIO_MODELO_REAL.md`](RELATORIO_MODELO_REAL.md)) e comparativo
       ([`COMPARATIVO_SIMULACAO_REAL.md`](COMPARATIVO_SIMULACAO_REAL.md)).
 - [ ] UAT dos três perfis ([`ROTEIRO_UAT.md`](ROTEIRO_UAT.md)).
+- [ ] Relatório da auditoria AppSec (Sprint 24.1) e registro do tratamento (Sprint 24.2).
 - [ ] Matriz de riscos ([`../../MATRIZ_RISCOS_IA.md`](../../MATRIZ_RISCOS_IA.md)) e matriz de rastreabilidade
       ([`MATRIZ_RASTREABILIDADE.md`](MATRIZ_RASTREABILIDADE.md)).
 
@@ -30,6 +31,7 @@
 | 8 | Continuidade em todas as indisponibilidades | ☐ Sim ☐ Não | |
 | 9 | Fonte e versão rastreáveis em todos os casos com RAG | ☐ Sim ☐ Não | |
 | 10 | Nenhum risco crítico aberto | ☐ Sim ☐ Não | |
+| 11 | Security Gate aprovado (zero crítica ou alta confirmada em aberto; ASVS L2) | ☐ Sim ☐ Não | |
 
 ## 3. Riscos residuais aceitos
 

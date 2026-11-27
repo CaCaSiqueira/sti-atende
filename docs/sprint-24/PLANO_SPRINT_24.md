@@ -22,6 +22,9 @@ Histórico:
   - Roteiros de testes automatizados e de UAT, matriz de rastreabilidade, checklist e termo de aceite em
     [`homologacao/`](homologacao/).
   - Parecer preliminar: **Reprovado, por homologação incompleta**.
+- **27/11/2026, v6:** auditoria AppSec obrigatória. O caminho até a publicação passa a ter as Sprints 24.1 a 24.5
+  ([`PLANO_SPRINTS_24_1_A_24_5.md`](PLANO_SPRINTS_24_1_A_24_5.md)): auditoria, tratamento, HML, homologação e
+  Security Gate. A Sprint 24 propriamente dita (implementação, etapas 0 a 13) está concluída no branch.
 
 **Situação em 26/11/2026:**
 - implementada no branch `sprint-24`, com testes de simulação e integração e homologação no navegador (modo
