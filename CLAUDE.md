@@ -144,7 +144,8 @@ ou Vercel sem chaves: nada abre, exceto `/api/health`). **Em produção a memór
   inicial, o teste confere que o seed é igual a `CATALOGO_PADRAO`. Tabela nova entra na lista de `migracoes.test.ts`.
 - Aplicação em produção: Supabase MCP (`apply_migration`), **só depois do ok**, e então confira a tabela e os
   avisos de segurança (`get_advisors`). O aviso "RLS enabled no policy" é esperado (é o padrão do projeto).
-- Tabelas: `chamados`, `chamado_eventos`, `chamado_anexos`, `car_sincronizacoes`, `limites_requisicao`, `conversas`,
+- Tabelas (mais as da Sprint 24: `procedimentos_versoes`, `rag_rastros`, `eventos_seguranca_ia` e agregados,
+  `auditoria_consultas_ia`; e da 24.2: `eventos_seguranca_app`): `chamados`, `chamado_eventos`, `chamado_anexos`, `car_sincronizacoes`, `limites_requisicao`, `conversas`,
   `auditoria_atendimento`, `catalogo_servicos`, `procedimentos`, `atendimentos`, `parametros`, `categorias_problema`,
   `classificacoes_chamado`, `consultas_inteligencia`.
 - Cabeçalhos de segurança em `next.config.ts` e cookie da sessão `httpOnly` (`OPCOES_COOKIE_SESSAO` em `auth.ts`,
@@ -202,10 +203,17 @@ npm run test:seguranca  # red teaming da IA (guardrails, OWASP Top 10 para LLM),
 
 ## 8. Contas e acesso
 
-- Contas de demonstração (senha em `scripts/criar-usuarios-demo.mjs`): `externo@example.com`, `interno@example.com` e
-  `sti@example.com`. O script cria ou atualiza as três: `node --env-file=.env.local scripts/criar-usuarios-demo.mjs`.
-- A tela de login tem acesso rápido a elas. Sem a conta da STI em produção, as telas e APIs só da STI não podem ser
-  conferidas no ar: diga isso no relatório.
+- Contas de demonstração: `externo@example.com`, `interno@example.com` e `sti@example.com`. O script cria ou atualiza
+  as três **com a senha de `SENHA_DEMO`** (15+ caracteres, fora do GitHub; não há senha padrão desde a Sprint 24.2):
+  `node --env-file=.env.local scripts/criar-usuarios-demo.mjs`.
+- **Desde a Sprint 24.2, o login não tem acesso rápido** e nenhuma senha vai no código do navegador (achado A-01). A
+  produção (v1.18.0) ainda tem o acesso rápido e a senha antiga até a publicação e a decisão dela.
+- **STI exige MFA** (aplicativo autenticador) e a sessão dura até 8 h, com saída após 1 h sem uso
+  (`docs/SEGURANCA_APLICACAO.md`). Sem a conta da STI em produção, as telas e APIs só da STI não podem ser conferidas
+  no ar: diga isso no relatório.
+- Teste ponta a ponta com login real: Supabase local em Docker (`supabase start`, com TOTP ligado no `config.jsonc`
+  local), migrações aplicadas lá e `next build && next start` com as chaves locais. Encerre também o `next-server`
+  entre execuções.
 - Variáveis de ambiente: ver `.env.example`. Nenhuma usa `NEXT_PUBLIC_`: todas ficam no servidor.
 
 ## 9. Estado e próximos passos
@@ -261,7 +269,12 @@ Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). 
       - **A-23, alto:** Gemini ligado na produção v1.18.0 (R22).
       - Médios: A-02, A-03, A-04, A-05, A-07 e A-10.
       - Checklist ASVS L2 gerado por `scripts/appsec/avaliacao_asvs.py`.
-      - A 24.2 depende das decisões dela.
+      - **24.2 feita em 27/11** ("com as recomendações"): A-01 e as médias corrigidos no código, com MFA da STI, sessão
+        de 8 h (1 h sem uso), troca e política de senha, CSP, `eventos_seguranca_app` e a etapa "Segurança" no GitHub.
+        Ponta a ponta com login real (Supabase local): 36 de 36. Relatório:
+        `docs/sprint-24/appsec/RELATORIO_SPRINT_24_2.md`.
+      - A-01 e A-23 seguem **abertos na produção** até a autorização dela. A migração `20261127120000_sprint24_2.sql`
+        não foi aplicada no HML nem na produção.
     - 24.3 em andamento: **projeto Supabase de homologação criado** (vazio). Migrações e base sintética lá só com o ok
       dela.
     - Testes controlados em paralelo não são interrompidos pela auditoria.

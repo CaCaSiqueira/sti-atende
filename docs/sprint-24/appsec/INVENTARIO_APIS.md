@@ -2,6 +2,9 @@
 
 **Sprint 24.1, 27/11/2026, branch `sprint-24`.** São 29 arquivos de rota em `src/app/api/`.
 
+**Atualizado na Sprint 24.2:** rotas de troca de senha e MFA, lista por POST e saúde restrita. O proxy também recusa
+pedidos que alteram dados vindos de outra origem, encerra a sessão vencida e exige o MFA da STI.
+
 **Camadas de proteção:**
 1. **Proxy** (`src/proxy.ts`): exige login em tudo, exceto `/login`, `/api/auth/login`, `/api/health` e os arquivos
    do app instalável. Barra quem não é STI nos prefixos `ROTAS_STI` (`src/lib/perfil.ts`) com 403.
@@ -18,13 +21,17 @@
 | Rota | Métodos | Quem | Entrada validada | Limite por IP | Dados e observações |
 |---|---|---|---|---|---|
 | `/api/auth/login` | POST | Público | zod (e-mail, senha de 6 a 200) | 10/min | Mensagem genérica no erro. A-06, A-20 |
-| `/api/auth/logout` | POST | Logado | — | — | Encerra a sessão no Supabase. A-12 |
+| `/api/auth/logout` | POST | Logado | — | — | Encerra todas as sessões da conta; `Clear-Site-Data` (24.2) |
+| `/api/auth/senha` | POST | Logado (STI com MFA) | zod + política de senha | 5 a cada 15 min | Troca de senha: senha atual conferida à parte; encerra as outras sessões (24.2) |
+| `/api/auth/mfa` | GET | STI logada | — | — | Situação do MFA (nível, fator confirmado) (24.2) |
+| `/api/auth/mfa/inscrever` | POST | STI logada | — | 5 a cada 15 min | Inscreve o aplicativo autenticador (só sem fator confirmado) (24.2) |
+| `/api/auth/mfa/verificar` | POST | STI logada | zod (6 dígitos) | 10 a cada 5 min | Confere o código e eleva a sessão ao segundo fator (24.2) |
 | `/api/eu` | GET | Logado | — | — | Id, nome, e-mail e perfil do próprio usuário (`no-store`). A-14 |
-| `/api/health` | GET | **Público** | — | Limpeza no máximo 1 a cada 6 h | Status, versão, commit, memória, modelo de IA. A-11 |
+| `/api/health` | GET | **Público** (resumo) / STI com MFA ou agendamento (detalhes) | — | Limpeza no máximo 1 a cada 6 h; com `CRON_SECRET`, só pelo agendamento | Público: status, versão e hora (24.2, A-11) |
 | `/api/chat` | POST | todos | zod (até 1.000 caracteres, uuid) | 15/min | Conversa só do dono; guardrails da IA |
 | `/api/chat/acao` | POST | todos (dono da conversa) | zod (lista fechada de ações) | 20/min | Só ação oferecida na última resposta; trava de clique duplo |
 | `/api/chamados` | POST | todos | zod (assunto, descrição, categoria, RP, serviço) | 10/min | Campos extras descartados (teste). RP só em hardware de interno |
-| `/api/chamados/lista` | GET | dono / STI | zod (busca até 100, enums, página até 10.000) | 60/min | Visão reduzida para quem não é STI. A-25 |
+| `/api/chamados/lista` | **POST** (24.2) | dono / STI | zod no corpo (busca até 100, enums, página até 10.000) | 60/min | Visão reduzida para quem não é STI; a busca não vai mais no endereço (A-25) |
 | `/api/chamados/[id]` | PATCH | dono (RP) / STI (status, assumir) | zod | 30/min | 404 para chamado de outra pessoa (teste) |
 | `/api/chamados/[id]/anexos` | POST | dono (aberto) / STI | Bytes (PNG, JPEG, WebP), tamanho e 3 por chamado | 12/min | 404/403/413/415 (testes). A-17 |
 | `/api/anexos/[id]` | GET | quem vê o chamado | uuid | 120/min | Bucket privado, `no-store`, `nosniff`. A-08 |

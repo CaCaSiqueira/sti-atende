@@ -33,6 +33,8 @@
 | `GEMINI_API_KEY` | A chave **de homologação** (§3) | Marcar como "Sensitive" |
 | `IA_CONTAS_DEMONSTRACAO` | Ids das 3 contas fictícias do HML | Necessário para essas contas verem a base sintética (a regra separa conhecimento real de fictício). Os chamados dessas contas ficam fora dos indicadores, o que o UAT confere de propósito |
 | `RAG_GERACAO`, `IA_BLOQUEIO_EMERGENCIAL` | vazias | Ligadas só nos cenários de UAT que pedem |
+| `CRON_SECRET` | 32+ caracteres aleatórios, só do HML | Sprint 24.2: a limpeza e os detalhes da saúde só para o agendamento ou a STI com MFA |
+| `SESSAO_MAX_HORAS`, `SESSAO_INATIVIDADE_MIN` | vazias (8 h e 1 h) | Sprint 24.2 |
 | `IA_PROVEDOR`, `OLLAMA_*` | vazias | Ollama real fica para a S25 |
 
 ## 2. Passo a passo (cada passo com a sua autorização)
@@ -53,7 +55,7 @@
    - **Trava:** recusa rodar num banco com chamados ou com conhecimento que não seja sintético (teste
      `supabase/testes/homologacao.test.ts`).
 4. 👤 **Contas fictícias:** rodar o script com as chaves do HML e uma senha própria.
-   - Comando: `SENHA_DEMO=<senha com 12+ caracteres> node --env-file=.env.hml scripts/criar-usuarios-demo.mjs`.
+   - Comando: `SENHA_DEMO=<senha com 15+ caracteres> node --env-file=.env.hml scripts/criar-usuarios-demo.mjs`.
    - O arquivo `.env.hml` fica só no seu computador ou no Codespaces, nunca no GitHub (`.env*` já está no
      `.gitignore`).
    - Depois, me passe só os **ids** das contas (não são segredo) para `IA_CONTAS_DEMONSTRACAO`.
@@ -68,6 +70,10 @@
    - 👤 Cadastrar nele a chave de teste como **segredo de rede**: host `generativelanguage.googleapis.com`,
      cabeçalho `x-goog-api-key`. O cadastro é nas configurações do ambiente, **nunca no chat**.
    - Abrir uma sessão nesse ambiente e pedir `MODELO_REAL=sim npm run homologar:modelo-real`.
+7a. 👤 **Supabase do HML (Sprint 24.2):**
+   - em *Authentication → Multi-Factor*, ligar o **TOTP** (inscrição e verificação), porque o MFA da STI depende disso;
+   - em *Authentication → Sign In / Providers → Email*, mínimo de senha **8**;
+   - "Allow new users to sign up" **desligado** (as contas são criadas pela STI).
 8. **Conferência do HML** (eu faço):
    - `/api/health` da prévia (com o login da Vercel, por você) mostra o banco do HML e o Gemini configurado;
    - o painel de "Segurança da IA" mostra o ambiente de homologação;

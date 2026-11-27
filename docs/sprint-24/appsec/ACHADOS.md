@@ -75,3 +75,38 @@ demonstração. Os pontos que dependem do login real e da Vercel ficam para o HM
   - `X-Frame-Options` e `nosniff` ausentes na `/`: a resposta é um redirecionamento, sem conteúdo.
 - **Teste manual:** "confirmar chamado sem resumo" tinha premissa errada. No perfil STI, o "oi" já leva ao resumo do
   chamado de triagem. Refeito com uma ação de fato não oferecida: recusada (409).
+
+## Tratamento na Sprint 24.2 (27/11/2026)
+
+Autorização: "Pode iniciar a Sprint 24.2 com as recomendações". Plano: [`PLANO_SPRINT_24_2.md`](PLANO_SPRINT_24_2.md).
+Relatório: [`RELATORIO_SPRINT_24_2.md`](RELATORIO_SPRINT_24_2.md).
+
+| # | Situação | O que foi feito | Prova |
+|---|---|---|---|
+| A-01 | **Corrigido no código**; produção pendente de decisão | Sem acesso rápido nem senha no código do navegador; o script das contas exige `SENHA_DEMO` (15+), sem senha padrão | `src/lib/seguranca-codigo.test.ts` (falha com o código antigo); ponta a ponta; nenhuma senha no pacote `.next/static` |
+| A-02 | **Corrigido** | Retorno depois do login só para a mesma origem (`src/lib/redirecionamento.ts`) | Unidade (5 testes) e ponta a ponta (`/\evil.example` fica no site) |
+| A-03 | **Corrigido para a STI** | MFA por aplicativo autenticador (TOTP do Supabase), obrigatório para a STI no proxy e nas rotas; tela `/mfa`; troca de aparelho pela STI | Unidade e ponta a ponta (sem MFA: só `/mfa` e 403 nas APIs; código errado recusado; inscrição; novo login pede só o código) |
+| A-04 | **Corrigido** | 8 h desde o login e 1 h sem uso (proxy), cookie com validade de 8 h (o `@supabase/ssr` forçava 400 dias), política documentada | Unidade (8 testes) e ponta a ponta (inatividade e duração encerram a sessão) |
+| A-05 | **Corrigido** (recuperação pela STI) | "Minha conta" com troca de senha: senha atual conferida à parte e outras sessões encerradas. Senha esquecida: processo documentado pela STI | Ponta a ponta (senha errada recusada, troca válida, senha antiga não entra) |
+| A-06 | **Corrigido**, exceto senhas vazadas | Política de 8 a 64 caracteres, até 72 bytes, 3.000 senhas comuns, palavras do contexto e e-mail. A checagem de senhas vazadas é de plano pago (exceção) | Unidade (6 testes) e ponta a ponta |
+| A-07 | **Corrigido** (risco residual) | CSP global: `default-src 'self'`, `script-src 'self' 'unsafe-inline'`, `object-src 'none'`, `base-uri 'none'` e outras diretivas | Ponta a ponta (nenhuma violação no console em 12 telas); ZAP (sobra o aviso de `'unsafe-inline'`, documentado) |
+| A-08 | **Corrigido** | CSP `sandbox` própria dos prints e `Content-Disposition` com nome gerado | Ponta a ponta |
+| A-09 | **Corrigido** | Cookie `__Host-sti-sessao` em produção | Ponta a ponta |
+| A-10 | **Corrigido em parte** | Tabela `eventos_seguranca_app` (migração `20261127120000_sprint24_2.sql`), registro de login, saída, MFA, troca de senha e acesso negado, inventário dos registros. O envio a um sistema separado fica para a S25 | Banco (5 testes), unidade e ponta a ponta (9 tipos de evento gravados; nenhuma senha, e-mail ou IP em claro) |
+| A-11 | **Corrigido** | `/api/health` público só com status, versão e hora; detalhes para a STI com MFA ou para o agendamento (`CRON_SECRET`); limpeza só pelo agendamento quando o segredo estiver configurado | Unidade e ponta a ponta |
+| A-12 | **Corrigido** | Sair com `Clear-Site-Data: "cache", "storage"` | Ponta a ponta |
+| A-13 | **Corrigido onde importava** | A classificação de chamado (fora do prefixo do proxy) confere o perfil antes do formato; as demais rotas da STI são barradas antes, no proxy | Ponta a ponta no modo normal: externo nas 19 rotas da STI, com corpo vazio, recebe 403 em todas |
+| A-14 | **Corrigido** | `/api/eu` com `await connection()` | Build (rota dinâmica) |
+| A-15, A-16 | Sem ação (informativos) | — | — |
+| A-17 | **Exceção a formalizar (24.5)** | — | — |
+| A-18 | **S25** | — | — |
+| A-19 | **Corrigido** | Proxy recusa pedido que altera dados com `Origin` de outro site | Unidade e ponta a ponta (403) |
+| A-20 | **A confirmar no HML (24.4)** | — | — |
+| A-21 | **Corrigido** | `typescript-eslint` 8.74.0; npm audit com 0 vulnerabilidades; verificação a cada envio | npm audit; GitHub |
+| A-22 | **Corrigido** | [`../../SEGURANCA_APLICACAO.md`](../../SEGURANCA_APLICACAO.md) | Documento |
+| A-23 | **Pendente de autorização** (produção) | — | — |
+| A-24 | **Exceção a formalizar (24.5)** | — | — |
+| A-25 | **Corrigido** | Lista de chamados por POST (a busca vai no corpo); corpo malformado recusado | Ponta a ponta (POST 200; GET 405; JSON malformado 400) e reteste manual (busca com 101 caracteres: 400) |
+
+**Novo, encontrado durante a 24.2:** o `@supabase/ssr` ignora a validade passada para o cookie e grava 400 dias. Foi
+tratado no próprio A-04 (`limitarValidade`), com teste.

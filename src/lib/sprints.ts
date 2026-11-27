@@ -169,8 +169,8 @@ export const SPRINTS: Sprint[] = [
   {
     numero: 24.2,
     titulo: "Tratamento das vulnerabilidades",
-    entrega: "Correção das vulnerabilidades críticas e altas confirmadas (obrigatória antes da publicação), com teste que impede a volta e verificações contínuas de segurança no GitHub (DevSecOps).",
-    status: "pendente",
+    entrega: "Feita em 27/11 no branch: acesso rápido e senhas fora do navegador, MFA da STI, sessão de 8 h (1 h sem uso), troca e política de senha, política de scripts, registro de eventos de segurança e verificação de segurança a cada envio ao GitHub. Ponta a ponta com login real: 36 de 36. Na produção, as contas de demonstração e a chave do Gemini dependem de autorização.",
+    status: "concluida",
   },
   {
     numero: 24.3,

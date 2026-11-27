@@ -1,22 +1,19 @@
-
-> sti-atende@1.18.0 build
-> next build
-
+# next build (modo normal, apontado para o Supabase local; nenhuma chave aparece no log)
 ▲ Next.js 16.4.6 (Turbopack)
-✓ Running next.config.ts took 30ms
+✓ Running next.config.ts took 33ms
 - Cache Components enabled
 - Partial Prefetching enabled
 
   Creating an optimized production build ...
-✓ Compiled successfully in 721ms
+✓ Compiled successfully in 712ms
   Running TypeScript ...
-  Finished TypeScript in 3.4s ...
+  Finished TypeScript in 2.3s ...
   Collecting page data using 3 workers ...
   Generating static pages using 3 workers (0/44) ...
   Generating static pages using 3 workers (11/44) 
   Generating static pages using 3 workers (22/44) 
   Generating static pages using 3 workers (33/44) 
-✓ Generating static pages using 3 workers (44/44) in 668ms
+✓ Generating static pages using 3 workers (44/44) in 601ms
   Finalizing page optimization ...
 
 Route (app)

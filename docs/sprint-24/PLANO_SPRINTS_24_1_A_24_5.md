@@ -2,7 +2,8 @@
 
 **Versão:** 27/11/2026. **Aprovado em 27/11/2026.**
 - **24.1 feita no mesmo dia:** resultado em [`appsec/RELATORIO_APPSEC.md`](appsec/RELATORIO_APPSEC.md).
-- **24.2 aguarda as decisões dela.**
+- **24.2 feita no mesmo dia**, com as recomendações: [`appsec/RELATORIO_SPRINT_24_2.md`](appsec/RELATORIO_SPRINT_24_2.md).
+  A produção (contas de demonstração e chave do Gemini) depende de autorização.
 A Sprint 24.3 já começou com autorização própria: o projeto de homologação no Supabase foi criado em 27/11.
 Decisão de origem: [registro de decisões](../decisoes/REGISTRO_DE_DECISOES.md), entrada "Auditoria AppSec obrigatória".
 

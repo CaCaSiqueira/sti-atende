@@ -2,6 +2,10 @@
 
 **Autorização:** "Pode iniciar a Sprint 24.2 com as recomendações" (27/11/2026). Branch `sprint-24`.
 
+**Situação:** concluída em 27/11/2026 no branch. Resultado e critérios de aceite:
+[`RELATORIO_SPRINT_24_2.md`](RELATORIO_SPRINT_24_2.md). Diferença em relação a este plano: o máximo da senha ficou em 64
+caracteres, e não 128 (limite de 72 bytes do Supabase).
+
 **O que esta autorização não cobre:** mudanças na produção. Ficam para autorização expressa, depois do Demoday:
 - contas de demonstração na produção (parte de A-01);
 - chave do Gemini na produção (A-23);

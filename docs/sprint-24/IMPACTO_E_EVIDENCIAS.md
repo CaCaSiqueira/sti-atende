@@ -561,3 +561,32 @@ aguardam o ok dela.
 - login real do Supabase, porque o app local rodou sem banco: A-20 e os itens "A verificar" ficam para a 24.4 no HML;
 - produção;
 - revisão humana independente dos achados.
+
+## Etapa 16: Sprint 24.2, tratamento das vulnerabilidades (27/11/2026)
+
+**Impacto** (escrito no plano, [`appsec/PLANO_SPRINT_24_2.md`](appsec/PLANO_SPRINT_24_2.md) §2):
+- **No aplicativo:** muda a entrada e a sessão de todos.
+  - Login sem acesso rápido; sessão de 8 h, com saída após 1 h sem uso; tela "Minha conta" com troca de senha.
+  - A STI passa a usar o aplicativo autenticador.
+  - Depois da publicação, todos entram de novo uma vez (o cookie mudou de nome).
+- **Banco:** migração nova `20261127120000_sprint24_2.sql` (tabela `eventos_seguranca_app` e parâmetro de retenção),
+  só adicionando. Testada só em bancos locais.
+- **GitHub:** etapa nova "Segurança" a cada envio.
+- **Produção:** nada alterado.
+
+**Evidências** ([`appsec/RELATORIO_SPRINT_24_2.md`](appsec/RELATORIO_SPRINT_24_2.md) §3):
+
+| Verificação | Tipo | Resultado |
+|---|---|---|
+| Unidade, fluxo, red teaming | Simulação (código real, modelo substituído) | 320; 73 + 4 `todo`; 32 + 1 `todo` |
+| Banco | Integração (Postgres 16 local) | 66 de 66 |
+| Ponta a ponta com login real | Integração (app em modo normal + Supabase local em Docker + Playwright, contas fictícias) | 36 de 36 |
+| ZAP básico e completo, Wapiti | App local | 0 falhas; sobra o aviso da CSP com `'unsafe-inline'` (risco residual) |
+| Testes manuais das APIs | App local, modo demonstração | 38 OK; 15 diferenças explicadas, sem vulnerabilidade |
+| GitHub (testes, banco, Segurança) | CI | Verde no commit `12bcf2b` |
+| Checklist ASVS L2 | Código, testes e ferramentas | Atende 126 (antes 85); Não atende 4 (antes 27) |
+
+**Não conferido:**
+- produção e HML: a migração não foi aplicada lá, e o TOTP do Supabase na nuvem não foi ligado;
+- limite de tentativas de login do Supabase (A-20): fica para a 24.4;
+- revisão humana independente.

@@ -12,6 +12,36 @@ Sprint 24: RAG funcional com AI Gateway e AI Guardrails. **Exige a migração
 conservadora é o comportamento padrão. **Na versão 1.2, em produção, nenhuma conta usa o Gemini**, nem as de
 demonstração (classificação, "Entendi assim" e explicação passam às regras locais e ao procedimento literal).
 
+**Sprint 24.2 (segurança da aplicação, auditoria AppSec): exige também a migração
+`supabase/migrations/20261127120000_sprint24_2.sql`** (só acrescenta; aplicar depois da 24 e antes do código). Ao
+publicar:
+- **todos entram de novo**, porque o cookie da sessão mudou de nome;
+- a STI configura o MFA no primeiro acesso;
+- configurar `CRON_SECRET` e, no Supabase, ligar o MFA por TOTP.
+
+### Segurança (Sprint 24.2)
+
+- **Login sem contas expostas (A-01):** sem acesso rápido nem senha de conta de demonstração no código do navegador; o
+  script das contas exige `SENHA_DEMO`. O README não traz mais a senha.
+- **MFA da STI (A-03):** aplicativo autenticador (TOTP do Supabase) obrigatório para o perfil STI, na tela `/mfa`.
+- **Sessão (A-04):** termina 8 h depois do login ou depois de 1 h sem uso. O cookie da sessão vale até 8 h, usa o
+  prefixo `__Host-` (A-09) e "Sair" envia `Clear-Site-Data` (A-12).
+- **Minha conta (A-05, A-06):** troca de senha com a senha atual, política de 8 a 64 caracteres, recusa das 3.000
+  senhas mais comuns e de palavras do contexto, e encerramento das outras sessões.
+- **Registros de segurança (A-10):** tabela `eventos_seguranca_app` com login, saída, MFA, troca de senha e acesso
+  negado, sem dado pessoal (IP pseudonimizado).
+- **Navegador:**
+  - política de scripts completa (A-07);
+  - CSP `sandbox` própria dos prints (A-08);
+  - pedidos que alteram dados só da própria origem (A-19);
+  - retorno depois do login só para o próprio site (A-02).
+- **APIs:**
+  - `/api/health` público só com status, versão e hora (A-11);
+  - lista de chamados por POST, com a busca fora do endereço (A-25);
+  - `/api/eu` sempre dinâmica (A-14).
+- **DevSecOps:** etapa "Segurança" no GitHub (Gitleaks, npm audit, Semgrep CE e SBOM CycloneDX).
+- **Documentos:** `docs/SEGURANCA_APLICACAO.md` (A-22) e `docs/DEVSECOPS.md`.
+
 ### Adicionado
 
 - **AI Gateway** (`src/lib/ia/`): toda chamada de IA passa por ele. Ele confere o bloqueio emergencial e a política

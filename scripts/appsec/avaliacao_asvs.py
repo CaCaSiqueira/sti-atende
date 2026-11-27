@@ -226,6 +226,72 @@ R = {
 "V16.5.3": (A, "Falha fechada no Gateway, no bloqueio e no proxy (modo bloqueado).", ""),
 }
 
+# Situação depois da Sprint 24.2 (27/11/2026): só os requisitos que mudaram. A coluna da 24.1 fica como histórico.
+D = "docs/SEGURANCA_APLICACAO.md"
+ATUAL_24_2 = {
+"V2.1.1": (A, f"Regras de validação documentadas ({D} §1).", "A-22"),
+"V2.1.2": (A, f"Regras combinadas documentadas ({D} §1).", "A-22"),
+"V2.1.3": (A, f"Limites por usuário e globais documentados ({D} §1).", "A-22"),
+"V3.2.1": (A, "Prints com CSP `sandbox` própria (não mais sobrescrita) e `nosniff`: teste ponta a ponta.", "A-08"),
+"V3.3.1": (A, "Em produção, `__Host-sti-sessao` com `Secure` (teste ponta a ponta). No desenvolvimento local (HTTP), sem prefixo.", "A-09"),
+"V3.3.3": (A, "`__Host-` em produção (teste ponta a ponta).", "A-09"),
+"V3.4.3": (A, "CSP global com allowlist (`default-src`/`script-src 'self'`), `object-src 'none'` e `base-uri 'none'`, como pede o nível 2. Risco residual: `'unsafe-inline'` (nonce é incompatível com o pré-carregamento parcial do app).", "A-07"),
+"V3.5.1": (A, "Proxy recusa pedido que altera dados com `Origin` de outro site (teste ponta a ponta: 403), além do `SameSite=Lax`.", "A-19"),
+"V3.5.3": (P, "Com `CRON_SECRET` configurado, a limpeza só roda pelo agendamento; sem ele, segue no GET (no máximo a cada 6 h).", "A-11"),
+"V3.7.2": (A, "Retorno depois do login só para a mesma origem (`redirecionamento.ts`; testes de unidade e ponta a ponta).", "A-02"),
+"V5.1.1": (A, f"Regras de upload documentadas ({D} §2).", "A-22"),
+"V5.4.1": (A, "Nome do usuário ignorado; `Content-Disposition: inline; filename=\"print.<tipo>\"` (teste ponta a ponta).", "A-08"),
+"V5.4.3": (N, "Sem antivírus: exceção formal proposta para a 24.5.", "A-17"),
+"V6.1.1": (A, f"Defesa contra tentativa e erro documentada ({D} §3).", "A-22"),
+"V6.1.2": (A, f"Lista de palavras do contexto documentada ({D} §3) e usada na troca de senha.", "A-06"),
+"V6.2.1": (A, "Troca de senha exige 8 ou mais (`senha.ts`; testes). Conferir também o mínimo do Supabase no HML e na produção.", "A-06"),
+"V6.2.2": (A, "\"Minha conta\" com troca de senha para todos os perfis (teste ponta a ponta).", "A-05"),
+"V6.2.3": (A, "A troca pede a senha atual, conferida à parte (teste ponta a ponta: senha errada recusada).", "A-05"),
+"V6.2.4": (A, "3.000 senhas mais usadas (SecLists) recusadas na troca (`senhas-comuns.ts`; testes).", "A-06"),
+"V6.2.8": (A, "A troca recusa o que passaria de 72 bytes, em vez de deixar o bcrypt cortar sem avisar.", "A-06"),
+"V6.2.11": (A, "Palavras do contexto recusadas na troca (testes).", "A-06"),
+"V6.2.12": (N, "Senhas vazadas: no Supabase, é de plano pago. Exceção a registrar na 24.5.", "A-06"),
+"V6.3.2": (P, "Código: sem acesso rápido nem senha das contas de demonstração (teste estático e ponta a ponta). Produção: as contas e a senha antiga continuam lá até a decisão da responsável.", "A-01"),
+"V6.3.3": (P, "MFA (TOTP) obrigatório para a STI (teste ponta a ponta). Para externo e servidor, decisão futura: exige justificativa formal.", "A-03"),
+"V6.4.1": (P, "O script exige uma senha própria (`SENHA_DEMO`, 15+); as contas de demonstração da produção dependem de decisão.", "A-01"),
+"V6.4.3": (P, f"Senha esquecida: a STI redefine depois de confirmar a identidade (processo em {D} §3). Sem recuperação automática.", "A-05"),
+"V6.4.4": (P, f"Perda do MFA: a STI apaga o fator depois de confirmar a identidade ({D} §3).", "A-03"),
+"V6.5.1": (PL, "Código TOTP vale uma vez (Supabase Auth).", ""),
+"V6.5.3": (PL, "Segredo do TOTP gerado pelo Supabase Auth.", ""),
+"V6.5.5": (PL, "TOTP com janela de 30 s (Supabase Auth).", ""),
+"V7.1.1": (A, f"8 h desde o login e 1 h sem uso, documentadas com justificativa ({D} §4).", "A-04"),
+"V7.1.2": (A, f"Sessões simultâneas e encerramento documentados ({D} §4).", "A-04"),
+"V7.3.1": (A, "1 h sem uso encerra a sessão (proxy; teste ponta a ponta).", "A-04"),
+"V7.3.2": (A, "8 h desde o login encerram a sessão (proxy; teste ponta a ponta); cookie com validade de 8 h.", "A-04"),
+"V7.4.3": (A, "A troca de senha encerra as outras sessões.", "A-05"),
+"V7.4.5": (P, "Encerrar as sessões de uma conta: pelo painel do Supabase (sem tela no app).", "A-04"),
+"V7.5.2": (P, "\"Sair\" encerra todas as sessões da conta; o usuário não vê a lista de sessões.", "A-04"),
+"V8.1.2": (A, f"Campos por perfil documentados ({D} §5).", "A-22"),
+"V11.1.1": (A, f"Política das chaves e troca documentadas ({D} §6).", "A-22"),
+"V11.1.2": (A, f"Inventário criptográfico ({D} §6).", "A-22"),
+"V13.1.1": (A, f"Inventário das comunicações ({D} §7).", "A-22"),
+"V13.2.4": (P, f"Destinos fixos no código e documentados ({D} §7); sem allowlist imposta pela plataforma.", "A-22"),
+"V13.2.5": (N, "Sem allowlist de saída na Vercel gratuita: exceção a registrar na 24.5.", "A-22"),
+"V13.4.5": (A, "`/api/health` público só com status, versão e hora; detalhes para a STI com MFA ou para o agendamento (teste ponta a ponta).", "A-11"),
+"V14.1.1": (P, f"Classificação de todos os dados ({D} §8); falta a decisão institucional de retenção dos chamados.", "A-22"),
+"V14.1.2": (A, f"Proteção por nível ({D} §8).", "A-22"),
+"V14.2.1": (A, "Busca de chamados no corpo do pedido (POST), não no endereço (teste ponta a ponta).", "A-25"),
+"V14.2.4": (P, "Retenção definida para os registros (90 dias); para chamados, decisão institucional pendente.", "A-22"),
+"V14.3.1": (A, "Sair envia `Clear-Site-Data` e apaga os cookies (teste ponta a ponta).", "A-12"),
+"V15.1.2": (A, "SBOM CycloneDX gerado a cada envio no GitHub (artefato).", ""),
+"V15.1.3": (A, f"Funções pesadas documentadas ({D} §9).", "A-22"),
+"V15.2.1": (A, "npm audit: 0 vulnerabilidades (produção e desenvolvimento); verificação a cada envio.", "A-21"),
+"V16.1.1": (A, f"Inventário dos registros ({D} §10).", "A-10"),
+"V16.2.3": (A, f"Destinos dos registros documentados ({D} §10).", "A-10"),
+"V16.2.4": (A, "Tabelas estruturadas e linhas JSON nos logs.", "A-10"),
+"V16.3.1": (A, "Login (sucesso, falha, bloqueio), saída, MFA e troca de senha em `eventos_seguranca_app` (teste ponta a ponta).", "A-10"),
+"V16.3.2": (A, "Acesso negado nas rotas vai para `eventos_seguranca_app`; o negado no proxy vai para os logs (teste ponta a ponta).", "A-10"),
+"V16.3.3": (P, "Eventos de segurança da IA e da aplicação; tentativas de burlar a validação de formato (400) não são registradas.", "A-10"),
+"V16.4.2": (A, "Eventos de segurança sem alteração (gatilho), auditoria administrativa imutável; demais tabelas só pelo servidor.", "A-10"),
+"V16.4.3": (N, "Envio a sistema separado: S25.", "A-10"),
+}
+
+
 def main() -> int:
     linhas = [x for x in csv.DictReader(open(CSV, encoding="utf-8")) if x["L"] in ("1", "2")]
     faltam = []
@@ -239,14 +305,15 @@ def main() -> int:
         if not situacao:
             faltam.append(rid)
             continue
-        capitulos.setdefault((x["chapter_id"], x["chapter_name"]), []).append((x, situacao))
+        capitulos.setdefault((x["chapter_id"], x["chapter_name"]), []).append((x, situacao, ATUAL_24_2.get(rid, situacao)))
     if faltam:
         print("Requisitos sem avaliação:", faltam); return 1
-    contagem = Counter(s[0] for c in capitulos.values() for _, s in c)
+    contagem = Counter(s[0] for c in capitulos.values() for _, s, _a in c)
+    contagem_atual = Counter(a[0] for c in capitulos.values() for _, _s, a in c)
     out = [
         "# Checklist OWASP ASVS 5.0.0, níveis 1 e 2: STI Atende (branch `sprint-24`)",
         "",
-        "**Sprint 24.1, 27/11/2026.** Gerado por `scripts/appsec/avaliacao_asvs.py` a partir da lista oficial",
+        "**Sprint 24.1, atualizado na 24.2 (27/11/2026).** Gerado por `scripts/appsec/avaliacao_asvs.py` a partir da lista oficial",
         "(`evidencias/OWASP_ASVS_5.0.0_en.csv`, OWASP, CC BY-SA 4.0). O texto de cada requisito está abreviado; o completo",
         "está no arquivo oficial. **Avaliação feita pela IA que desenvolveu o sistema, com ferramentas independentes:**",
         "recomenda-se revisão humana dos itens \"Não atende\" e \"Parcial\".",
@@ -257,19 +324,21 @@ def main() -> int:
         "- **Plataforma**: atendido pelo Supabase ou pela Vercel, sem código do app.",
         "- **A verificar (24.4)**: exige o ambiente de homologação na Vercel.",
         "",
-        f"**Totais ({sum(contagem.values())} requisitos):** " + ", ".join(f"{k}: {v}" for k, v in contagem.most_common()),
+        f"**Totais depois da Sprint 24.2 ({sum(contagem_atual.values())} requisitos):** " + ", ".join(f"{k}: {v}" for k, v in contagem_atual.most_common()),
+        "",
+        f"**Totais na auditoria da Sprint 24.1 (histórico):** " + ", ".join(f"{k}: {v}" for k, v in contagem.most_common()),
         "",
         "Achados (A-xx): [`ACHADOS.md`](ACHADOS.md).",
         "",
     ]
     for (cid, nome), itens in capitulos.items():
-        c = Counter(s[0] for _, s in itens)
-        out += [f"## {cid} {nome} ({len(itens)})", "", "Resumo: " + ", ".join(f"{k} {v}" for k, v in c.most_common()), "",
-                "| Requisito | Nível | Texto (abreviado) | Situação | Evidência | Achado |", "|---|---|---|---|---|---|"]
-        for x, (sit, ev, ach) in itens:
+        c = Counter(a[0] for _, _s, a in itens)
+        out += [f"## {cid} {nome} ({len(itens)})", "", "Resumo depois da 24.2: " + ", ".join(f"{k} {v}" for k, v in c.most_common()), "",
+                "| Requisito | Nível | Texto (abreviado) | Na 24.1 | Depois da 24.2 | Evidência | Achado |", "|---|---|---|---|---|---|---|"]
+        for x, (sit, _ev, _ach), (sit2, ev2, ach2) in itens:
             texto = x["req_description"].replace("|", "/").replace("\n", " ")
             texto = (texto[:150] + "…") if len(texto) > 150 else texto
-            out.append(f"| {x['req_id']} | {x['L']} | {texto} | **{sit}** | {ev.replace('|', '/')} | {ach} |")
+            out.append(f"| {x['req_id']} | {x['L']} | {texto} | {sit} | **{sit2}** | {ev2.replace('|', '/')} | {ach2} |")
         out.append("")
     SAIDA.write_text("\n".join(out), encoding="utf-8")
     print("Gerado:", SAIDA.relative_to(RAIZ), dict(contagem))

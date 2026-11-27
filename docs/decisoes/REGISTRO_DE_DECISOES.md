@@ -5,6 +5,36 @@ o que ela muda. Quando uma decisão substituir outra, a antiga fica aqui, marcad
 
 ---
 
+## 27/11/2026: Sprint 24.2 autorizada "com as recomendações" e executada
+
+- **"Pode iniciar a Sprint 24.2 com as recomendações."** As recomendações do relatório da 24.1 passaram a ser as
+  decisões da sprint ([`../sprint-24/appsec/PLANO_SPRINT_24_2.md`](../sprint-24/appsec/PLANO_SPRINT_24_2.md) §1):
+  - **MFA** por aplicativo autenticador obrigatório **só para a STI**. Para externo e servidor, fica para decisão
+    futura;
+  - **sessão:** no máximo 8 h desde o login e saída depois de 1 h sem uso, configuráveis no servidor;
+  - **troca de senha para todos os perfis**, com a senha atual. Senha esquecida: a STI redefine depois de confirmar a
+    identidade. Sem recuperação automática por e-mail nesta versão;
+  - **política de senha:** mínimo de 8 (recomendado 15), fora das senhas mais comuns e sem palavras do contexto. A
+    checagem de senhas vazadas é de plano pago: vira exceção na 24.5;
+  - **política de scripts global, sem nonce** (o nonce é incompatível com o pré-carregamento parcial do Next.js 16):
+    `'unsafe-inline'` vira risco residual, com exceção na 24.5;
+  - **registro de eventos de segurança** numa tabela nova, sem dado pessoal. O envio a um sistema separado fica para a
+    S25;
+  - A-17 e A-24: exceção formal na 24.5. A-18: S25. A-20: teste no HML (24.4).
+- **Ajuste técnico, não de negócio:** o máximo da senha ficou em 64 caracteres (o plano dizia 128), porque o Supabase
+  só considera 72 bytes da senha. Uma senha maior seria cortada sem aviso.
+- **Proposta técnica, ajustável por ela:** os eventos de segurança ficam 90 dias (parâmetro `retencao_eventos_app`),
+  como os outros registros de segurança.
+- **O que a autorização não cobriu** (continua pendente, cada item com autorização expressa depois do Demoday):
+  - contas de demonstração da produção (parte de A-01): desativar ou trocar a senha;
+  - chave do Gemini da produção (A-23);
+  - configuração do Supabase e da Vercel de produção e do HML (MFA ligado, senha mínima, cadastro aberto,
+    `CRON_SECRET`);
+  - migrações e base sintética no HML; migrações na produção.
+- **Resultado:** [`../sprint-24/appsec/RELATORIO_SPRINT_24_2.md`](../sprint-24/appsec/RELATORIO_SPRINT_24_2.md).
+
+---
+
 ## 27/11/2026: Plano das Sprints 24.1 a 24.5 aprovado; Sprint 24.1 executada
 
 - **"Plano aprovado, pode iniciar a Sprint 24.1."** A auditoria foi feita no mesmo dia. Resultado em

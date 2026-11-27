@@ -43,6 +43,7 @@ Todo envio de código e todo pull request passam pela [verificação do GitHub](
 | Etapa | O que comprova |
 |---|---|
 | Testes, tipos, lint e build | Regras de negócio (`npm test`), testes de fluxo do atendimento, do AI Gateway e do conjunto de referência (`npm run test:rag`), red teaming da IA (`npm run test:seguranca`), checagem de tipos, ESLint e build de produção |
+| Segurança (Sprint 24.2) | Nenhum segredo no código nem no histórico (Gitleaks); bibliotecas de produção sem falha alta ou crítica (`npm audit`); análise do código (Semgrep CE, regras públicas); SBOM CycloneDX como artefato. Ver [`docs/DEVSECOPS.md`](docs/DEVSECOPS.md) |
 | Banco de teste (PostgreSQL 17) | Todas as migrações aplicam em ordem num banco vazio; RLS ligado em todas as tabelas; o navegador não lê nem grava nada; bucket dos prints privado; limite de requisições com 20 chamadas simultâneas (passam exatamente as permitidas); regra de 24h do CAR com 10 pedidos simultâneos (só 1 aceito, os 9 com a mesma próxima liberação); "concluída" só com protocolo do serviço; funções sem acesso pelo navegador |
 
 O banco de teste imita o que o Supabase já traz pronto (papéis `anon`, `authenticated` e `service_role` com as permissões padrão, `auth.users` e `storage.buckets`) e é apagado no fim. Nada toca o banco de produção. Para rodar no seu computador, com um PostgreSQL local:
@@ -91,15 +92,18 @@ chat mostra quem respondeu. A mensagem do usuário é tratada como dado (proteç
 
 ## Acesso para avaliação
 
-A tela de login tem botões de acesso rápido. As contas são de demonstração, com dados fictícios:
+As contas de demonstração usam dados fictícios. **Desde a Sprint 24.2, o login não tem acesso rápido** e nenhuma
+senha fica no código nem neste documento (achado A-01 da auditoria): a senha é definida na hora de criar as contas e
+entregue a quem for avaliar por um canal à parte. A produção atual (v1.18.0) ainda tem o acesso rápido até a
+publicação da Sprint 24 e a decisão da responsável sobre essas contas.
 
-| Perfil | E-mail | Senha | Vê |
-|---|---|---|---|
-| Usuário externo | `externo@example.com` | `Demo-STI-2026` | Assistente IA, Meus Chamados, Novo Chamado |
-| Usuário interno (servidor da SEMA) | `interno@example.com` | `Demo-STI-2026` | O mesmo do externo, e informa o RP do equipamento |
-| Equipe da STI | `sti@example.com` | `Demo-STI-2026` | Tudo: todos os chamados, Visão Geral e Configurações (Saúde do Sistema) |
+| Perfil | E-mail | Vê |
+|---|---|---|
+| Usuário externo | `externo@example.com` | Assistente IA, Meus Chamados, Novo Chamado |
+| Usuário interno (servidor da SEMA) | `interno@example.com` | O mesmo do externo, e informa o RP do equipamento |
+| Equipe da STI | `sti@example.com` | Tudo: todos os chamados, Visão Geral e Configurações (Saúde do Sistema). Exige o aplicativo autenticador (MFA) |
 
-O perfil fica em `app_metadata` (só o servidor altera), com os valores `externo`, `servidor` ou `sti`. O nome antigo `interno` (equipe de TI até a v1.0.0) continua valendo como `sti`. O `src/proxy.ts` exige login e bloqueia as rotas da STI para os demais; as APIs respondem 401/403. Recriar as contas: `node --env-file=.env.local scripts/criar-usuarios-demo.mjs`.
+O perfil fica em `app_metadata` (só o servidor altera), com os valores `externo`, `servidor` ou `sti`. O nome antigo `interno` (equipe de TI até a v1.0.0) continua valendo como `sti`. O `src/proxy.ts` exige login e bloqueia as rotas da STI para os demais; as APIs respondem 401/403. Criar ou atualizar as contas (a senha precisa ter 15 ou mais caracteres; não há senha padrão): `SENHA_DEMO=<senha> node --env-file=.env.local scripts/criar-usuarios-demo.mjs`.
 
 ## Perfis e permissões
 
@@ -137,7 +141,9 @@ O perfil fica em `app_metadata` (só o servidor altera), com os valores `externo
 | `/inteligencia` | Inteligência de Chamados (STI): perguntas em linguagem natural, filtros, 8 indicadores, gráficos interativos, problemas recorrentes e tabela detalhada |
 | `/categorias` | Categorias Técnicas (STI): classificação dos erros validada pela STI, teste da sugestão e sugestão em lote |
 | `/configuracoes` | Saúde do Sistema ao vivo (atualiza a cada 15s) + Plano de Entrega (STI) |
-| `/login` | Entrada com acesso rápido às contas de demonstração |
+| `/login` | Entrada com e-mail e senha |
+| `/mfa` | Segundo fator da STI: inscrição do aplicativo autenticador (QR code) e código de 6 dígitos |
+| `/conta` | Minha conta: troca de senha (todos os perfis) |
 
 ## App no celular (Sprint 22)
 
@@ -385,13 +391,37 @@ usada**: sobrecarga do Google, limite de uso, demora, formato). Regras na tabela
 ## Escala, desempenho e segurança (Sprint 21)
 
 - **Consulta de Chamados e Meus Chamados** em páginas de 50, com busca (número, assunto, solicitante e RP, sem acento)
-  e filtros feitos **no banco** (`GET /api/chamados/lista`; coluna `busca` calculada pelo banco). Antes, a lista trazia
+  e filtros feitos **no banco** (`/api/chamados/lista`, por POST desde a Sprint 24.2; coluna `busca` calculada pelo banco). Antes, a lista trazia
   só os 200 mais recentes e buscava entre eles.
 - **Visão Geral** e a lista de analistas leem o banco inteiro em páginas (antes: limite de 1.000 linhas por pedido).
 - **Teste com 5.000 chamados** em produção (temporário, `scripts/desempenho/`): resultados em `docs/revisao-seguranca.md`.
 - **Revisão de segurança:** relatório em `docs/revisao-seguranca.md`. Cabeçalhos de proteção do navegador (sem moldura
   de outro site, nosniff, referrer, permissões, HTTPS), cookie da sessão só no servidor (httpOnly, secure, lax) e limite
   de uso em todas as leituras sensíveis.
+
+## Segurança da aplicação (Sprint 24.2)
+
+Resultado da auditoria AppSec (Sprint 24.1, OWASP ASVS Nível 2) e do tratamento (24.2). Política completa:
+[`docs/SEGURANCA_APLICACAO.md`](docs/SEGURANCA_APLICACAO.md). Relatório:
+[`docs/sprint-24/appsec/RELATORIO_SPRINT_24_2.md`](docs/sprint-24/appsec/RELATORIO_SPRINT_24_2.md). Nenhum controle é
+infalível.
+
+- **MFA da STI:** aplicativo autenticador (TOTP do Supabase) obrigatório para o perfil STI. Sem o segundo fator, a STI
+  só vê `/mfa`, e as APIs respondem 403. O TOTP precisa estar ligado no projeto Supabase.
+- **Sessão:** termina 8 h depois do login ou depois de 1 h sem uso (`SESSAO_MAX_HORAS`, `SESSAO_INATIVIDADE_MIN`).
+  Cookie `__Host-sti-sessao` em produção, httpOnly, Secure e SameSite=Lax. "Sair" encerra todas as sessões da conta e
+  limpa os dados do app no navegador.
+- **Senha:** troca em "Minha conta", com a senha atual. Nova senha de 8 a 64 caracteres (recomendado 15), fora das
+  3.000 mais comuns e sem palavras do contexto (`src/lib/senha.ts`). Senha esquecida: a STI redefine depois de
+  confirmar a identidade.
+- **Proxy:** recusa pedido que altera dados vindo de outro site (403) e volta ao login só para endereços do próprio
+  site.
+- **Política de scripts (CSP)** em todas as páginas, e política própria (`sandbox`) para os prints.
+- **Eventos de segurança** (login, saída, MFA, troca de senha, acesso negado) na tabela `eventos_seguranca_app`, sem
+  senha, e-mail nem IP em claro, por 90 dias (migração `20261127120000_sprint24_2.sql`).
+- **`/api/health`:** o público vê só status, versão e hora; os detalhes ficam para a STI com MFA ou para o agendamento
+  (`CRON_SECRET`).
+- **Lista de chamados por POST** (`/api/chamados/lista`): a busca não vai mais no endereço.
 
 ## Perguntas em linguagem natural
 
@@ -522,7 +552,7 @@ src/types/       tipos compartilhados
 | 23 | Auditoria do RAG: testes de fluxo, homologação, produção controlada e arquitetura revisada | 1.18.0 | ✅ |
 | 24 | RAG funcional com AI Guardrails e AI Gateway (consistência, mascaramento, bloqueio emergencial, versões, eventos de segurança; política 1.2) | — | Implementação concluída no branch `sprint-24`; segue nas 24.1 a 24.5 |
 | 24.1 | Auditoria AppSec (OWASP ASVS Nível 2, API Security Top 10, Top 10 for LLM, NIST SSDF) | — | ✅ Feita em 27/11 no branch: 25 achados, 1 crítico e 1 alto ([relatório](docs/sprint-24/appsec/RELATORIO_APPSEC.md)) |
-| 24.2 | Tratamento das vulnerabilidades (críticas e altas antes da publicação) e verificações contínuas no GitHub ([DevSecOps](docs/DEVSECOPS.md)) | — | Planejada |
+| 24.2 | Tratamento das vulnerabilidades (críticas e altas antes da publicação) e verificações contínuas no GitHub ([DevSecOps](docs/DEVSECOPS.md)) | — | ✅ Feita em 27/11 no branch: crítico e médios corrigidos no código; produção depende de autorização ([relatório](docs/sprint-24/appsec/RELATORIO_SPRINT_24_2.md)) |
 | 24.3 | Ambiente segregado de homologação | — | Em andamento (banco de homologação criado em 27/11) |
 | 24.4 | Homologação técnica, funcional, de segurança e da IA ([`docs/sprint-24/homologacao/`](docs/sprint-24/homologacao/)) | — | Planejada |
 | 24.5 | Security Gate, aceite institucional e publicação autorizada | — | Planejada |

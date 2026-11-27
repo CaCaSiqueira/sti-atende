@@ -4,4 +4,3 @@
 
 Generating route types...
 ✓ Types generated successfully
-rc=0

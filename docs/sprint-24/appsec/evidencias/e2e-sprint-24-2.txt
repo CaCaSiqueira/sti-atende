@@ -1,6 +1,7 @@
 # E2E da Sprint 24.2 (27/11/2026): Playwright (Chromium) + app em modo NORMAL (next build/start) ligado a um Supabase LOCAL em Docker
 # (Auth, PostgREST, Storage e Postgres 17 locais; 15 migrações aplicadas, inclusive a 20261127120000_sprint24_2.sql; base sintética; 3 contas fictícias com senha gerada na hora).
 # Nada de produção nem de homologação. Roteiro: e2e-sprint-24-2.cjs.txt (fora do app). Execuções anteriores com falhas do próprio roteiro estão descritas no relatório.
+# Rodada final (27/11, depois da correção da lista): acrescentadas as checagens API4 (JSON malformado) e API5 (externo nas 19 rotas da STI, modo normal).
 
 OK    | A-01 | login sem acesso rápido nem conta de demonstração
 OK    | A-02 | retorno /\evil.example fica no próprio site | http://localhost:4810/assistente
@@ -8,13 +9,15 @@ OK    | A-09 | cookie da sessão com __Host-, httpOnly, Secure e SameSite=Lax | 
 OK    | A-04 | cookie da sessão vale no máximo 8 h | 8 h
 OK    | A-04 | cookie de atividade gravado só pelo servidor
 OK    | A-07 | CSP com default-src, script-src 'self', object-src 'none' e base-uri 'none'
-OK    | Base | externo abre chamado (mesma origem) | INC-0504
+OK    | Base | externo abre chamado (mesma origem) | INC-0506
 OK    | A-08 | print com CSP sandbox própria | default-src 'none'; sandbox; frame-ancestors 'none'
 OK    | A-08 | print com Content-Disposition de nome gerado
 OK    | A-19 | pedido de outra origem recusado (403)
 OK    | A-25 | lista de chamados por POST com a busca no corpo
 OK    | A-25 | GET com busca na URL não é mais aceito | 405
-OK    | API1 | externo mexendo no chamado de outra pessoa: 404 | INC-0505
+OK    | API4 | lista com JSON malformado: 400 | 400
+OK    | API5 | externo nas 19 rotas da STI (corpo vazio): todas 403
+OK    | API1 | externo mexendo no chamado de outra pessoa: 404 | INC-0507
 OK    | API1 | chamado inexistente/alheio responde 404
 OK    | A-05 | senha atual errada é recusada
 OK    | A-06 | senha comum e com palavra do contexto é recusada
@@ -34,6 +37,6 @@ OK    | A-11 | saúde com STI e segundo fator: detalhes
 OK    | A-03 | novo login da STI pede só o código (sem novo QR)
 OK    | A-03 | código do aplicativo libera a STI | http://localhost:4810/assistente
 OK    | A-07 | nenhuma violação de CSP no console nas telas visitadas
-OK    | A-10 | eventos de segurança gravados | acesso_negado=1, login_falha=1, login_sucesso=6, logout=2, mfa_falha=1, mfa_inscricao=1, mfa_verificado=1, senha_troca_falha=1, senha_trocada=1
+OK    | A-10 | eventos de segurança gravados | acesso_negado=3, login_falha=2, login_sucesso=12, logout=4, mfa_falha=2, mfa_inscricao=2, mfa_verificado=2, senha_troca_falha=2, senha_trocada=2
 OK    | A-10 | nenhuma senha, e-mail, consulta ou IP em claro nos eventos
-RESUMO: 34 OK, 0 FALHA
+RESUMO: 36 OK, 0 FALHA

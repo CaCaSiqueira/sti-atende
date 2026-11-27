@@ -4,8 +4,8 @@
 sprint**, não só no fim. Base: **NIST SSDF (SP 800-218 v1.1)**, com o **OWASP ASVS 5.0 Nível 2** como referência de
 requisitos, mais o OWASP API Security Top 10 e o OWASP Top 10 for LLM Applications.
 
-> **Situação:** prática combinada. As verificações automáticas novas no GitHub entram na Sprint 24.2, com autorização.
-> Até lá, valem as que já existem: testes, red teaming, tipos, lint e build. **Nenhum controle é infalível.**
+> **Situação:** em vigor. Desde a Sprint 24.2, o GitHub roda também a etapa "Segurança" a cada envio (primeira
+> execução verde em 27/11/2026). **Nenhum controle é infalível.**
 
 ## 1. Em toda sprint (Definition of Done de segurança)
 
@@ -25,11 +25,11 @@ requisitos, mais o OWASP API Security Top 10 e o OWASP Top 10 for LLM Applicatio
 | Testes, tipos, lint, build | Node, tsc, ESLint, Next | Qualquer falha | ✅ Já existe |
 | Red teaming da IA | `npm run test:seguranca` | Qualquer falha | ✅ Já existe |
 | Banco (migrações, RLS, revokes) | `npm run test:banco` | Qualquer falha | ✅ Já existe |
-| Segredos no código e no histórico | Gitleaks | Qualquer segredo | ⏳ Sprint 24.2 |
-| Bibliotecas de produção | `npm audit --omit=dev` e OSV-Scanner | Falha alta ou crítica | ⏳ Sprint 24.2 |
-| Análise do código | Semgrep CE (regras OWASP, TypeScript, React, Next.js) | Achado novo de severidade alta | ⏳ Sprint 24.2 |
-| SBOM | CycloneDX | Não barra: gera o arquivo da versão | ⏳ Sprint 24.2 |
-| Teste do app rodando | OWASP ZAP (básico), contra o app local | Alerta alto | ⏳ Sprint 24.2 (avaliar o tempo) |
+| Segredos no código e no histórico | Gitleaks 8.30.1 (`.gitleaks.toml` com os falsos positivos triados) | Qualquer segredo | ✅ Sprint 24.2 |
+| Bibliotecas de produção | `npm audit --omit=dev --audit-level=high` (o OSV-Scanner não alcança a base dele daqui) | Falha alta ou crítica | ✅ Sprint 24.2 |
+| Análise do código | Semgrep CE 1.187 com as regras públicas (TypeScript, JavaScript, segredos) | Achado de severidade alta | ✅ Sprint 24.2 |
+| SBOM | CycloneDX | Não barra: gera o arquivo (artefato `sbom-cyclonedx`) | ✅ Sprint 24.2 |
+| Teste do app rodando | OWASP ZAP e Wapiti, contra o app local | — | Manual a cada sprint de segurança (no GitHub, fica para avaliar o tempo de execução) |
 
 O repositório é privado: CodeQL e a busca de segredos do GitHub são pagas, por isso usamos Semgrep e Gitleaks. Os
 alertas do Dependabot são gratuitos e dependem de a responsável ligá-los.

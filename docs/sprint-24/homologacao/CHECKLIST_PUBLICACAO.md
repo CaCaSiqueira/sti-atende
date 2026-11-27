@@ -38,12 +38,20 @@ de autorização expressa da responsável. O plano detalhado, o rollback e a des
 - [ ] `IA_AMBIENTE` vazio ou `producao` na produção; **nunca** `homologacao`.
 - [ ] Chave de homologação **diferente** da de produção, num projeto sem faturamento.
 - [ ] Ambiente do Demoday preservado: dados fictícios intactos; remoção só com o plano pós-Demoday autorizado.
+- [ ] **Sprint 24.2, configuração da produção** (cada item com autorização):
+  - **A-01:** contas de demonstração da produção desativadas ou com senha nova (fora do GitHub). A senha antiga
+    continua pública no histórico do repositório;
+  - Supabase de produção: MFA por TOTP ligado, mínimo de senha 8 e cadastro aberto desligado;
+  - Vercel (produção): `CRON_SECRET` (32+ caracteres);
+  - comunicar: depois de publicar, **todos entram de novo** (o cookie mudou de nome), e a STI configura o MFA no
+    primeiro acesso.
 
 ## C. Banco
 
 - [ ] Backup conferido no painel do Supabase e cópia dos procedimentos e parâmetros fora do GitHub
       ([`../REVISAO_MIGRACAO.md`](../REVISAO_MIGRACAO.md) §3).
-- [ ] SQL da migração `20261126120000_sprint24.sql` apresentado e aprovado; aplicado **antes** do código.
+- [ ] SQL das migrações `20261126120000_sprint24.sql` e `20261127120000_sprint24_2.sql` apresentado e aprovado;
+      aplicado **antes** do código.
 - [ ] Conferidos depois da aplicação: tabelas, RLS, avisos de segurança, versões dos procedimentos, parâmetro do
       bloqueio e auditoria aceitando `chamada_ia`.
 - [ ] **Nunca** rodar `scripts/homologacao/base-sintetica.sql` na produção (o script tem trava, mas a regra vale

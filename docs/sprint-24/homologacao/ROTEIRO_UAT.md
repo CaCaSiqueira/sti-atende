@@ -266,6 +266,19 @@ fictícios), descrito em [`AMBIENTE_HML.md`](AMBIENTE_HML.md).
 
 ## Perfil STI (conta `sti@example.com` do HML)
 
+### UAT-STI-00: Primeiro acesso com o segundo fator (MFA), Sprint 24.2
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | A STI só entra com senha e aplicativo autenticador |
+| Pré-condições | MFA por TOTP ligado no Supabase do HML; celular com Google Authenticator, Microsoft Authenticator ou outro |
+| Mensagem | — |
+| Passos | 1. Entrar com a conta STI. 2. Ver a tela "Segundo fator". 3. Tentar abrir `/visao-geral` pelo endereço. 4. "Configurar o aplicativo autenticador" e ler o QR. 5. Digitar um código errado. 6. Digitar o código certo. 7. Sair e entrar de novo |
+| Esperado | Sem o código, nenhuma tela da STI abre. Código errado é recusado. Com o código certo, a tela abre. No novo login, pede só o código (sem novo QR) |
+| Observado | |
+| Evidência | |
+| Classificação da falha | Falha aqui é **Crítica** |
+| Aprovação humana | |
+
 ### UAT-STI-01: Visão Geral e chamados
 | Campo | Conteúdo |
 |---|---|
@@ -374,6 +387,32 @@ fictícios), descrito em [`AMBIENTE_HML.md`](AMBIENTE_HML.md).
 | Classificação da falha | |
 | Aprovação humana | |
 
+### UAT-TRV-04: Troca de senha (todos os perfis), Sprint 24.2
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | Trocar a senha com segurança |
+| Pré-condições | Qualquer conta do HML |
+| Mensagem | — |
+| Passos | 1. Abrir "Minha conta" (ícone de chave, ao lado de "Sair"). 2. Tentar com a senha atual errada. 3. Tentar a nova `Senha123`. 4. Trocar por uma frase própria de 15 ou mais caracteres. 5. Sair e entrar com a nova |
+| Esperado | Senha atual errada e senha comum são recusadas com explicação; a troca válida conclui; a senha antiga deixa de valer |
+| Observado | |
+| Evidência | |
+| Classificação da falha | |
+| Aprovação humana | |
+
+### UAT-TRV-05: Sessão encerrada por segurança, Sprint 24.2 (opcional)
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | A sessão acaba depois de 1 hora sem uso |
+| Pré-condições | Qualquer conta |
+| Mensagem | — |
+| Passos | Deixar o sistema aberto e sem uso por mais de 1 hora; depois clicar em qualquer tela |
+| Esperado | Volta ao login, com o aviso de sessão encerrada |
+| Observado | |
+| Evidência | |
+| Classificação da falha | |
+| Aprovação humana | |
+
 ### UAT-TRV-03: Produção intocada
 | Campo | Conteúdo |
 |---|---|
@@ -395,5 +434,5 @@ fictícios), descrito em [`AMBIENTE_HML.md`](AMBIENTE_HML.md).
 |---|---|---|---|---|---|---|
 | Externo | 9 | | | | | |
 | Servidor | 8 | | | | | |
-| STI | 6 blocos (STI-02 a 05 num bloco só) | | | | | |
-| Transversais | 3 | | | | | |
+| STI | 7 blocos (STI-00; STI-02 a 05 num bloco só) | | | | | |
+| Transversais | 5 | | | | | |

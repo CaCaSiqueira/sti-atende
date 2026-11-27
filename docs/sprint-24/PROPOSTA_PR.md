@@ -34,7 +34,8 @@
 
 1. **Backup:** conferir o backup no painel do Supabase e guardar, fora do GitHub, a cópia dos 3 procedimentos e dos
    parâmetros (`REVISAO_MIGRACAO.md` §3).
-2. **Migração:** ok do SQL e aplicação (`apply_migration`). Conferir:
+2. **Migrações** (`20261126120000_sprint24.sql` e, em seguida, `20261127120000_sprint24_2.sql`): ok do SQL e
+   aplicação (`apply_migration`). Conferir:
    - tabelas, RLS e avisos de segurança;
    - os 3 procedimentos em versão 2;
    - o parâmetro do bloqueio;
@@ -44,7 +45,9 @@
    - `IA_AMBIENTE` vazio ou `producao`;
    - `GEMINI_API_KEY`: na política 1.2, produção não chama o Gemini para nenhuma conta. **Recomendado tirar a chave da
      produção** (menos superfície); a decisão é dela;
-   - **não** definir `IA_PROVEDOR`, `OLLAMA_*` nem `IA_OLLAMA_PRODUCAO_AUTORIZADO`.
+   - **não** definir `IA_PROVEDOR`, `OLLAMA_*` nem `IA_OLLAMA_PRODUCAO_AUTORIZADO`;
+   - Sprint 24.2: `CRON_SECRET` (32+ caracteres); no Supabase, ligar o MFA por TOTP, mínimo de senha 8 e cadastro
+     aberto desligado. Decidir as contas de demonstração (A-01).
 4. **Merge do PR.** A Vercel publica.
 5. **Conferência em produção, sem abrir chamados:**
    - `/api/health` com a versão nova;

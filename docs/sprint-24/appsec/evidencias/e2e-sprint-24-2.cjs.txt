@@ -78,6 +78,13 @@ async function entrar(page, email, senha, voltar) {
   ok("A-25", "lista de chamados por POST com a busca no corpo", lista.status() === 200 && (await lista.json()).chamados.length >= 1);
   const listaGet = await page.request.get(`${BASE}/api/chamados/lista?busca=SIMLAM`);
   ok("A-25", "GET com busca na URL não é mais aceito", listaGet.status() === 405, String(listaGet.status()));
+  const malformado = await page.request.post(`${BASE}/api/chamados/lista`, { headers: { Origin: BASE, "Content-Type": "application/json" }, data: "{busca" });
+  ok("API4", "lista com JSON malformado: 400", malformado.status() === 400, String(malformado.status()));
+  // API5: externo nas rotas da STI, com corpo vazio (no modo demonstração davam 400; no modo normal o proxy barra antes)
+  const rotasSti = [["post", "/api/catalogo"], ["put", "/api/catalogo/simlam"], ["post", "/api/catalogo/testar"], ["post", "/api/conhecimento"], ["put", "/api/conhecimento/x"], ["post", "/api/conhecimento/testar"], ["post", "/api/categorias"], ["put", "/api/categorias/x"], ["post", "/api/categorias/testar"], ["post", "/api/categorias/sugerir"], ["post", "/api/inteligencia/consulta"], ["post", "/api/inteligencia/pergunta"], ["post", "/api/inteligencia/agente"], ["get", "/api/inteligencia/opcoes"], ["get", "/api/orquestracao"], ["post", "/api/orquestracao/simular"], ["get", "/api/ia/seguranca"], ["post", "/api/ia/seguranca"], ["put", `/api/chamados/${protocolo}/categoria`]];
+  const fora = [];
+  for (const [m, r] of rotasSti) { const x = await page.request[m](`${BASE}${r}`, { headers: { Origin: BASE } }); if (x.status() !== 403) fora.push(`${m.toUpperCase()} ${r}=${x.status()}`); }
+  ok("API5", `externo nas ${rotasSti.length} rotas da STI (corpo vazio): todas 403`, fora.length === 0, fora.join(", "));
 
   // acesso negado: chamado aberto por OUTRA pessoa (servidor), tentado pelo externo
   const ctxInterno = await b.newContext();
