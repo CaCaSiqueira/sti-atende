@@ -9,11 +9,14 @@ delete from public.auditoria_atendimento where evento = 'chamada_ia';
 alter table public.auditoria_atendimento add constraint auditoria_atendimento_evento_check
   check (evento in ('classificacao', 'decisao', 'acao_executada', 'acao_recusada', 'falha'));
 
+drop trigger if exists parametros_auditoria_ia on public.parametros;
+drop function if exists public.auditar_parametros_ia();
 drop function if exists public.reter_eventos_seguranca(bigint[], text, uuid, boolean);
 drop function if exists public.limpar_registros_ia(timestamptz);
 delete from public.parametros where chave in ('retencao_eventos_ia', 'retencao_rastros_rag', 'ia_bloqueio_emergencial');
 
 drop table if exists public.auditoria_consultas_ia;
+drop function if exists public.impedir_alteracao_auditoria();
 drop table if exists public.rag_rastros_diario;
 drop table if exists public.eventos_seguranca_ia_diario;
 drop table if exists public.eventos_seguranca_ia;

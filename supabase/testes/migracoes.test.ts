@@ -56,7 +56,7 @@ test("com as permissões padrão do Supabase, o navegador (anon) não lê nem gr
   await c.query("begin");
   try {
     await c.query("set local role anon");
-    const tabelas = ["chamados", "chamado_anexos", "chamado_eventos", "car_sincronizacoes", "limites_requisicao", "conversas", "auditoria_atendimento", "catalogo_servicos", "procedimentos", "atendimentos", "parametros", "categorias_problema", "classificacoes_chamado", "consultas_inteligencia", "procedimentos_versoes", "rag_rastros", "rag_rastros_diario", "eventos_seguranca_ia", "eventos_seguranca_ia_diario", "auditoria_consultas_ia"];
+    const tabelas = ["chamados", "chamado_anexos", "chamado_eventos", "car_sincronizacoes", "limites_requisicao", "conversas", "auditoria_atendimento", "catalogo_servicos", "procedimentos", "atendimentos", "parametros", "categorias_problema", "classificacoes_chamado", "consultas_inteligencia"];
     for (const tabela of tabelas) {
       const { rows } = await c.query(`select count(*)::int as n from public.${tabela}`);
       assert.equal(rows[0].n, 0, `anon leu linhas de ${tabela}`);

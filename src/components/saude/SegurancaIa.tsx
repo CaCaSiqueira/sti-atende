@@ -93,7 +93,7 @@ export function SegurancaIa() {
                 value={motivo}
                 onChange={(e) => setMotivo(e.target.value)}
                 maxLength={200}
-                placeholder="Motivo (ex.: incidente em análise)"
+                placeholder="Motivo, sem dados pessoais (ex.: incidente em análise)"
                 className="min-w-0 flex-1 rounded border border-gray-300 px-3 py-2"
               />
               <button

@@ -7,6 +7,10 @@
 -- 3) Auditoria das consultas e mudanças administrativas; bloqueio emergencial da IA; contexto dos dados (real ou
 --    demonstração) nos atendimentos e chamados; evento chamada_ia na auditoria do atendimento.
 -- Padrão do projeto: RLS ligado e SEM políticas; funções sem acesso pelo navegador.
+-- Revisão técnica (27/11/2026): funções com search_path vazio e nomes qualificados; só a retenção excepcional é
+-- SECURITY DEFINER (precisa ler o perfil em auth.users); limpeza atômica e com trava (sem dupla contagem); chave dos
+-- agregados igual às dimensões agrupadas; responsável obrigatório e identidade preservada nos registros de auditoria;
+-- mudanças de parâmetros da IA auditadas pelo próprio banco; auditoria administrativa sem alteração nem exclusão.
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 1) Base de conhecimento
@@ -38,7 +42,8 @@ create table public.procedimentos_versoes (
   classificacao_dado      text not null,
   envio_externo_permitido boolean not null,
   registrado_em           timestamptz not null default now(),
-  registrado_por          uuid references auth.users (id) on delete set null,
+  -- Sem chave estrangeira de propósito: a identidade de quem alterou fica no histórico mesmo se a conta sair.
+  registrado_por          uuid,
   primary key (procedimento_id, versao)
 );
 
@@ -47,7 +52,7 @@ alter table public.procedimentos_versoes enable row level security;
 -- A versão é do banco: o aplicativo não consegue escolher nem voltar o número.
 create function public.versionar_procedimento() returns trigger
 language plpgsql
-set search_path = public
+set search_path = ''
 as $$
 begin
   if tg_op = 'INSERT' then
@@ -67,8 +72,7 @@ $$;
 
 create function public.registrar_versao_procedimento() returns trigger
 language plpgsql
-security definer
-set search_path = public
+set search_path = ''
 as $$
 begin
   if tg_op = 'INSERT' or new.versao <> old.versao then
@@ -176,9 +180,12 @@ create table public.eventos_seguranca_ia (
   -- Evidência de incidente de segurança: fica fora da limpeza, com motivo e autorização registrados.
   retencao_excepcional    boolean not null default false,
   retencao_motivo         text check (char_length(retencao_motivo) <= 300),
-  retencao_autorizada_por uuid references auth.users (id) on delete set null,
+  -- Sem chave estrangeira de propósito: quem autorizou continua identificado mesmo se a conta sair.
+  retencao_autorizada_por uuid,
   retencao_autorizada_em  timestamptz,
-  constraint eventos_retencao_com_motivo check (not retencao_excepcional or (retencao_motivo is not null and retencao_autorizada_em is not null))
+  constraint eventos_retencao_com_motivo check (
+    not retencao_excepcional or (retencao_motivo is not null and retencao_autorizada_em is not null and retencao_autorizada_por is not null)
+  )
 );
 
 create index eventos_seguranca_criado_idx on public.eventos_seguranca_ia (criado_em desc);
@@ -198,7 +205,8 @@ create table public.eventos_seguranca_ia_diario (
   provedor        text not null default '',
   versao_politica text not null,
   total           integer not null check (total >= 0),
-  primary key (dia, regra, resultado, contexto_dados, provedor, versao_politica)
+  -- A chave tem TODAS as dimensões agrupadas na limpeza: um grupo vira uma linha só, sem conflito entre grupos.
+  primary key (dia, camada, regra, acao, resultado, severidade, contexto_dados, provedor, versao_politica)
 );
 
 alter table public.eventos_seguranca_ia_diario enable row level security;
@@ -220,9 +228,10 @@ alter table public.rag_rastros_diario enable row level security;
 create table public.auditoria_consultas_ia (
   id         bigint generated always as identity primary key,
   criado_em  timestamptz not null default now(),
-  usuario_id uuid references auth.users (id) on delete set null,
-  recurso    text not null check (recurso in ('eventos_seguranca', 'rastros_rag', 'bloqueio_ia', 'retencao_excepcional', 'limpeza')),
-  acao       text not null check (acao in ('consultar', 'ligar', 'desligar', 'reter', 'liberar', 'limpar')),
+  -- Sem chave estrangeira de propósito: o responsável continua identificado mesmo se a conta sair.
+  usuario_id uuid,
+  recurso    text not null check (recurso in ('eventos_seguranca', 'rastros_rag', 'bloqueio_ia', 'retencao_excepcional', 'limpeza', 'parametros')),
+  acao       text not null check (acao in ('consultar', 'ligar', 'desligar', 'reter', 'liberar', 'limpar', 'alterar')),
   -- Filtros e contagens; sem dados pessoais.
   detalhe    jsonb not null default '{}'::jsonb
 );
@@ -230,6 +239,19 @@ create table public.auditoria_consultas_ia (
 create index auditoria_consultas_ia_criado_idx on public.auditoria_consultas_ia (criado_em desc);
 
 alter table public.auditoria_consultas_ia enable row level security;
+
+-- A auditoria administrativa só recebe registros novos: não pode ser alterada nem apagada (nem pelo servidor).
+create function public.impedir_alteracao_auditoria() returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  raise exception 'A auditoria administrativa da IA não pode ser alterada nem apagada.';
+end;
+$$;
+
+create trigger auditoria_consultas_ia_somente_insercao before update or delete on public.auditoria_consultas_ia
+  for each row execute function public.impedir_alteracao_auditoria();
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 6) Parâmetros: retenção (configurável) e bloqueio emergencial da IA (desligado)
@@ -248,8 +270,7 @@ on conflict (chave) do nothing;
 -- ---------------------------------------------------------------------------------------------------------------
 create function public.limpar_registros_ia(p_agora timestamptz default now()) returns jsonb
 language plpgsql
-security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   d_eventos integer;
@@ -257,49 +278,73 @@ declare
   n_eventos integer;
   n_rastros integer;
 begin
+  -- Uma limpeza por vez: outra execução simultânea sai sem fazer nada (evita trabalho dobrado).
+  if not pg_catalog.pg_try_advisory_xact_lock(pg_catalog.hashtext('sti_atende.limpar_registros_ia')) then
+    return jsonb_build_object('executada', false, 'motivo', 'outra_limpeza_em_andamento');
+  end if;
+
   select greatest(1, coalesce((valor->>'dias')::int, 90)) into d_eventos from public.parametros where chave = 'retencao_eventos_ia';
   select greatest(1, coalesce((valor->>'dias')::int, 90)) into d_rastros from public.parametros where chave = 'retencao_rastros_rag';
   d_eventos := coalesce(d_eventos, 90);
   d_rastros := coalesce(d_rastros, 90);
 
-  insert into public.eventos_seguranca_ia_diario (dia, camada, regra, acao, resultado, severidade, contexto_dados, provedor, versao_politica, total)
-  select (criado_em at time zone 'America/Cuiaba')::date, camada, regra, acao, resultado, severidade, contexto_dados, coalesce(provedor, ''), versao_politica, count(*)
-    from public.eventos_seguranca_ia
-   where criado_em < p_agora - make_interval(days => d_eventos) and not retencao_excepcional
-   group by 1, 2, 3, 4, 5, 6, 7, 8, 9
-  on conflict (dia, regra, resultado, contexto_dados, provedor, versao_politica)
-  do update set total = public.eventos_seguranca_ia_diario.total + excluded.total;
+  -- Agrega exatamente o que foi apagado, no mesmo comando: um registro só conta uma vez, mesmo com execuções
+  -- simultâneas (o segundo DELETE não devolve o que o primeiro já apagou).
+  with apagados as (
+    delete from public.eventos_seguranca_ia
+     where criado_em < p_agora - make_interval(days => d_eventos) and not retencao_excepcional
+    returning criado_em, camada, regra, acao, resultado, severidade, contexto_dados, provedor, versao_politica
+  ), grupos as (
+    select (criado_em at time zone 'America/Cuiaba')::date as dia, camada, regra, acao, resultado, severidade, contexto_dados,
+           coalesce(provedor, '') as provedor, versao_politica, count(*)::int as total
+      from apagados
+     group by 1, 2, 3, 4, 5, 6, 7, 8, 9
+  ), gravados as (
+    insert into public.eventos_seguranca_ia_diario (dia, camada, regra, acao, resultado, severidade, contexto_dados, provedor, versao_politica, total)
+    select dia, camada, regra, acao, resultado, severidade, contexto_dados, provedor, versao_politica, total from grupos
+    on conflict (dia, camada, regra, acao, resultado, severidade, contexto_dados, provedor, versao_politica)
+    do update set total = public.eventos_seguranca_ia_diario.total + excluded.total
+    returning 1
+  )
+  select coalesce(sum(total), 0)::int into n_eventos from grupos;
 
-  delete from public.eventos_seguranca_ia
-   where criado_em < p_agora - make_interval(days => d_eventos) and not retencao_excepcional;
-  get diagnostics n_eventos = row_count;
-
-  insert into public.rag_rastros_diario (dia, tipo_resposta, contexto_dados, provedor, total)
-  select (criado_em at time zone 'America/Cuiaba')::date, tipo_resposta, contexto_dados, coalesce(provedor, ''), count(*)
-    from public.rag_rastros
-   where criado_em < p_agora - make_interval(days => d_rastros)
-   group by 1, 2, 3, 4
-  on conflict (dia, tipo_resposta, contexto_dados, provedor)
-  do update set total = public.rag_rastros_diario.total + excluded.total;
-
-  delete from public.rag_rastros where criado_em < p_agora - make_interval(days => d_rastros);
-  get diagnostics n_rastros = row_count;
+  with apagados as (
+    delete from public.rag_rastros where criado_em < p_agora - make_interval(days => d_rastros)
+    returning criado_em, tipo_resposta, contexto_dados, provedor
+  ), grupos as (
+    select (criado_em at time zone 'America/Cuiaba')::date as dia, tipo_resposta, contexto_dados, coalesce(provedor, '') as provedor, count(*)::int as total
+      from apagados
+     group by 1, 2, 3, 4
+  ), gravados as (
+    insert into public.rag_rastros_diario (dia, tipo_resposta, contexto_dados, provedor, total)
+    select dia, tipo_resposta, contexto_dados, provedor, total from grupos
+    on conflict (dia, tipo_resposta, contexto_dados, provedor)
+    do update set total = public.rag_rastros_diario.total + excluded.total
+    returning 1
+  )
+  select coalesce(sum(total), 0)::int into n_rastros from grupos;
 
   insert into public.auditoria_consultas_ia (usuario_id, recurso, acao, detalhe)
   values (null, 'limpeza', 'limpar', jsonb_build_object('eventos_apagados', n_eventos, 'rastros_apagados', n_rastros, 'dias_eventos', d_eventos, 'dias_rastros', d_rastros));
 
-  return jsonb_build_object('eventos_apagados', n_eventos, 'rastros_apagados', n_rastros, 'dias_eventos', d_eventos, 'dias_rastros', d_rastros);
+  return jsonb_build_object('executada', true, 'eventos_apagados', n_eventos, 'rastros_apagados', n_rastros, 'dias_eventos', d_eventos, 'dias_rastros', d_rastros);
 end;
 $$;
 
+-- SECURITY DEFINER só aqui: precisa conferir em auth.users que quem autoriza é da STI.
 create function public.reter_eventos_seguranca(p_ids bigint[], p_motivo text, p_usuario uuid, p_reter boolean default true) returns integer
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   n integer;
 begin
+  if p_usuario is null or not exists (
+    select 1 from auth.users u where u.id = p_usuario and coalesce(u.raw_app_meta_data->>'perfil', '') in ('sti', 'interno')
+  ) then
+    raise exception 'A retenção excepcional só pode ser autorizada por uma pessoa identificada da equipe da STI.';
+  end if;
   if p_reter and (p_motivo is null or char_length(trim(p_motivo)) < 10) then
     raise exception 'Informe o motivo da retenção excepcional (incidente de segurança), com pelo menos 10 letras.';
   end if;
@@ -311,13 +356,47 @@ begin
    where id = any (p_ids);
   get diagnostics n = row_count;
   insert into public.auditoria_consultas_ia (usuario_id, recurso, acao, detalhe)
-  values (p_usuario, 'retencao_excepcional', case when p_reter then 'reter' else 'liberar' end, jsonb_build_object('eventos', n));
+  values (p_usuario, 'retencao_excepcional', case when p_reter then 'reter' else 'liberar' end,
+          jsonb_build_object('eventos', n, 'ids', to_jsonb(p_ids), 'motivo', case when p_reter then left(trim(p_motivo), 300) end));
   return n;
 end;
 $$;
 
+-- Mudanças nos parâmetros da IA (bloqueio emergencial e retenção) ficam auditadas pelo próprio banco, venham da tela da
+-- STI ou de um comando direto. Ligar o bloqueio exige motivo; o responsável é quem gravou (atualizado_por).
+create function public.auditar_parametros_ia() returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.chave = 'ia_bloqueio_emergencial' then
+    if coalesce((new.valor->>'ativo')::boolean, false) and coalesce(trim(new.valor->>'motivo'), '') = '' then
+      raise exception 'Informe o motivo para ligar o bloqueio emergencial da IA.';
+    end if;
+    insert into public.auditoria_consultas_ia (usuario_id, recurso, acao, detalhe)
+    values (new.atualizado_por, 'bloqueio_ia', case when coalesce((new.valor->>'ativo')::boolean, false) then 'ligar' else 'desligar' end,
+            jsonb_build_object('motivo', left(new.valor->>'motivo', 200)));
+  elsif new.chave in ('retencao_eventos_ia', 'retencao_rastros_rag') then
+    insert into public.auditoria_consultas_ia (usuario_id, recurso, acao, detalhe)
+    values (new.atualizado_por, 'parametros', 'alterar',
+            jsonb_build_object('chave', new.chave, 'de', case when tg_op = 'UPDATE' then old.valor end, 'para', new.valor));
+  end if;
+  return new;
+end;
+$$;
+
+create trigger parametros_auditoria_ia after insert or update on public.parametros
+  for each row when (new.chave in ('ia_bloqueio_emergencial', 'retencao_eventos_ia', 'retencao_rastros_rag'))
+  execute function public.auditar_parametros_ia();
+
 revoke all on function public.limpar_registros_ia(timestamptz) from public, anon, authenticated;
 revoke all on function public.reter_eventos_seguranca(bigint[], text, uuid, boolean) from public, anon, authenticated;
+revoke all on function public.auditar_parametros_ia() from public, anon, authenticated;
+revoke all on function public.impedir_alteracao_auditoria() from public, anon, authenticated;
+
+-- Defesa em profundidade: além do RLS sem políticas, o navegador não tem nenhum privilégio nas tabelas novas.
+revoke all on public.procedimentos_versoes, public.rag_rastros, public.eventos_seguranca_ia, public.eventos_seguranca_ia_diario,
+              public.rag_rastros_diario, public.auditoria_consultas_ia from anon, authenticated;
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 8) Auditoria do atendimento: registro de cada chamada de IA (sem texto)

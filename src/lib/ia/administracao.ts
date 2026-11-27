@@ -10,8 +10,8 @@ import { rastrosEmMemoria } from "./rastros";
  * TODA consulta e mudança fica em auditoria_consultas_ia (quem, o quê, filtros e contagens; sem dados pessoais).
  */
 
-export type RecursoAdmin = "eventos_seguranca" | "rastros_rag" | "bloqueio_ia" | "retencao_excepcional" | "limpeza";
-export type AcaoAdmin = "consultar" | "ligar" | "desligar" | "reter" | "liberar" | "limpar";
+export type RecursoAdmin = "eventos_seguranca" | "rastros_rag" | "bloqueio_ia" | "retencao_excepcional" | "limpeza" | "parametros";
+export type AcaoAdmin = "consultar" | "ligar" | "desligar" | "reter" | "liberar" | "limpar" | "alterar";
 
 interface RegistroAdmin {
   usuarioId: string | null;
@@ -120,15 +120,19 @@ export async function resumoSeguranca(dias: number, usuarioId: string | null): P
   return { dias, total: eventos.length, porCamada: contar((e) => e.camada), porRegra: contar((e) => e.regra), recentes: eventos.slice(0, 30), bloqueio: await estadoBloqueio(), limite };
 }
 
-/** Liga ou desliga o bloqueio emergencial. Só por pessoa autenticada da STI; auditado. */
+/**
+ * Liga ou desliga o bloqueio emergencial. Só por pessoa autenticada da STI. No banco, quem registra a auditoria
+ * (responsável e motivo) é o próprio banco, por gatilho em `parametros`, valendo também para comando direto.
+ */
 export async function mudarBloqueio(ativo: boolean, motivo: string | null, usuarioId: string | null): Promise<EstadoBloqueio> {
   const estado = await definirBloqueio(ativo, motivo, usuarioId);
-  await registrarConsultaAdmin(usuarioId, "bloqueio_ia", ativo ? "ligar" : "desligar", { motivo_informado: Boolean(motivo) });
+  if (!obterSupabase()) await registrarConsultaAdmin(usuarioId, "bloqueio_ia", ativo ? "ligar" : "desligar", { motivo: motivo?.slice(0, 200) ?? null });
   return estado;
 }
 
 /** Retenção excepcional (evidência de incidente) ou liberação. O banco exige o motivo e registra quem autorizou. */
 export async function reterEventos(ids: number[], motivo: string, usuarioId: string | null, reter: boolean): Promise<number> {
+  if (!usuarioId) throw new Error("A retenção excepcional exige uma pessoa identificada da STI.");
   const db = obterSupabase();
   if (!db) {
     await registrarConsultaAdmin(usuarioId, "retencao_excepcional", reter ? "reter" : "liberar", { eventos: ids.length });
@@ -152,7 +156,7 @@ export async function limparRegistrosIa(): Promise<Record<string, unknown>> {
     const ra = rastrosEmMemoria().filter((r) => r.em >= limite);
     eventosEmMemoria().splice(0, eventosEmMemoria().length, ...ev);
     rastrosEmMemoria().splice(0, rastrosEmMemoria().length, ...ra);
-    return { eventos_apagados: antes.e - ev.length, rastros_apagados: antes.r - ra.length, dias_eventos: 90, dias_rastros: 90 };
+    return { executada: true, eventos_apagados: antes.e - ev.length, rastros_apagados: antes.r - ra.length, dias_eventos: 90, dias_rastros: 90 };
   }
   const { data, error } = await db.rpc("limpar_registros_ia");
   if (error) throw new Error(`Falha na limpeza dos registros da IA: ${error.message}`);
