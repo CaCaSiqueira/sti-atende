@@ -11,6 +11,11 @@ Histórico:
   [registro](../decisoes/REGISTRO_DE_DECISOES.md)): bloqueio emergencial da IA, bloqueio quando um controle falha,
   retenção com agregados e retenção excepcional, auditoria das consultas, contas de demonstração por identificador e
   critérios de aceite adicionais. **Implementação autorizada** no branch `sprint-24`.
+- **26 e 27/11/2026, v4:** continuidade e homologação final.
+  - Política 1.1 (conservadora única) e tratamento dos riscos residuais.
+  - Revisão da migração e validação do bloqueio emergencial.
+  - Matriz de riscos, avaliação da skill e PR em rascunho depois do Demoday.
+  - **Homologação com modelo real pendente** (chave de teste).
 
 **Situação em 26/11/2026:**
 - implementada no branch `sprint-24`, com testes de simulação e integração e homologação no navegador (modo

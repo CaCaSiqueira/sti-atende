@@ -400,3 +400,74 @@ fica na Vercel e não deve ser copiada.
   - host `generativelanguage.googleapis.com`;
   - cabeçalho `x-goog-api-key`.
   - O formulário automático não aceita esse cabeçalho. A chave nunca fica no código, no GitHub nem nas evidências.
+
+---
+
+## Etapa 10: revisão técnica da migração (27/11/2026)
+
+**Impacto:** mudou só o arquivo da migração, ainda não aplicada em lugar nenhum além do banco local. O comportamento
+do app não muda. A tela de bloqueio passa a pedir o motivo "sem dados pessoais".
+
+**Evidências (integração, Postgres local):**
+- `npm run test:banco`: **58 de 58**. Casos novos:
+  - 3 limpezas simultâneas sobre 40 eventos, com o agregado igual a 40;
+  - grupos que só diferem na camada, sem colisão;
+  - retenção excepcional recusada sem responsável e para perfil externo;
+  - ligar o bloqueio sem motivo é recusado; ligar e desligar ficam auditados com responsável e motivo;
+  - a auditoria não aceita alteração nem exclusão;
+  - 5 versões gravadas em paralelo, numeradas de 2 a 6;
+  - o navegador recebe "permission denied" nas 6 tabelas novas.
+- Reversão revalidada.
+- **Diagnóstico só de leitura em produção** (2 consultas `select`, sem dados pessoais):
+  - os 3 procedimentos de demonstração são os únicos da produção;
+  - o nome da regra da auditoria bate com a migração;
+  - nenhuma estrutura nova existe ainda;
+  - 300 atendimentos e 217 chamados.
+- Detalhes: [`REVISAO_MIGRACAO.md`](REVISAO_MIGRACAO.md).
+
+---
+
+## Etapa 11: validação do bloqueio emergencial (27/11/2026)
+
+**Impacto:**
+- A janela entre instâncias cai de 15 para **3 s**.
+- A resposta que chega depois do bloqueio é descartada.
+- Parâmetro ausente conta como bloqueado.
+- **Na Vercel sem `IA_AMBIENTE`, tudo é produção**, prévias inclusive. Isso responde a um achado do dia: a Vercel
+  cria uma prévia a cada envio do branch.
+
+**Evidências:**
+- **Simulação** (`testes/rag/bloqueio.test.ts`):
+  - as 4 tarefas de IA bloqueadas (classificação, "Entendi assim", pergunta da STI, resposta fundamentada), com o
+    atendimento seguindo;
+  - 20 conversas simultâneas, nenhuma chamada;
+  - chamada em andamento quando o bloqueio é ligado: a resposta é descartada e o setor vem das regras;
+  - leitura com erro, parâmetro ausente ou valor estranho contam como bloqueado.
+- **Integração** (`testes/rag/bloqueio-falha-banco.test.ts`): o banco apontando para uma porta fechada leva ao
+  bloqueio por falha de leitura, com nenhuma chamada.
+- **Permissões:**
+  - a rota é só da STI (teste de rotas);
+  - a gravação exige pessoa autenticada;
+  - o banco audita responsável e motivo (etapa 10).
+- `npm run test:rag`: **70 aprovados e 4 `todo`**.
+- **Não testado:** várias instâncias reais da Vercel ao mesmo tempo. A janela de 3 s vem do cache, testado por
+  unidade.
+
+---
+
+## Etapa 12: matriz de riscos, avaliação da skill e preparação do PR (27/11/2026)
+
+**Impacto:** só documentação. Nenhum código de produção, banco ou configuração.
+
+**Evidências:**
+- **Matriz de riscos:** [`../MATRIZ_RISCOS_IA.md`](../MATRIZ_RISCOS_IA.md). São 21 riscos, cada um com referência
+  (NIST AI RMF, ISO/IEC 42001, ISO/IEC 23894, OWASP LLM e LGPD), controles, testes, evidências, responsável, situação
+  e risco residual. **Sem declarar conformidade.**
+- **Skill `/atualizar-contexto`**
+  ([`evidencias/skills/avaliacao-atualizar-contexto.md`](evidencias/skills/avaliacao-atualizar-contexto.md)):
+  - 2 casos numa cópia descartável do repositório, sem custo adicional de IA: 8 de 8 critérios;
+  - dos 7 critérios pedidos pela responsável, 6 aprovados e 1 (roadmap) não exercitado nos casos;
+  - a skill foi usada de verdade nesta atualização da memória, inclusive no Plano de Entrega.
+- **Proposta de PR:** [`PROPOSTA_PR.md`](PROPOSTA_PR.md), com plano de publicação, checklist de segurança, rollback,
+  pendências e configurações. A abertura em rascunho fica para depois do Demoday.
+- **Busca de chaves no repositório:** nenhuma encontrada. `.env.local` continua ignorado pelo Git.

@@ -57,6 +57,17 @@ conservadora é o comportamento padrão: em produção, conta real não usa o Ge
 - As perguntas da Inteligência enviam apelidos no lugar dos nomes dos analistas.
 - Os rótulos da tela não citam mais o provedor ("Respondido com apoio da IA").
 - Regras dos indicadores na versão "4 (Sprint 24)": contas de demonstração ficam fora dos operacionais.
+- **Revisão da migração (27/11):**
+  - funções com `search_path` vazio; só a retenção excepcional é `SECURITY DEFINER`;
+  - limpeza atômica e com trava, e chave dos agregados com todas as dimensões;
+  - retenção excepcional só por pessoa da STI;
+  - auditoria de parâmetros por gatilho; auditoria administrativa só aceita inserção;
+  - `revoke` explícito das tabelas novas.
+- **Bloqueio emergencial:**
+  - janela de até 3 s entre instâncias (antes 15 s);
+  - a resposta do modelo é descartada se o bloqueio for ligado durante a chamada;
+  - parâmetro ausente conta como bloqueado.
+- **Prévias da Vercel** sem `IA_AMBIENTE` são tratadas como produção pela política.
 - `scripts/apresentacao/remover.sql` apaga também o histórico dos procedimentos de exemplo.
 
 ## [1.18.0] - 2026-11-25

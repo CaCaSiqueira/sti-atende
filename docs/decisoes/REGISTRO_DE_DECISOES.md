@@ -7,6 +7,9 @@ o que ela muda. Quando uma decisão substituir outra, a antiga fica aqui, marcad
 
 ## 26/11/2026: Continuidade e homologação final da Sprint 24
 
+Mensagem reenviada completa em 27/11/2026. Os itens 1 e 2 já estavam registrados; os itens 3 (restante) a 10 foram
+completados em 27/11.
+
 Avanços aprovados; **o RAG não está homologado** enquanto os testes forem só simulados. Continuidade autorizada no
 branch `sprint-24`.
 
@@ -38,8 +41,56 @@ branch `sprint-24`.
    - regras:
      - Gemini só em ambientes e fluxos de demonstração autorizados;
      - só informação sintética previamente controlada;
-     - bloqueio de textos livres potencialmente reais *[a mensagem chegou cortada neste ponto; o restante será
-       registrado quando for reenviado]*.
+     - bloqueio de textos livres potencialmente reais **quando não for possível garantir sua classificação**;
+     - atendimento convencional para os demais usuários;
+     - nenhum fallback automático para provedor externo não autorizado;
+     - proibido ativar serviço pago sem autorização;
+     - a liberação do Gemini para atendimento real depende da validação institucional dos termos de tratamento de
+       dados.
+4. **Revisão da migração SQL** antes da aprovação definitiva. Itens a revisar:
+   - funções `SECURITY DEFINER`, RLS e permissões, acesso às tabelas novas;
+   - integridade, versionamento, concorrência e duplicidade;
+   - compatibilidade com a versão atual e impacto nos registros existentes;
+   - limpeza e retenção, auditoria administrativa;
+   - backup, recuperação e reversão.
+   - Pontos específicos:
+     - limpeza sem dupla contagem em execuções simultâneas e chave coerente com as dimensões agrupadas;
+     - retenção excepcional com responsável identificado e justificativa;
+     - diagnóstico só de leitura dos 3 procedimentos de demonstração.
+   - **Testes em banco local e homologação autorizados; aplicação em produção não autorizada.**
+5. **AI Kill Switch:** validar em todas as chamadas, entre instâncias, em requisições simultâneas, com falha do banco
+   ou da política, em chamadas já iniciadas, com permissões e com o registro do responsável e do motivo. Reduzir a
+   janela de até 15 s ou documentar o risco residual e a mitigação.
+6. **Governança de riscos:** matriz de riscos da IA com NIST AI RMF, ISO/IEC 42001, ISO/IEC 23894, OWASP Top 10 para
+   LLM e LGPD. Para cada risco: controles, testes, evidências, responsáveis, riscos residuais e situação (implementado,
+   testado, parcial ou planejado). **Sem declarar certificação ou conformidade integral sem evidência.**
+7. **Skills:**
+   - concluir a avaliação funcional da `/atualizar-contexto` sem custo adicional de IA;
+   - usar as duas skills na continuidade.
+8. **Pull request:**
+   - preparar agora; abrir **em rascunho depois do Demoday**, sem publicação automática nem mudança em produção;
+   - antes de pedir o merge, apresentar: homologação real, revisão da migração, tratamento das falhas, matriz de
+     riscos, evidências, plano de publicação, checklist de segurança, rollback, pendências e configurações da Vercel e
+     do Supabase.
+   - **Nada de merge, deploy, migração em produção ou configuração produtiva sem autorização expressa.** Ambiente do
+     Demoday preservado.
+9. **Sprint 25:** planejar **depois da homologação da Sprint 24**. Temas:
+   - RAG Inspector e Guardrails Monitor, avaliando uma Central de Governança de IA única na área de Inteligência;
+   - gestão dos provedores e controle de consumo;
+   - Ollama real e comparação Gemini × Llama × Qwen;
+   - observabilidade, indicadores de qualidade e independência tecnológica.
+   - Não implementar antes da aprovação do encerramento da Sprint 24.
+10. **Autorização:**
+    - continuar no branch `sprint-24`, com autonomia para desenvolvimento e testes controlados;
+    - interromper só para produção, contratação, dados reais, operação destrutiva ou decisão fora do escopo;
+    - priorizar a homologação real, os riscos residuais e a revisão de segurança.
+
+**Interpretação aplicada** (item 3, para ela confirmar):
+- "Não é possível garantir a classificação" vale para:
+  - texto com sinal de dado real (algo mascarado);
+  - conhecimento que não seja sintético controlado;
+  - conta real em produção.
+- Em conta de demonstração, um texto sem nenhum desses sinais é tratado como sintético.
 
 Implementação: política **1.1** (ver [`AI_GUARDRAILS.md`](../AI_GUARDRAILS.md) §3) e etapas 8 e 9 de
 [`sprint-24/IMPACTO_E_EVIDENCIAS.md`](../sprint-24/IMPACTO_E_EVIDENCIAS.md).

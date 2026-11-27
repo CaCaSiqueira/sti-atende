@@ -156,7 +156,7 @@ export const SPRINTS: Sprint[] = [
   {
     numero: 24,
     titulo: "RAG funcional com AI Guardrails",
-    entrega: "Respostas fundamentadas e consistentes com a base, AI Gateway, bloqueio emergencial, mascaramento, versões e eventos de segurança. Implementada; publicação depois do Demoday, com autorização.",
+    entrega: "Respostas fundamentadas e consistentes com a base, AI Gateway, bloqueio emergencial, mascaramento, versões e eventos de segurança. Implementada e revisada; falta a homologação com modelo real; publicação com autorização, depois do Demoday.",
     status: "em_andamento",
   },
   {

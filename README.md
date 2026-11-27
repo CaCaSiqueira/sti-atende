@@ -296,7 +296,7 @@ Documentos: [`docs/AI_GUARDRAILS.md`](docs/AI_GUARDRAILS.md), [`docs/AI_GATEWAY.
     `ausencia_conhecimento`, `falha_tecnica`, `modelo_indisponivel`, `encaminhamento_humano`.
 - **Bloqueio emergencial (AI Kill Switch):**
   - variável `IA_BLOQUEIO_EMERGENCIAL=sim`, ou o cartão **Segurança da IA** em Configurações (só STI, com motivo,
-    vale em até 15 s);
+    vale na hora na instância que ligou e em até 3 s nas outras; a resposta que chega depois do bloqueio é descartada);
   - bloqueada, nenhuma chamada a modelo sai e o atendimento segue sem IA;
   - se não for possível ler o estado do bloqueio, a IA fica desligada.
 - **Contas de demonstração:**

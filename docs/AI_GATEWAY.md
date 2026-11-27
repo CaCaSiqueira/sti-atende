@@ -24,7 +24,8 @@ gerar({ tarefa, instrucoes, entrada, esquema, contexto: { ambiente, contextoDado
 ```
 
 Antes de chamar:
-1. bloqueio emergencial (variável `IA_BLOQUEIO_EMERGENCIAL` ou parâmetro no banco, ligado pela STI);
+1. bloqueio emergencial (variável `IA_BLOQUEIO_EMERGENCIAL` ou parâmetro no banco, ligado pela STI; até 3 s entre
+   instâncias; conferido de novo quando o modelo responde, e a resposta é descartada se o bloqueio foi ligado);
 2. provedor da tarefa;
 3. checagem da política (§3);
 4. mascaramento da entrada;
@@ -68,7 +69,7 @@ Variáveis do servidor (todas em `.env.example`):
 - `IA_POLITICA_ATIVA`: **ignorada desde a política 1.1**. Só existe a conservadora (decisão de 26/11/2026: não
   publicar com o "legado").
 - `IA_AMBIENTE`:
-  - vazio = deduzido (na Vercel sem indicação, produção);
+  - vazio = deduzido: **na Vercel, sempre produção** (prévias inclusive; revisão de 27/11);
   - valor desconhecido = produção.
 - `IA_CONTAS_DEMONSTRACAO`: ids das contas de demonstração, separados por vírgula; sem curinga.
 - Provedor: `IA_PROVEDOR` e `IA_PROVEDOR_<TAREFA>`; configuração inválida = `nenhum` (sem troca).

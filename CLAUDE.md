@@ -229,6 +229,17 @@ Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). 
   não usa o Gemini.
   Evidências e impacto por etapa: `docs/sprint-24/IMPACTO_E_EVIDENCIAS.md`. Testes com modelo real ainda não foram
   feitos (sem chave no ambiente): **não declare o RAG homologado só com respostas simuladas**.
+  - **Estado em 27/11:** etapas 0 a 12 no branch.
+    - Migração revisada: [`docs/sprint-24/REVISAO_MIGRACAO.md`](docs/sprint-24/REVISAO_MIGRACAO.md).
+    - Bloqueio emergencial validado (até 3 s entre instâncias).
+    - Matriz de riscos: `docs/MATRIZ_RISCOS_IA.md`.
+    - PR em rascunho só depois do Demoday: `docs/sprint-24/PROPOSTA_PR.md`.
+    - **Falta a homologação com modelo real.** A chave de teste é cadastrada pela responsável como segredo de rede do
+      ambiente (host `generativelanguage.googleapis.com`, cabeçalho `x-goog-api-key`). Depois:
+      `MODELO_REAL=sim npm run homologar:modelo-real`.
+    - Sprint 25: só planejar depois da homologação da 24.
+  - A Vercel cria uma prévia a cada envio do branch. Sem `IA_AMBIENTE`, o código trata toda implantação na Vercel como
+    produção.
 - **AI Guardrails são requisito permanente** (26/11/2026): controles determinísticos no backend, independentes do
   modelo e ativos mesmo com o RAG desligado. Ver `docs/AI_GUARDRAILS.md`, `docs/SEGURANCA_IA.md`,
   `docs/MATRIZ_AUTONOMIA_IA.md`, `docs/ARQUITETURA_RAG.md` e `docs/AI_GATEWAY.md`.
