@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
-import { Leaf, LogOut, Menu, User, X } from "lucide-react";
+import { KeyRound, Leaf, LogOut, Menu, User, X } from "lucide-react";
 import { PERFIS, type Perfil, type Usuario } from "@/lib/perfil";
 import { DicaInstalar, ItemInstalarMenu } from "@/components/pwa/DicaInstalar";
 import { abasDoCelular, menuMarcado } from "./abas";
@@ -98,6 +98,11 @@ function ConteudoSidebar({ usuario, aoNavegar, celular = false }: { usuario: Est
             {usuario ? PERFIS[usuario.perfil].rotulo : usuario === null ? "Sem login configurado" : ""}
           </p>
         </div>
+        {usuario && (
+          <Link href="/conta" onClick={aoNavegar} aria-label="Minha conta (trocar senha)" title="Minha conta" className="rounded-lg p-2 text-gray-300 hover:bg-gray-800 hover:text-white">
+            <KeyRound className="size-4" aria-hidden />
+          </Link>
+        )}
         {usuario && (
           <button onClick={sair} aria-label="Sair" title="Sair" className="rounded-lg p-2 text-gray-300 hover:bg-gray-800 hover:text-white">
             <LogOut className="size-4" aria-hidden />
