@@ -1,0 +1,15 @@
+# Gitleaks (busca de segredos no código e no histórico): regras padrão + falsos positivos triados na auditoria AppSec
+# (Sprint 24.1, docs/sprint-24/appsec/ACHADOS.md). Não inclua aqui nada que seja segredo de verdade.
+title = "STI Atende"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Falsos positivos triados em 27/11/2026"
+paths = [
+  # Exemplos fictícios do teste de mascaramento (tokens e chaves inventados).
+  '''src/lib/guardrails/mascaramento\.test\.ts''',
+  # Transcrições de evidência do laboratório IA07: o campo api_message_id é identificador de mensagem, não segredo.
+  '''labs/piloto-ia07-sti-atende/evidencias/claude-code/.*\.jsonl''',
+]

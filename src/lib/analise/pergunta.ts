@@ -539,7 +539,7 @@ export function redigirResposta(r: Extract<Resolvida, { ok: true }>, d: DadosRes
       const pts = g.evolucao.pontos;
       const pico = pts.reduce((m2, p2) => (p2.total > m2.total ? p2 : m2), pts[0]);
       const unidade = g.evolucao.granularidade === "dia" ? "dia" : g.evolucao.granularidade === "semana" ? "semana" : "mês";
-      return resposta(`${per}: ${plural(k.total, "chamado", "chamados")}, em média ${num(Math.round((k.total / pts.length) * 10) / 10)} por ${unidade}. O pico foi ${g.evolucao.granularidade === "semana" ? "na semana de" : g.evolucao.granularidade === "mes" ? "em" : "em"} ${rotuloDaChave(pico.chave, g.evolucao.granularidade)} (${plural(pico.total, "chamado", "chamados")}).`, {
+      return resposta(`${per}: ${plural(k.total, "chamado", "chamados")}, em média ${num(Math.round((k.total / pts.length) * 10) / 10)} por ${unidade}. O pico foi ${g.evolucao.granularidade === "semana" ? "na semana de" : "em"} ${rotuloDaChave(pico.chave, g.evolucao.granularidade)} (${plural(pico.total, "chamado", "chamados")}).`, {
         grafico: { tipo: "evolucao", granularidade: g.evolucao.granularidade, pontos: pts },
       });
     }

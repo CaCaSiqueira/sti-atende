@@ -208,6 +208,7 @@ test("parâmetros das regras gravados com os padrões documentados", { skip: SEM
     // Sprint 24: bloqueio emergencial da IA (desligado) e retenção dos registros da IA (90 dias).
     { chave: "ia_bloqueio_emergencial", valor: { ativo: false, motivo: null, desde: null } },
     { chave: "recorrencia", valor: { minimo: 3, dias: 30 } },
+    { chave: "retencao_eventos_app", valor: { dias: 90 } },
     { chave: "retencao_eventos_ia", valor: { dias: 90 } },
     { chave: "retencao_rastros_rag", valor: { dias: 90 } },
   ]);

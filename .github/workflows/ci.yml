@@ -64,3 +64,42 @@ jobs:
       - run: npm ci
       - name: Migrações e funções do banco
         run: npm run test:banco
+
+  # DevSecOps (Sprint 24.2, docs/DEVSECOPS.md): ferramentas gratuitas e independentes, as mesmas da auditoria AppSec.
+  seguranca:
+    name: Segurança (segredos, bibliotecas, código e SBOM)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # histórico completo, para a busca de segredos
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bibliotecas de produção sem falha alta ou crítica (npm audit)
+        run: npm audit --omit=dev --audit-level=high
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Segredos no código e no histórico (Gitleaks)
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
+          "$(go env GOPATH)/bin/gitleaks" git --no-banner --redact --config .gitleaks.toml .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Análise do código (Semgrep CE, regras públicas; barra achado de severidade alta)
+        run: |
+          pip install --quiet semgrep==1.187.0
+          git clone --quiet --depth 1 https://github.com/semgrep/semgrep-rules /tmp/regras-semgrep
+          semgrep scan --metrics=off --disable-version-check --error --severity ERROR --exclude '*.test.ts' \
+            --config /tmp/regras-semgrep/typescript --config /tmp/regras-semgrep/javascript \
+            --config /tmp/regras-semgrep/generic/secrets src scripts supabase
+      - name: Lista de componentes (SBOM CycloneDX)
+        run: npx -y @cyclonedx/cyclonedx-npm@4 --omit dev --output-format JSON --output-file sbom.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
