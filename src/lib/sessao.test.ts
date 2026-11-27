@@ -39,3 +39,11 @@ test("A-09: prefixo __Host- só em produção (exige HTTPS)", () => {
   assert.equal(nomeCookie("sti-sessao", true), "__Host-sti-sessao");
   assert.equal(nomeCookie("sti-sessao", false), "sti-sessao");
 });
+
+test("A-04: a validade do cookie é limitada a 8 h ao gravar; a remoção (0) não muda", async () => {
+  const { limitarValidade } = await import("./sessao.ts");
+  assert.equal(limitarValidade({ maxAge: 400 * 86400 })?.maxAge, 8 * 3600);
+  assert.equal(limitarValidade({ maxAge: 3600 })?.maxAge, 3600);
+  assert.equal(limitarValidade({ maxAge: 0 })?.maxAge, 0);
+  assert.equal(limitarValidade(undefined), undefined);
+});

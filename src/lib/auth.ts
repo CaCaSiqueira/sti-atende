@@ -4,7 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { MENSAGEM_BLOQUEADO, modoDoSistema } from "./ambiente";
 import { PERFIS, ehPerfil, perfilDe, type Usuario } from "./perfil";
 import { exigeMfa, MENSAGEM_MFA_PENDENTE } from "./mfa";
-import { opcoesCookieSessao } from "./sessao";
+import { limitarValidade, opcoesCookieSessao } from "./sessao";
 
 /**
  * Sessão do usuário (Supabase Auth via cookies).
@@ -30,7 +30,7 @@ export async function clienteAuth() {
       getAll: () => loja.getAll(),
       setAll: (lista) => {
         try {
-          for (const { name, value, options } of lista) loja.set(name, value, options);
+          for (const { name, value, options } of lista) loja.set(name, value, limitarValidade(options));
         } catch {
           // Chamado durante a renderização: o proxy já cuida de renovar a sessão.
         }

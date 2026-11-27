@@ -51,6 +51,16 @@ export const MENSAGEM_SESSAO_EXPIRADA = "Sua sessão terminou por segurança. En
  * pedidos vindos de outros sites (lax), nome com `__Host-` em produção e validade de no máximo a duração da sessão.
  * Usado por `auth.ts` e pelo `proxy.ts` (o proxy não importa módulos de servidor).
  */
+/**
+ * O `@supabase/ssr` força a validade do cookie em 400 dias, ignorando a opção. Esta função limita a validade ao gravar
+ * (sem mexer na remoção, que usa validade 0). Usada nos `setAll` do proxy e do `auth.ts`.
+ */
+export function limitarValidade<T extends { maxAge?: number }>(opcoes: T | undefined, regras: RegrasSessao = regrasSessao()): T | undefined {
+  const maximo = Math.round(regras.maxMs / 1000);
+  if (!opcoes || !opcoes.maxAge || opcoes.maxAge <= 0) return opcoes;
+  return { ...opcoes, maxAge: Math.min(opcoes.maxAge, maximo) };
+}
+
 export function opcoesCookieSessao(producao: boolean, regras: RegrasSessao = regrasSessao()) {
   return {
     name: nomeCookie(COOKIE_SESSAO, producao),

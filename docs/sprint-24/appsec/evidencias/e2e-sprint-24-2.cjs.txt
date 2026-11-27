@@ -1,0 +1,187 @@
+// E2E da Sprint 24.2 — app em modo NORMAL ligado a um Supabase LOCAL (Docker), contas fictícias. Nada de produção/HML.
+// Uso: SENHA_DEMO=... BASE=http://localhost:4810 node e2e-24-2.cjs
+const { chromium } = require("playwright");
+const crypto = require("node:crypto");
+const { execSync } = require("node:child_process");
+
+const BASE = process.env.BASE || "http://localhost:4810";
+const SENHA = process.env.SENHA_DEMO;
+const resultados = [];
+const ok = (id, desc, cond, obs = "") => { resultados.push({ id, desc, ok: !!cond, obs }); console.log(`${cond ? "OK   " : "FALHA"} | ${id} | ${desc}${obs ? ` | ${obs}` : ""}`); };
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+const sql = (q) => execSync(`psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -tA -c "${q.replace(/"/g, '\\"')}"`, { env: { ...process.env, PGPASSWORD: "postgres" } }).toString().trim();
+
+function base32(s) {
+  const alfabeto = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  for (const c of s.replace(/=+$/, "").toUpperCase()) bits += alfabeto.indexOf(c).toString(2).padStart(5, "0");
+  const bytes = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
+  return Buffer.from(bytes);
+}
+function totp(segredo, t = Date.now()) {
+  const contador = Buffer.alloc(8);
+  contador.writeBigUInt64BE(BigInt(Math.floor(t / 1000 / 30)));
+  const h = crypto.createHmac("sha1", base32(segredo)).update(contador).digest();
+  const o = h[h.length - 1] & 0xf;
+  return String(((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000)).padStart(6, "0");
+}
+async function proximaJanela() { const resto = 30_000 - (Date.now() % 30_000); await espera(resto + 1500); }
+
+async function entrar(page, email, senha, voltar) {
+  await page.goto(`${BASE}/login${voltar ? `?voltar=${encodeURIComponent(voltar)}` : ""}`);
+  await page.fill("#email", email);
+  await page.fill("#senha", senha);
+  await Promise.all([page.waitForURL((u) => !u.pathname.startsWith("/login") || u.searchParams.has("x"), { timeout: 15000 }).catch(() => null), page.click("button[type=submit]")]);
+  await page.waitForLoadState("networkidle").catch(() => null);
+}
+
+(async () => {
+  const b = await chromium.launch();
+  const violacoes = [];
+  // ---------------- externo ----------------
+  let ctx = await b.newContext();
+  let page = await ctx.newPage();
+  page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) violacoes.push(m.text().slice(0, 160)); });
+  await page.goto(`${BASE}/login`);
+  const html = await page.content();
+  ok("A-01", "login sem acesso rápido nem conta de demonstração", !/Acesso de demonstração|example\.com/.test(html));
+
+  await entrar(page, "externo@example.com", SENHA, "/\\evil.example");
+  ok("A-02", "retorno /\\evil.example fica no próprio site", new URL(page.url()).host === new URL(BASE).host, page.url());
+
+  const cookies = await ctx.cookies();
+  const sessao = cookies.find((c) => c.name.startsWith("__Host-sti-sessao"));
+  ok("A-09", "cookie da sessão com __Host-, httpOnly, Secure e SameSite=Lax", sessao && sessao.httpOnly && sessao.secure && sessao.sameSite === "Lax" && !sessao.domain.startsWith("."), sessao?.name);
+  ok("A-04", "cookie da sessão vale no máximo 8 h", sessao && sessao.expires > 0 && sessao.expires - Date.now() / 1000 <= 8 * 3600 + 60, `${Math.round((sessao?.expires - Date.now() / 1000) / 3600)} h`);
+  ok("A-04", "cookie de atividade gravado só pelo servidor", cookies.some((c) => c.name === "__Host-sti-atividade" && c.httpOnly));
+
+  const resp = await page.goto(`${BASE}/assistente`);
+  const csp = resp.headers()["content-security-policy"] || "";
+  ok("A-07", "CSP com default-src, script-src 'self', object-src 'none' e base-uri 'none'", /default-src 'self'/.test(csp) && /script-src 'self'/.test(csp) && /object-src 'none'/.test(csp) && /base-uri 'none'/.test(csp));
+  for (const p of ["/chamados", "/chamados/novo", "/conta"]) { await page.goto(`${BASE}${p}`); await page.waitForLoadState("networkidle").catch(() => null); }
+
+  // chamado + print
+  const novo = await page.request.post(`${BASE}/api/chamados`, { headers: { Origin: BASE }, data: { assunto: "SIMLAM lento (fictício e2e)", descricao: "O SIMLAM está lento ao abrir o processo fictício do teste" } });
+  const protocolo = (await novo.json()).protocolo;
+  ok("Base", "externo abre chamado (mesma origem)", novo.status() === 201, protocolo);
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
+  const up = await page.request.post(`${BASE}/api/chamados/${protocolo}/anexos`, { headers: { Origin: BASE }, multipart: { arquivo: { name: "x.png", mimeType: "image/png", buffer: png } } });
+  const anexoId = (await up.json()).anexo?.id;
+  const ra = await page.request.get(`${BASE}/api/anexos/${anexoId}`);
+  ok("A-08", "print com CSP sandbox própria", /sandbox/.test(ra.headers()["content-security-policy"] || ""), ra.headers()["content-security-policy"]);
+  ok("A-08", "print com Content-Disposition de nome gerado", /inline; filename="print\.png"/.test(ra.headers()["content-disposition"] || ""));
+
+  const forjado = await page.request.post(`${BASE}/api/chat`, { headers: { Origin: "https://evil.example" }, data: { mensagem: "teste de origem" } });
+  ok("A-19", "pedido de outra origem recusado (403)", forjado.status() === 403);
+  const lista = await page.request.post(`${BASE}/api/chamados/lista`, { headers: { Origin: BASE }, data: { busca: "SIMLAM", status: "todos" } });
+  ok("A-25", "lista de chamados por POST com a busca no corpo", lista.status() === 200 && (await lista.json()).chamados.length >= 1);
+  const listaGet = await page.request.get(`${BASE}/api/chamados/lista?busca=SIMLAM`);
+  ok("A-25", "GET com busca na URL não é mais aceito", listaGet.status() === 405, String(listaGet.status()));
+
+  // acesso negado: chamado aberto por OUTRA pessoa (servidor), tentado pelo externo
+  const ctxInterno = await b.newContext();
+  const pInterno = await ctxInterno.newPage();
+  await entrar(pInterno, "interno@example.com", SENHA);
+  const doInterno = await pInterno.request.post(`${BASE}/api/chamados`, { headers: { Origin: BASE }, data: { assunto: "SIGA lento (fictício e2e)", descricao: "O SIGA Licenciamento está lento no teste fictício" } });
+  const protInterno = (await doInterno.json()).protocolo;
+  await ctxInterno.close();
+  const negado = await page.request.patch(`${BASE}/api/chamados/${protInterno}`, { headers: { Origin: BASE }, data: { rp: "123" } });
+  ok("API1", "externo mexendo no chamado de outra pessoa: 404", negado.status() === 404, protInterno);
+  // chamado inexistente
+  const alheio = await page.request.patch(`${BASE}/api/chamados/INC-9999-nao-existe`, { headers: { Origin: BASE }, data: { rp: "123" } });
+  ok("API1", "chamado inexistente/alheio responde 404", alheio.status() === 404);
+
+  // troca de senha
+  await page.goto(`${BASE}/conta`);
+  await page.fill("#atual", "senha-errada-qualquer");
+  await page.fill("#nova", "cavalo bateria grampo correto e2e");
+  await page.fill("#confirmacao", "cavalo bateria grampo correto e2e");
+  await page.click("form button[type=submit]");
+  await page.waitForSelector("form [role=alert]");
+  ok("A-05", "senha atual errada é recusada", /não confere/.test(await page.textContent("form [role=alert]")));
+  await page.fill("#atual", SENHA);
+  await page.fill("#nova", "Senha123");
+  await page.fill("#confirmacao", "Senha123");
+  await page.click("form button[type=submit]");
+  await page.waitForTimeout(800);
+  ok("A-06", "senha comum e com palavra do contexto é recusada", /mais usadas|palavras ligadas/.test(await page.textContent("form [role=alert]")));
+  const NOVA = "cavalo bateria grampo correto e2e";
+  await page.fill("#atual", SENHA);
+  await page.fill("#nova", NOVA);
+  await page.fill("#confirmacao", NOVA);
+  await page.click("form button[type=submit]");
+  await page.waitForSelector("[role=status]", { timeout: 10000 }).catch(() => null);
+  ok("A-05", "troca de senha válida concluída", /Senha trocada/.test((await page.textContent("[role=status]").catch(() => "")) || ""));
+
+  // saída
+  const sair = await page.request.post(`${BASE}/api/auth/logout`, { headers: { Origin: BASE } });
+  ok("A-12", "Sair envia Clear-Site-Data", /"cache", "storage"/.test(sair.headers()["clear-site-data"] || ""));
+  await ctx.close();
+
+  ctx = await b.newContext(); page = await ctx.newPage();
+  await entrar(page, "externo@example.com", SENHA);
+  ok("A-05", "senha antiga não entra mais", page.url().includes("/login"));
+  await entrar(page, "externo@example.com", NOVA);
+  ok("A-05", "senha nova entra", !page.url().includes("/login"), page.url());
+
+  // inatividade: atividade de 2 h atrás
+  await ctx.addCookies([{ name: "__Host-sti-atividade", value: String(Date.now() - 2 * 3600_000), url: BASE.replace("http:", "https:"), httpOnly: true, secure: true, sameSite: "Lax" }]);
+  await page.goto(`${BASE}/chamados`);
+  ok("A-04", "1 h sem uso: sessão encerrada e volta ao login com aviso", page.url().includes("/login") && page.url().includes("expirou=1"), page.url());
+  // duração máxima: último login há 9 h (banco LOCAL)
+  await entrar(page, "externo@example.com", NOVA);
+  sql("update auth.users set last_sign_in_at = now() - interval '9 hours' where email = 'externo@example.com'");
+  const api = await page.request.post(`${BASE}/api/chamados/lista`, { headers: { Origin: BASE }, data: {} });
+  ok("A-04", "8 h desde o login: API responde 401 e a sessão acaba", api.status() === 401, String(api.status()));
+  await ctx.close();
+
+  // ---------------- STI com MFA ----------------
+  ctx = await b.newContext(); page = await ctx.newPage();
+  page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) violacoes.push(m.text().slice(0, 160)); });
+  await entrar(page, "sti@example.com", SENHA, "/visao-geral");
+  ok("A-03", "STI sem segundo fator vai para /mfa", page.url().includes("/mfa"), page.url());
+  const semMfa = await page.request.get(`${BASE}/api/catalogo`);
+  ok("A-03", "API da STI sem segundo fator: 403 com aviso de MFA", semMfa.status() === 403 && (await semMfa.json()).mfa === true);
+  const saudeSemMfa = await (await page.request.get(`${BASE}/api/health`)).json();
+  ok("A-11", "saúde sem segundo fator: só o resumo", !("verificacoes" in saudeSemMfa));
+  await page.click("text=Configurar o aplicativo autenticador");
+  await page.waitForSelector("code");
+  const segredo = (await page.textContent("code")).trim();
+  await page.fill("#codigo", "000000");
+  await page.click("form button[type=submit]");
+  await page.waitForSelector("p[role=alert]");
+  ok("A-03", "código errado recusado", /inválido/.test(await page.textContent("p[role=alert]")));
+  await page.fill("#codigo", totp(segredo));
+  await Promise.all([page.waitForURL((u) => !u.pathname.startsWith("/mfa"), { timeout: 15000 }).catch(() => null), page.click("form button[type=submit]")]);
+  ok("A-03", "inscrição com código certo leva ao destino", page.url().includes("/visao-geral"), page.url());
+  const comMfa = await page.request.get(`${BASE}/api/catalogo`);
+  ok("A-03", "API da STI com segundo fator: 200", comMfa.status() === 200);
+  const saude = await (await page.request.get(`${BASE}/api/health`)).json();
+  ok("A-11", "saúde com STI e segundo fator: detalhes", Array.isArray(saude.verificacoes));
+  for (const p of ["/configuracoes", "/conhecimento", "/inteligencia", "/catalogo", "/categorias"]) { await page.goto(`${BASE}${p}`); await page.waitForLoadState("networkidle").catch(() => null); }
+  await page.request.post(`${BASE}/api/auth/logout`, { headers: { Origin: BASE } });
+  await ctx.close();
+
+  await proximaJanela();
+  ctx = await b.newContext(); page = await ctx.newPage();
+  await entrar(page, "sti@example.com", SENHA);
+  ok("A-03", "novo login da STI pede só o código (sem novo QR)", page.url().includes("/mfa") && !(await page.$("img[alt*='QR']")));
+  await page.waitForSelector("#codigo");
+  await page.fill("#codigo", totp(segredo));
+  await Promise.all([page.waitForURL((u) => !u.pathname.startsWith("/mfa"), { timeout: 15000 }).catch(() => null), page.click("form button[type=submit]")]);
+  ok("A-03", "código do aplicativo libera a STI", !page.url().includes("/mfa"), page.url());
+  await ctx.close();
+
+  // ---------------- registros e CSP ----------------
+  ok("A-07", "nenhuma violação de CSP no console nas telas visitadas", violacoes.length === 0, violacoes.slice(0, 3).join(" || "));
+  const tipos = sql("select string_agg(tipo || '=' || n, ', ' order by tipo) from (select tipo, count(*) n from public.eventos_seguranca_app group by tipo) t");
+  ok("A-10", "eventos de segurança gravados", ["login_sucesso", "login_falha", "mfa_inscricao", "mfa_verificado", "mfa_falha", "senha_trocada", "senha_troca_falha", "logout", "acesso_negado"].every((t) => tipos.includes(`${t}=`)), tipos);
+  const valores = [SENHA, "cavalo bateria grampo correto e2e", "example.com"].map((v) => `detalhe::text ilike '%${v}%' or rota ilike '%${v}%'`).join(" or ");
+  const vazamento = sql(`select count(*) from public.eventos_seguranca_app where ${valores} or rota ilike '%?%' or ip_hash ~ '[.:]'`);
+  ok("A-10", "nenhuma senha, e-mail, consulta ou IP em claro nos eventos", vazamento === "0");
+  await b.close();
+  const falhas = resultados.filter((r) => !r.ok).length;
+  console.log(`RESUMO: ${resultados.length - falhas} OK, ${falhas} FALHA`);
+  process.exit(falhas ? 1 : 0);
+})().catch((e) => { console.error("ERRO NO ROTEIRO:", e.message); process.exit(2); });

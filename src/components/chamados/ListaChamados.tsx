@@ -125,8 +125,9 @@ export function ListaChamados(props: Props) {
     const controle = new AbortController();
     pedido.current = controle;
     setCarregando(true);
-    const params = new URLSearchParams({ busca: buscaAtiva, status: filtros.status, setor: filtros.setor, servico: filtros.servico, meus: filtros.meus ? "1" : "0", pagina: String(pagina) });
-    fetch(`/api/chamados/lista?${params}`, { cache: "no-store", signal: controle.signal })
+    // POST: o termo de busca não vai no endereço (Sprint 24.2, A-25).
+    const filtrosPedido = { busca: buscaAtiva, status: filtros.status, setor: filtros.setor, servico: filtros.servico, meus: filtros.meus ? "1" : "0", pagina: String(pagina) };
+    fetch("/api/chamados/lista", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(filtrosPedido), cache: "no-store", signal: controle.signal })
       .then(async (r) => {
         const d = await r.json();
         if (!r.ok) throw new Error(d.erro);

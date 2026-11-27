@@ -4,7 +4,7 @@ import { MENSAGEM_BLOQUEADO, modoDoSistema } from "@/lib/ambiente";
 import { ehPublica, exigeSti, perfilDe } from "@/lib/perfil";
 import { exigeMfa, liberadaSemMfa, MENSAGEM_MFA_PENDENTE } from "@/lib/mfa";
 import { origemPermitida } from "@/lib/origem";
-import { COOKIE_ATIVIDADE, MENSAGEM_SESSAO_EXPIRADA, nomeCookie, opcoesCookieSessao, regrasSessao, situacaoSessao } from "@/lib/sessao";
+import { COOKIE_ATIVIDADE, limitarValidade, MENSAGEM_SESSAO_EXPIRADA, nomeCookie, opcoesCookieSessao, regrasSessao, situacaoSessao } from "@/lib/sessao";
 
 /**
  * Proxy (antigo middleware): renova a sessão do Supabase e protege as rotas.
@@ -49,7 +49,7 @@ export async function proxy(req: NextRequest) {
       setAll: (lista) => {
         for (const { name, value } of lista) req.cookies.set(name, value);
         res = NextResponse.next({ request: req });
-        for (const { name, value, options } of lista) res.cookies.set(name, value, options);
+        for (const { name, value, options } of lista) res.cookies.set(name, value, limitarValidade(options, regras));
       },
     },
   });

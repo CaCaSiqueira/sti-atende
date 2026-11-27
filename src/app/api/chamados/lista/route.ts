@@ -7,12 +7,15 @@ import { ehSti } from "@/lib/permissoes";
 /**
  * Consulta de Chamados (STI: todos, com filtros) e Meus Chamados (usuário: só os próprios, na visão simplificada),
  * em páginas de 50, com a busca feita no banco.
+ * POST desde a Sprint 24.2 (achado A-25; ASVS V14.2.1): o termo de busca (que pode ser nome ou RP) vai no corpo, não
+ * no endereço, que fica nos logs do servidor.
  */
-export async function GET(req: Request) {
+export async function POST(req: Request) {
   if (!(await permitir(`chamados-lista:${ipDaRequisicao(req)}`, 60, 60_000))) {
     return Response.json({ erro: "Muitas buscas em pouco tempo. Aguarde um minuto." }, { status: 429 });
   }
-  const entrada = EntradaLista.safeParse(Object.fromEntries(new URL(req.url).searchParams));
+  const corpo = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const entrada = EntradaLista.safeParse(corpo && typeof corpo === "object" ? corpo : {});
   if (!entrada.success) return Response.json({ erro: "Filtros inválidos." }, { status: 400 });
   try {
     const sessao = await sessaoDaApi();
