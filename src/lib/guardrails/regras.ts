@@ -6,7 +6,7 @@
 
 /** 1.1: tratamento dos riscos residuais (procedimento suspeito suspenso, mascaramento ampliado, envio externo só sem
  * sinais de dado real e com conhecimento sintético; política conservadora como padrão). Histórico em AI_GUARDRAILS.md §3. */
-export const VERSAO_POLITICA = "1.1 (Sprint 24)";
+export const VERSAO_POLITICA = "1.2 (Sprint 24)";
 
 export type Camada = "entrada" | "escopo" | "recuperacao" | "operacional" | "saida" | "acao" | "conhecimento";
 export type AcaoGuardrail = "permitir" | "mascarar" | "alertar" | "redirecionar" | "bloquear" | "exigir_confirmacao" | "exigir_aprovacao_humana";

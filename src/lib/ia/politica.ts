@@ -104,10 +104,12 @@ export function decidirPolitica(e: EntradaPolitica): DecisaoPolitica {
     if (e.ambiente === "producao" && !e.localAutorizadoEmProducao) return nega("OPE-PROVEDOR", "local_nao_autorizado_em_producao");
     return permite("provedor_local");
   }
-  // Provedor externo (política conservadora 1.1): só dados sintéticos controlados, em ambiente ou conta de demonstração.
+  // Provedor externo. Política 1.2 (27/11/2026): em produção, NENHUMA chamada externa, para nenhuma conta, inclusive
+  // as de demonstração, até a validação institucional. Um texto livre não vira "sintético" só porque o mascaramento
+  // não achou dado pessoal: o externo só é usado fora de produção, em ambiente segregado e com dados fictícios.
+  if (e.ambiente === "producao") return nega("OPE-EXTERNO", "producao_aguarda_validacao_institucional");
   if (e.classificacao === "restrita_sti") return nega("OPE-EXTERNO", "conteudo_restrito_a_sti");
   if (e.conhecimentoSintetico === false) return nega("OPE-EXTERNO", "conhecimento_nao_sintetico");
   if (e.sinaisDeDadoReal) return nega("OPE-EXTERNO", "texto_possivelmente_real");
-  if (e.ambiente === "producao" && e.contextoDados !== "demonstracao") return nega("OPE-EXTERNO", "politica_conservadora");
-  return permite(e.ambiente === "producao" ? "conta_de_demonstracao" : "ambiente_nao_produtivo_dados_ficticios");
+  return permite("ambiente_nao_produtivo_dados_ficticios");
 }

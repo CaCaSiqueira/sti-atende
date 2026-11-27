@@ -161,15 +161,15 @@ houver) ou o pedido de esclarecimento ou o encaminhamento. O motivo fica no even
 
 ### Registro de versões
 
-| Campo | Versão 1 (Sprint 24) | Versão 1.1 (Sprint 24) |
-|---|---|---|
-| Número | `1 (Sprint 24)` | `1.1 (Sprint 24)` (vigente no branch) |
-| Data de aprovação | Não publicada; substituída pela 1.1 | **Aprovação técnica em 26/11/2026**, condicionada ao tratamento dos riscos e à conclusão dos testes com modelo real. **Aprovação institucional pendente** |
-| Responsável pela aprovação | Responsável pelo projeto (técnica) | Responsável pelo projeto (técnica). Uso institucional: autoridade competente da STI, ouvido o Encarregado de Dados da SEMA-MT |
-| Histórico | Primeira versão | Política conservadora como padrão e única (sem "legado"); texto com sinais de dado real e conhecimento não sintético não vão ao externo; procedimento suspeito suspenso (`CON-SUSPEITO`); mascaramento ampliado (nomes, endereço sem número, RG, CNH, matrícula, IP, servidor interno, formatos fora do comum) |
-| Justificativa | Diretriz de AI Guardrails e aprovação da Sprint 24 | Decisão de 26/11/2026 ("continuidade e homologação final"): tratar os riscos residuais antes de encerrar a sprint e não publicar com envio de dado real ao Gemini |
-| Evidências dos testes | Unidade, fluxo, red teaming, banco e navegador (simulação e integração) | Os mesmos, atualizados, e a homologação com modelo real ([`sprint-24/IMPACTO_E_EVIDENCIAS.md`](sprint-24/IMPACTO_E_EVIDENCIAS.md), etapas 8 e 9) |
-| Riscos residuais | [`SEGURANCA_IA.md`](SEGURANCA_IA.md) §4 | [`SEGURANCA_IA.md`](SEGURANCA_IA.md) §4, atualizado |
+| Campo | Versão 1 (Sprint 24) | Versão 1.1 (Sprint 24) | Versão 1.2 (Sprint 24) |
+|---|---|---|---|
+| Número | `1 (Sprint 24)` | `1.1 (Sprint 24)` | `1.2 (Sprint 24)` (**vigente no branch**) |
+| Data de aprovação | Não publicada; substituída pela 1.1 | **Aprovação técnica em 26/11/2026**; substituída pela 1.2 antes de publicar | Pedida em 27/11/2026 ("homologação final", item 3). **Aprovação técnica e institucional pendentes**, depois da homologação |
+| Responsável pela aprovação | Responsável pelo projeto (técnica) | Responsável pelo projeto (técnica). Uso institucional: autoridade competente da STI, ouvido o Encarregado de Dados da SEMA-MT | Igual à 1.1 |
+| Histórico | Primeira versão | Política conservadora como padrão e única (sem "legado"); texto com sinais de dado real e conhecimento não sintético não vão ao externo; procedimento suspeito suspenso (`CON-SUSPEITO`); mascaramento ampliado (nomes, endereço sem número, RG, CNH, matrícula, IP, servidor interno, formatos fora do comum) | **Em produção, nenhuma chamada a provedor externo, para nenhuma conta, inclusive as de demonstração** (motivo `producao_aguarda_validacao_institucional`). O externo só é usado fora de produção, em ambiente segregado (`IA_AMBIENTE=homologacao`), com contas e conhecimento fictícios. As demais regras da 1.1 continuam |
+| Justificativa | Diretriz de AI Guardrails e aprovação da Sprint 24 | Decisão de 26/11/2026 ("continuidade e homologação final"): tratar os riscos residuais antes de encerrar a sprint e não publicar com envio de dado real ao Gemini | Decisão de 27/11/2026: um texto livre não é sintético só porque o mascaramento não achou dado pessoal; o Gemini fica bloqueado em produção até a validação institucional, inclusive para contas de demonstração. Demonstração com IA externa só com cenários sintéticos aprovados antes (exige uma versão nova da política) |
+| Evidências dos testes | Unidade, fluxo, red teaming, banco e navegador (simulação e integração) | Os mesmos, atualizados, e a homologação com modelo real ([`sprint-24/IMPACTO_E_EVIDENCIAS.md`](sprint-24/IMPACTO_E_EVIDENCIAS.md), etapas 8 e 9) | `politica.test.ts`, `testes/rag/gateway.test.ts` e `testes/seguranca/red-teaming.test.ts` (produção com conta de demonstração: nenhuma chamada). Homologação: [`sprint-24/homologacao/`](sprint-24/homologacao/) |
+| Riscos residuais | [`SEGURANCA_IA.md`](SEGURANCA_IA.md) §4 | [`SEGURANCA_IA.md`](SEGURANCA_IA.md) §4, atualizado | Os da 1.1. Novo: o ambiente de homologação depende da configuração correta (`IA_AMBIENTE`, chave só de teste, banco separado). Ver a matriz de riscos (R22 e R23) |
 
 ## 4. Eventos de segurança
 

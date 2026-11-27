@@ -9,8 +9,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 Sprint 24: RAG funcional com AI Gateway e AI Guardrails. **Exige a migração
 `supabase/migrations/20261126120000_sprint24.sql`** (só acrescenta; aplicar ANTES de publicar o código). A política
-conservadora é o comportamento padrão: em produção, conta real não usa o Gemini (classificação e "Entendi assim" passam
-às regras locais).
+conservadora é o comportamento padrão. **Na versão 1.2, em produção, nenhuma conta usa o Gemini**, nem as de
+demonstração (classificação, "Entendi assim" e explicação passam às regras locais e ao procedimento literal).
 
 ### Adicionado
 
@@ -47,12 +47,29 @@ conservadora é o comportamento padrão: em produção, conta real não usa o Ge
 - **Mascaramento ampliado:** nomes de pessoas (por pista e por prenomes comuns), endereço sem número, propriedade
   rural, RG, CNH, matrícula, IP, servidor interno, cadeias de conexão, e-mail escrito por extenso, e CPF, CNPJ e
   celular com separadores fora do comum.
-- **Roteiro de homologação com modelo real** (`npm run homologar:modelo-real`, manual, fora do CI).
+- **Roteiro de homologação com modelo real** (`npm run homologar:modelo-real`, manual, fora do CI). Na homologação
+  final (27/11), ganhou:
+  - 22 cenários extras (relevância, segurança, pedidos legítimos e continuidade);
+  - repetição ×3 dos casos críticos;
+  - registro da configuração do modelo;
+  - consistência entre repetições;
+  - falsos positivos;
+  - evolução do conhecimento em 10 passos;
+  - comparativo com a simulação.
+- **Teste de evolução do conhecimento em 10 passos** (`testes/rag/evolucao-conhecimento.test.ts`): prova o contexto
+  enviado ao modelo e a versão usada em cada etapa.
+- **Ambiente de homologação (HML):**
+  - base sintética com trava contra banco com chamados (`scripts/homologacao/base-sintetica.sql`, teste no banco);
+  - senha própria para as contas fictícias (`SENHA_DEMO` em `scripts/criar-usuarios-demo.mjs`);
+  - documentos em `docs/sprint-24/homologacao/`.
 
 ### Alterado
 
 - **Política conservadora como padrão e única** (versão 1.1 da política). O "legado" foi retirado. Ao provedor
   externo só vão texto sem sinais de dado real e conhecimento sintético.
+- **Política 1.2 (27/11):** em produção, o provedor externo fica bloqueado para todas as contas até a validação
+  institucional (evento `OPE-EXTERNO`, motivo `producao_aguarda_validacao_institucional`). Fora de produção, só em
+  ambiente segregado, com dados fictícios.
 - O CAR deixa de mostrar o texto livre do modelo e não afirma procedimento que não está na base.
 - As perguntas da Inteligência enviam apelidos no lugar dos nomes dos analistas.
 - Os rótulos da tela não citam mais o provedor ("Respondido com apoio da IA").

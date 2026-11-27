@@ -156,13 +156,13 @@ export const SPRINTS: Sprint[] = [
   {
     numero: 24,
     titulo: "RAG funcional com AI Guardrails",
-    entrega: "Respostas fundamentadas e consistentes com a base, AI Gateway, bloqueio emergencial, mascaramento, versões e eventos de segurança. Implementada e revisada; falta a homologação com modelo real; publicação com autorização, depois do Demoday.",
+    entrega: "Respostas fundamentadas e consistentes com a base, AI Gateway, bloqueio emergencial, mascaramento, versões e eventos de segurança (política 1.2: em produção, o Gemini fica bloqueado para todas as contas). Implementada; em homologação: faltam o modelo real e o teste com pessoas; publicação só com autorização.",
     status: "em_andamento",
   },
   {
     numero: 25,
-    titulo: "RAG Inspector e Guardrails Monitor",
-    entrega: "Tela única de observabilidade (RAG e segurança), provedores de IA e teste com modelos locais.",
+    titulo: "Central de Governança de IA",
+    entrega: "RAG Inspector e Guardrails Monitor numa tela da STI, provedores e limites de consumo, e Ollama real (modelo local na rede da SEMA).",
     status: "pendente",
   },
   {
@@ -173,8 +173,8 @@ export const SPRINTS: Sprint[] = [
   },
   {
     numero: 27,
-    titulo: "Gestor do Conhecimento",
-    entrega: "Propostas a partir de chamados resolvidos, com aprovação de analista da STI.",
+    titulo: "Curador do Conhecimento",
+    entrega: "Evolução da base: propostas a partir de chamados resolvidos, revisão e validade dos procedimentos, sempre com aprovação da STI.",
     status: "pendente",
   },
   {
@@ -187,6 +187,25 @@ export const SPRINTS: Sprint[] = [
     numero: 29,
     titulo: "Avaliação automatizada",
     entrega: "Conjunto de referência e medição contínua da qualidade das respostas.",
+    status: "pendente",
+  },
+  // Roteiro proposto em 27/11/2026 (homologação final, item 11). Sem implementação; ordem a priorizar pela responsável.
+  {
+    numero: 30,
+    titulo: "Gestão do catálogo de serviços e SLAs",
+    entrega: "Prazos por serviço e prioridade editáveis pela STI, com histórico e aprovação; catálogo com responsáveis e filas.",
+    status: "pendente",
+  },
+  {
+    numero: 31,
+    titulo: "Integração com Redmine ou GovFlow",
+    entrega: "Abrir e acompanhar os chamados no sistema oficial da SEMA, sem duplicar dados. Depende da escolha da ferramenta e do acesso à rede da SEMA.",
+    status: "pendente",
+  },
+  {
+    numero: 32,
+    titulo: "Orquestração N1, N2 e N3",
+    entrega: "Encaminhamento por nível de suporte e escalonamento por prazo, com regras da STI; a IA só sugere.",
     status: "pendente",
   },
 ];

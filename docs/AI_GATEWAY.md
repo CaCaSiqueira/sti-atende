@@ -53,15 +53,20 @@ Uma chamada só acontece se a regra da política permitir a combinação:
 | Ambiente | Desenvolvimento, homologação, demonstração, produção |
 | Contexto da interação | Conta de demonstração ou conta real |
 
-**Política conservadora (versão 1.1; tecnicamente aprovada em 26/11/2026, aprovação institucional pendente):**
+**Política conservadora (versão 1.2, de 27/11/2026; aprovação técnica e institucional pendentes):**
 - **Gemini (externo):**
-  - em produção, só para **contas de demonstração** (identificadas pela conta);
-  - em desenvolvimento e homologação, só com dados sintéticos;
+  - **em produção, nenhuma chamada, para nenhuma conta, inclusive as de demonstração**, até a validação institucional
+    (motivo `producao_aguarda_validacao_institucional`; antes, na 1.1, as contas de demonstração podiam usar);
+  - fora de produção, só em ambiente segregado (`IA_AMBIENTE=homologacao`, banco e chave só de teste), com contas e
+    dados fictícios e com os cenários sintéticos do roteiro de homologação;
+  - um texto livre **não** vira sintético só porque o mascaramento não achou dado pessoal;
   - **na dúvida, bloqueia**: texto livre com sinais de dado real (algo mascarado) não vai;
   - conhecimento só se for **sintético controlado** (classificação sintético, demonstração ou teste) e liberado para
     envio;
   - conteúdo restrito à STI nunca vai.
-- **Conta real em produção:** nenhuma chamada externa. Valem as regras locais e o procedimento literal.
+- **Produção (qualquer conta):** nenhuma chamada externa. Valem as regras locais e o procedimento literal.
+- **Demonstração com IA externa:** só com cenários sintéticos aprovados antes, o que exige uma versão nova da
+  política (não existe na 1.2).
 - **Ollama (local):** qualquer classificação; em produção só com `IA_OLLAMA_PRODUCAO_AUTORIZADO=sim`.
 
 A política fica em código (`src/lib/ia/politica.ts`, puro, testado), com a versão registrada em cada chamada.

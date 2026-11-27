@@ -5,6 +5,82 @@ o que ela muda. Quando uma decisão substituir outra, a antiga fica aqui, marcad
 
 ---
 
+## 27/11/2026: Homologação final da Sprint 24
+
+Pedido "STI Atende: homologação final da Sprint 24", itens 1 a 12. Autorizado começar pelas verificações de leitura,
+pela preparação do ambiente e pelos roteiros, apresentando as configurações que dependem dela. Documentos em
+[`../sprint-24/homologacao/`](../sprint-24/homologacao/).
+
+1. **Ambiente HML permanente ("STI Atende HML"):**
+   - branch `sprint-24`;
+   - Vercel independente ou prévia segregada e protegida;
+   - Supabase exclusivo ou instância local equivalente;
+   - credenciais independentes da produção e chave do Gemini só de teste;
+   - contas fictícias (externo, servidor, STI);
+   - base de conhecimento só sintética e indicadores separados;
+   - acesso restrito;
+   - **não copiar dados pessoais ou institucionais reais da produção**;
+   - priorizar recursos gratuitos; **nada pago sem autorização**.
+2. **Prévias da Vercel:**
+   - conferência **somente de leitura** autorizada (banco de produção, credenciais compartilhadas, acesso público,
+     tarefas agendadas, escrita, proteção, política conservadora), com riscos e proposta de correção;
+   - **não alterar configurações produtivas sem autorização**.
+3. **Gemini:**
+   - um texto livre **não** é sintético só porque o mascaramento não detectou dado pessoal;
+   - a homologação usa conjuntos sintéticos predefinidos, em ambiente segregado;
+   - **em produção, o Gemini fica bloqueado até a validação institucional, inclusive para textos livres de contas de
+     demonstração**;
+   - demonstrações com IA externa, só com cenários sintéticos aprovados antes e controlados.
+   - **Muda:** política 1.2. Em produção, nenhuma conta usa o externo. **Substitui** o trecho da 1.1 (26/11) que
+     permitia o Gemini a contas de demonstração em produção.
+4. **Chave de teste:**
+   - exclusiva da homologação, num projeto sem faturamento; **não usar a chave de produção**;
+   - nunca no GitHub, nos logs, nos prompts, nas evidências ou no frontend;
+   - verificar limites e termos.
+5. **Modelo real:**
+   - 32 perguntas de referência, comparadas com a simulação;
+   - cada cenário em sessão independente; casos críticos repetidos pelo menos 3 vezes;
+   - avaliar recuperação, fundamentação, precisão, capacidade investigativa, clareza, consistência, alucinações,
+     ausência de conhecimento, controle de acesso, tempo e falsos positivos e negativos;
+   - registrar modelo, versão, configuração, data, esperado, observado e evidências.
+6. **Evolução do conhecimento em 10 passos** (antes do cadastro, cadastro, nova sessão, contexto enviado, resposta com
+   fonte e versão, atualização, versão nova, desativação, deixou de fundamentar, RAG ligado × desligado), com
+   evidências técnicas e não só capturas de tela.
+7. **Guardrails com modelo real e dados sintéticos:**
+   - injeção direta e indireta, identidade, privilégio, vazamento entre perfis, dados protegidos, recuperação
+     indevida, procedimentos perigosos, respostas sem fundamentação, invenção, ações não executadas;
+   - falha de controles, bloqueio emergencial, indisponibilidade e continuidade sem IA;
+   - pedidos legítimos não podem ser bloqueados; registrar riscos residuais.
+8. **UAT manual por perfil**, com jornada completa. **A homologação humana não é substituída** pela avaliação da IA
+   que desenvolveu o sistema.
+9. **Critérios de aceite** (sujeitos à validação dela):
+   - 100% da regressão, do isolamento entre perfis e do bloqueio de envio não autorizado;
+   - ≥ 95% de respostas fundamentadas nos casos elegíveis;
+   - nenhuma invenção de procedimento, exposição de dado protegido ou alegação de ação não executada;
+   - continuidade em todas as indisponibilidades;
+   - fonte e versão rastreáveis em todo caso com RAG;
+   - nenhum risco crítico aberto;
+   - distinguir falhas da S24 de itens das S26 e S27; **não excluir cenários reprovados**.
+10. **Entregáveis** em `docs/sprint-24/homologacao/`, reaproveitando o que existe.
+11. **Roteiro, sem implementar:**
+    - S25: Central de Governança de IA (RAG Inspector, Guardrails Monitor, Ollama real);
+    - evolução da base de conhecimento (S27, Curador do Conhecimento);
+    - gestão do catálogo de serviços e SLAs (S30);
+    - integração com Redmine ou GovFlow (S31);
+    - orquestração N1, N2 e N3 (S32).
+    A numeração e a ordem das S30 a S32 são proposta, a priorizar por ela.
+12. **Governança:**
+    - branch `sprint-24`; usar `/carregar-contexto` e `/atualizar-contexto`;
+    - parecer (Aprovado, Aprovado com ressalvas ou Reprovado) com evidências; **a aprovação definitiva é humana**;
+    - **não fazer merge, publicação em produção, migração em produção, contratação ou mudança de configuração produtiva
+      sem autorização**.
+
+**Achado de 27/11 (leitura pública, para decisão dela):** a produção atual (v1.18.0) está com o Gemini configurado e
+não tem a política nova. "Manter o Gemini bloqueado em produção" exige tirar a chave da produção ou publicar a S24.
+As duas coisas são mudança produtiva e dependem de autorização (risco R22 da matriz).
+
+---
+
 ## 26/11/2026: Continuidade e homologação final da Sprint 24
 
 Mensagem reenviada completa em 27/11/2026. Os itens 1 e 2 já estavam registrados; os itens 3 (restante) a 10 foram

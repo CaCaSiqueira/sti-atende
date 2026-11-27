@@ -520,12 +520,15 @@ src/types/       tipos compartilhados
 | 21 | Efetividade do agente e validação (desempenho e segurança) | 1.16.0 | ✅ |
 | 22 | App no celular: instalável, barra de abas e tela "Sem conexão" | 1.17.0 | ✅ |
 | 23 | Auditoria do RAG: testes de fluxo, homologação, produção controlada e arquitetura revisada | 1.18.0 | ✅ |
-| 24 | RAG funcional com AI Guardrails e AI Gateway (consistência, mascaramento, bloqueio emergencial, versões, eventos de segurança) | — | Implementada no branch `sprint-24`; publicação com autorização, depois do Demoday |
-| 25 | RAG Inspector e Guardrails Monitor (tela única), provedores de IA e teste com modelos locais | — | Planejada |
+| 24 | RAG funcional com AI Guardrails e AI Gateway (consistência, mascaramento, bloqueio emergencial, versões, eventos de segurança; política 1.2) | — | Em homologação no branch `sprint-24` ([`docs/sprint-24/homologacao/`](docs/sprint-24/homologacao/)); publicação só com autorização |
+| 25 | Central de Governança de IA: RAG Inspector e Guardrails Monitor (tela da STI), provedores e limites de consumo, Ollama real | — | Planejada |
 | 26 | Busca híbrida e avaliação de embeddings | — | Planejada |
-| 27 | Gestor do Conhecimento e curadoria humana | — | Planejada |
+| 27 | Curador do Conhecimento: evolução da base com curadoria humana | — | Planejada |
 | 28 | Indicadores reais de efetividade e resolutividade | — | Planejada |
 | 29 | Avaliação automatizada da qualidade das respostas | — | Planejada |
+| 30 | Gestão do catálogo de serviços e SLAs | — | Proposta (27/11), a priorizar |
+| 31 | Integração com Redmine ou GovFlow | — | Proposta (27/11), a priorizar; depende da ferramenta e da rede da SEMA |
+| 32 | Orquestração N1, N2 e N3 | — | Proposta (27/11), a priorizar |
 
 A versão **1.0.0** é a primeira estável: plano de entrega concluído e sistema no ar.
 

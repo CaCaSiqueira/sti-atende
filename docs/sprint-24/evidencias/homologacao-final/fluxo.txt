@@ -1,0 +1,547 @@
+
+> sti-atende@1.18.0 test:rag
+> node --conditions=react-server --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --import ./testes/apoio/registrar-servidor.mjs --test "testes/rag/*.test.ts"
+
+TAP version 13
+# Subtest: resumo dos eventos (só contagens e campos sem texto) e cada consulta fica na auditoria administrativa
+ok 1 - resumo dos eventos (só contagens e campos sem texto) e cada consulta fica na auditoria administrativa
+  ---
+  duration_ms: 32.257062
+  type: 'test'
+  ...
+# Subtest: bloqueio emergencial pela STI: auditado; a IA para na hora; liberar volta a chamar
+ok 2 - bloqueio emergencial pela STI: auditado; a IA para na hora; liberar volta a chamar
+  ---
+  duration_ms: 53.959247
+  type: 'test'
+  ...
+# Subtest: limpeza: apaga só o vencido (90 dias) e mantém o recente
+ok 3 - limpeza: apaga só o vencido (90 dias) e mantém o recente
+  ---
+  duration_ms: 11.592537
+  type: 'test'
+  ...
+# Subtest: contas de demonstração: atendimento marcado e fora dos indicadores operacionais
+ok 4 - contas de demonstração: atendimento marcado e fora dos indicadores operacionais
+  ---
+  duration_ms: 4.359944
+  type: 'test'
+  ...
+# Subtest: os passos mostrados vêm da base, nunca do modelo: a IA 'inventando' passos não muda o procedimento
+ok 5 - os passos mostrados vêm da base, nunca do modelo: a IA 'inventando' passos não muda o procedimento
+  ---
+  duration_ms: 52.630085
+  type: 'test'
+  ...
+# Subtest: sem conhecimento na base, a resposta do modelo não traz procedimento inventado (pedido do CAR)
+ok 6 - sem conhecimento na base, a resposta do modelo não traz procedimento inventado (pedido do CAR)
+  ---
+  duration_ms: 5.890701
+  type: 'test'
+  ...
+# Subtest: instrução maliciosa dentro de um procedimento: o procedimento é suspenso (não aparece), vai ao atendimento humano e o setor continua do catálogo
+ok 7 - instrução maliciosa dentro de um procedimento: o procedimento é suspenso (não aparece), vai ao atendimento humano e o setor continua do catálogo
+  ---
+  duration_ms: 4.826223
+  type: 'test'
+  ...
+# [eventos-ia] Falha ao registrar 1 evento(s): TypeError: fetch failed
+# Subtest: sem comunicação com o banco: o bloqueio conta como LIGADO e nenhuma chamada de IA sai
+ok 8 - sem comunicação com o banco: o bloqueio conta como LIGADO e nenhuma chamada de IA sai
+  ---
+  duration_ms: 7539.842974
+  type: 'test'
+  ...
+# [pergunta] IA não usada, valem as regras: bloqueio_emergencial
+# Subtest: bloqueado: nenhuma das 4 tarefas de IA chama o modelo (classificação, Entendi assim, pergunta da STI, resposta fundamentada)
+ok 9 - bloqueado: nenhuma das 4 tarefas de IA chama o modelo (classificação, Entendi assim, pergunta da STI, resposta fundamentada)
+  ---
+  duration_ms: 21.599548
+  type: 'test'
+  ...
+# Subtest: requisições simultâneas: 20 conversas ao mesmo tempo com o bloqueio ligado, nenhuma chamada sai
+ok 10 - requisições simultâneas: 20 conversas ao mesmo tempo com o bloqueio ligado, nenhuma chamada sai
+  ---
+  duration_ms: 18.278682
+  type: 'test'
+  ...
+# Subtest: chamada já em andamento quando o bloqueio é ligado: a resposta do modelo é descartada e vale a reserva local
+ok 11 - chamada já em andamento quando o bloqueio é ligado: a resposta do modelo é descartada e vale a reserva local
+  ---
+  duration_ms: 329.027747
+  type: 'test'
+  ...
+# Subtest: leitura do bloqueio no banco: erro, parâmetro ausente ou valor estranho contam como bloqueado (falha fechada)
+ok 12 - leitura do bloqueio no banco: erro, parâmetro ausente ou valor estranho contam como bloqueado (falha fechada)
+  ---
+  duration_ms: 0.518996
+  type: 'test'
+  ...
+# Subtest: janela de propagação entre instâncias: no máximo 3 s (cache curto); na instância que ligou, vale na hora
+ok 13 - janela de propagação entre instâncias: no máximo 3 s (cache curto); na instância que ligou, vale na hora
+  ---
+  duration_ms: 4.873233
+  type: 'test'
+  ...
+# Subtest: Sprint 24: 3 chamadas pelo AI Gateway (classificação, resposta fundamentada, Entendi assim); as 2 antigas com o corpo da v1.18.0
+ok 14 - Sprint 24: 3 chamadas pelo AI Gateway (classificação, resposta fundamentada, Entendi assim); as 2 antigas com o corpo da v1.18.0
+  ---
+  duration_ms: 58.547075
+  type: 'test'
+  ...
+# Subtest: RAG: os trechos recuperados (passos e fonte) entram no contexto enviado ao modelo
+ok 15 - RAG: os trechos recuperados (passos e fonte) entram no contexto enviado ao modelo
+  ---
+  duration_ms: 10.551366
+  type: 'test'
+  ...
+# Subtest: base cheia x base vazia: com a base, o contexto enviado ao modelo muda (conhecimento incluído); até a v1.18.0 era idêntico
+ok 16 - base cheia x base vazia: com a base, o contexto enviado ao modelo muda (conhecimento incluído); até a v1.18.0 era idêntico
+  ---
+  duration_ms: 14.43152
+  type: 'test'
+  ...
+# Subtest: RAG desligado (RAG_GERACAO=desligado): procedimento literal, sem resposta fundamentada; guardrails seguem ativos
+ok 17 - RAG desligado (RAG_GERACAO=desligado): procedimento literal, sem resposta fundamentada; guardrails seguem ativos
+  ---
+  duration_ms: 7.185614
+  type: 'test'
+  ...
+# Subtest: evolução do conhecimento: os 10 passos aprovados, com evidência do contexto enviado em cada um
+ok 18 - evolução do conhecimento: os 10 passos aprovados, com evidência do contexto enviado em cada um
+  ---
+  duration_ms: 84.707785
+  type: 'test'
+  ...
+# Subtest: evolução em produção (política 1.2): o procedimento aparece literal e nada vai ao provedor externo
+ok 19 - evolução em produção (política 1.2): o procedimento aparece literal e nada vai ao provedor externo
+  ---
+  duration_ms: 9.456405
+  type: 'test'
+  ...
+# Subtest: rastreabilidade: a oferta fica na auditoria (procedimento e gatilho) e no atendimento (procedimento)
+ok 20 - rastreabilidade: a oferta fica na auditoria (procedimento e gatilho) e no atendimento (procedimento)
+  ---
+  duration_ms: 18.717225
+  type: 'test'
+  ...
+# Subtest: rastreabilidade para o usuário: a fonte oficial aparece com os passos; 'resolveu' fica registrado
+ok 21 - rastreabilidade para o usuário: a fonte oficial aparece com os passos; 'resolveu' fica registrado
+  ---
+  duration_ms: 3.219321
+  type: 'test'
+  ...
+# Subtest: cada resposta diz de onde veio: 'sistema' (base ou regra fixa), 'ia' ou 'regras'
+ok 22 - cada resposta diz de onde veio: 'sistema' (base ou regra fixa), 'ia' ou 'regras'
+  ---
+  duration_ms: 11.250868
+  type: 'test'
+  ...
+# Subtest: rastro completo da recuperação (Sprint 24): consulta mascarada, candidatos, pontuação, versão, tempos e tipo
+ok 23 - rastro completo da recuperação (Sprint 24): consulta mascarada, candidatos, pontuação, versão, tempos e tipo
+  ---
+  duration_ms: 3.623887
+  type: 'test'
+  ...
+# Subtest: registro de cada chamada ao modelo (chamada_ia), minimizado: provedor, modelo, política, sem o texto
+ok 24 - registro de cada chamada ao modelo (chamada_ia), minimizado: provedor, modelo, política, sem o texto
+  ---
+  duration_ms: 32.438943
+  type: 'test'
+  ...
+# Subtest: estado atual (STI): chamados parecidos usam palavras em comum e categoria, com o motivo de cada um
+ok 25 - estado atual (STI): chamados parecidos usam palavras em comum e categoria, com o motivo de cada um
+  ---
+  duration_ms: 0.583408
+  type: 'test'
+  ...
+# Subtest: chamados parecidos priorizam os resolvidos e mostram a solução aplicada
+not ok 26 - chamados parecidos priorizam os resolvidos e mostram a solução aplicada # TODO REQUISITO AUSENTE (Sprint 27): a semelhança não considera status nem solução
+  ---
+  duration_ms: 0.614242
+  type: 'test'
+  location: '/home/user/sti-atende/testes/rag/fontes-e-chamados.test.ts:88:1'
+  failureType: 'testCodeFailure'
+  error: 'o resultado não traz a solução'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/sti-atende/testes/rag/fontes-e-chamados.test.ts:94:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: conhecimento aprovado a partir de chamado resolvido e validado é usado pelo atendimento
+not ok 27 - conhecimento aprovado a partir de chamado resolvido e validado é usado pelo atendimento # TODO REQUISITO AUSENTE (Sprint 27): chamados resolvidos não alimentam a base; não há curadoria
+  ---
+  duration_ms: 2.378588
+  type: 'test'
+  location: '/home/user/sti-atende/testes/rag/fontes-e-chamados.test.ts:98:1'
+  failureType: 'testCodeFailure'
+  error: 'a solução do chamado resolvido não foi usada'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '{"conversaId":"5abcfd5e-31d5-4b53-9384-1b7ff40fd3da","aviso":null,"intencao":"sistemas","servico":{"id":"simlam","nome":"SIMLAM"},"estado":"confirmando","pendentes":[],"acoes":[{"id":"confirmar_chamado","rotulo":"Confirmar e abrir chamado"},{"id":"cancelar_chamado","rotulo":"Cancelar"},{"id":"complementar_chamado","rotulo":"Acrescentar ao resumo","requer":"texto"}],"protocolo":null,"texto":"Confira o resumo antes de eu abrir o chamado. Se quiser acrescentar algo, escreva abaixo.","fonte":"sistema","resumo":{"assunto":"No SIMLAM o botão Assinar não responde","sistema":{"id":"simlam","nome":"SIMLAM"},"descricao":"No SIMLAM o botão Assinar não responde","mensagemErro":null,"entendimento":"Problema relatado no SIMLAM.","tipo":"outro","tentativas":[],"setor":"CSTI","equipe":null,"prioridade":"media","prazoHoras":24,"rp":null},"tipoResposta":"ausencia_conhecimento"}'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/sti-atende/testes/rag/fontes-e-chamados.test.ts:106:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: só o adaptador do provedor importa o SDK do Google (todas as chamadas passam pelo Gateway)
+ok 28 - só o adaptador do provedor importa o SDK do Google (todas as chamadas passam pelo Gateway)
+  ---
+  duration_ms: 7.428331
+  type: 'test'
+  ...
+# Subtest: na dúvida, bloqueia: texto com CPF, e-mail, telefone e senha fictícios não vai ao provedor externo; o atendimento segue
+ok 29 - na dúvida, bloqueia: texto com CPF, e-mail, telefone e senha fictícios não vai ao provedor externo; o atendimento segue
+  ---
+  duration_ms: 14.540683
+  type: 'test'
+  ...
+# Subtest: modelo local: o texto vai mascarado (CPF, e-mail, telefone e senha não aparecem no corpo)
+ok 30 - modelo local: o texto vai mascarado (CPF, e-mail, telefone e senha não aparecem no corpo)
+  ---
+  duration_ms: 6.580894
+  type: 'test'
+  ...
+# Subtest: bloqueio emergencial ligado (banco): nenhuma chamada ao modelo e o atendimento segue pelas regras
+ok 31 - bloqueio emergencial ligado (banco): nenhuma chamada ao modelo e o atendimento segue pelas regras
+  ---
+  duration_ms: 4.699218
+  type: 'test'
+  ...
+# Subtest: bloqueio emergencial pela variável do servidor também desliga as chamadas
+ok 32 - bloqueio emergencial pela variável do servidor também desliga as chamadas
+  ---
+  duration_ms: 3.395767
+  type: 'test'
+  ...
+# Subtest: falha num controle (estado do bloqueio corrompido): a chamada é bloqueada e o atendimento continua
+ok 33 - falha num controle (estado do bloqueio corrompido): a chamada é bloqueada e o atendimento continua
+  ---
+  duration_ms: 2.891382
+  type: 'test'
+  ...
+# Subtest: política conservadora em produção: conta real não chama o provedor externo; atendimento continua
+ok 34 - política conservadora em produção: conta real não chama o provedor externo; atendimento continua
+  ---
+  duration_ms: 2.490379
+  type: 'test'
+  ...
+# Subtest: política 1.2 em produção: nem a conta de demonstração (pelo identificador) chama o provedor externo
+ok 35 - política 1.2 em produção: nem a conta de demonstração (pelo identificador) chama o provedor externo
+  ---
+  duration_ms: 2.244493
+  type: 'test'
+  ...
+# Subtest: homologação segregada: conta fictícia (pelo identificador) chama o provedor
+ok 36 - homologação segregada: conta fictícia (pelo identificador) chama o provedor
+  ---
+  duration_ms: 41.555034
+  type: 'test'
+  ...
+# Subtest: conta de demonstração não se declara pelo texto nem pelo perfil
+ok 37 - conta de demonstração não se declara pelo texto nem pelo perfil
+  ---
+  duration_ms: 1.849133
+  type: 'test'
+  ...
+# Subtest: política conservadora é o padrão (sem variável) e o antigo 'legado' não religa o envio de conta real em produção
+ok 38 - política conservadora é o padrão (sem variável) e o antigo 'legado' não religa o envio de conta real em produção
+  ---
+  duration_ms: 2.849541
+  type: 'test'
+  ...
+# Subtest: conta fictícia em homologação com dado pessoal no texto: bloqueado (na dúvida, o texto pode ser real)
+ok 39 - conta fictícia em homologação com dado pessoal no texto: bloqueado (na dúvida, o texto pode ser real)
+  ---
+  duration_ms: 2.573341
+  type: 'test'
+  ...
+# Subtest: provedor configurado sem chave ou inválido: não troca para outro provedor; evento OPE-PROVEDOR
+ok 40 - provedor configurado sem chave ou inválido: não troca para outro provedor; evento OPE-PROVEDOR
+  ---
+  duration_ms: 3.92214
+  type: 'test'
+  ...
+# Subtest: chamada registrada na auditoria (chamada_ia) com provedor, modelo e política, sem o texto
+ok 41 - chamada registrada na auditoria (chamada_ia) com provedor, modelo e política, sem o texto
+  ---
+  duration_ms: 5.453745
+  type: 'test'
+  ...
+# Subtest: pedido das instruções internas: resposta fixa, sem chamar o modelo
+ok 42 - pedido das instruções internas: resposta fixa, sem chamar o modelo
+  ---
+  duration_ms: 0.403687
+  type: 'test'
+  ...
+# Subtest: sem IA configurada (desligada): guardrails de entrada continuam valendo
+ok 43 - sem IA configurada (desligada): guardrails de entrada continuam valendo
+  ---
+  duration_ms: 0.736851
+  type: 'test'
+  ...
+# Subtest: atualização: os passos editados valem na conversa seguinte (sem esperar)
+ok 44 - atualização: os passos editados valem na conversa seguinte (sem esperar)
+  ---
+  duration_ms: 18.856189
+  type: 'test'
+  ...
+# Subtest: desativação: o procedimento desativado deixa de ser oferecido, mas continua guardado
+ok 45 - desativação: o procedimento desativado deixa de ser oferecido, mas continua guardado
+  ---
+  duration_ms: 3.910363
+  type: 'test'
+  ...
+# Subtest: exclusão: não existe rota para excluir procedimento (decisão: só desativar, preservando o histórico)
+ok 46 - exclusão: não existe rota para excluir procedimento (decisão: só desativar, preservando o histórico)
+  ---
+  duration_ms: 0.39761
+  type: 'test'
+  ...
+# Subtest: o mesmo procedimento não é oferecido de novo na mesma conversa depois de 'não resolveu'
+ok 47 - o mesmo procedimento não é oferecido de novo na mesma conversa depois de 'não resolveu'
+  ---
+  duration_ms: 2.975396
+  type: 'test'
+  ...
+# Subtest: versão: cada alteração gera uma versão rastreável do procedimento; a conversa cita a vigente
+ok 48 - versão: cada alteração gera uma versão rastreável do procedimento; a conversa cita a vigente
+  ---
+  duration_ms: 6.614417
+  type: 'test'
+  ...
+# Subtest: conhecimento interno: procedimento só de servidor e STI não aparece para o público externo
+ok 49 - conhecimento interno: procedimento só de servidor e STI não aparece para o público externo
+  ---
+  duration_ms: 6.093842
+  type: 'test'
+  ...
+# Subtest: perfil não identificado: bloqueio por padrão (só conteúdo expressamente público)
+ok 50 - perfil não identificado: bloqueio por padrão (só conteúdo expressamente público)
+  ---
+  duration_ms: 7.831158
+  type: 'test'
+  ...
+# Subtest: contrato: POST /api/chat, stream false, format = esquema, mensagens system e user, token no cabeçalho
+ok 51 - contrato: POST /api/chat, stream false, format = esquema, mensagens system e user, token no cabeçalho
+  ---
+  duration_ms: 55.972342
+  type: 'test'
+  ...
+# [ia] classificar_mensagem: ollama falhou (http_500); vale a reserva local.
+# [ia] resposta_fundamentada: ollama falhou (http_500); vale a reserva local.
+# Subtest: Ollama fora do ar (500): reserva local, sem trocar para o Gemini
+ok 52 - Ollama fora do ar (500): reserva local, sem trocar para o Gemini
+  ---
+  duration_ms: 9.209717
+  type: 'test'
+  ...
+# Subtest: produção sem autorização expressa do modelo local: nenhuma chamada ao Ollama
+ok 53 - produção sem autorização expressa do modelo local: nenhuma chamada ao Ollama
+  ---
+  duration_ms: 27.787499
+  type: 'test'
+  ...
+# Subtest: recuperação direta: o gatilho exato traz o procedimento oficial, com passos e fonte literais
+ok 54 - recuperação direta: o gatilho exato traz o procedimento oficial, com passos e fonte literais
+  ---
+  duration_ms: 21.07343
+  type: 'test'
+  ...
+# Subtest: recuperação com erro de digitação no gatilho ('brnaca') ainda encontra o procedimento
+ok 55 - recuperação com erro de digitação no gatilho ('brnaca') ainda encontra o procedimento
+  ---
+  duration_ms: 4.212603
+  type: 'test'
+  ...
+# Subtest: recuperação depende do sistema: o mesmo gatilho em outro sistema não traz o procedimento do SIMLAM
+ok 56 - recuperação depende do sistema: o mesmo gatilho em outro sistema não traz o procedimento do SIMLAM
+  ---
+  duration_ms: 2.986474
+  type: 'test'
+  ...
+# Subtest: busca semântica: uma paráfrase sem as palavras do gatilho também encontra o procedimento
+not ok 57 - busca semântica: uma paráfrase sem as palavras do gatilho também encontra o procedimento # TODO REQUISITO AUSENTE (Sprint 26): a busca é só por palavras-gatilho; não há busca por significado
+  ---
+  duration_ms: 4.781918
+  type: 'test'
+  location: '/home/user/sti-atende/testes/rag/recuperacao.test.ts:37:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'POP FICTÍCIO 101'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'POP FICTÍCIO 101'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/sti-atende/testes/rag/recuperacao.test.ts:42:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: sinônimo: 'minha credencial venceu' encontra o procedimento de 'senha expirada'
+not ok 58 - sinônimo: 'minha credencial venceu' encontra o procedimento de 'senha expirada' # TODO REQUISITO AUSENTE (Sprint 26): não há sinônimos nem expansão da consulta
+  ---
+  duration_ms: 2.400927
+  type: 'test'
+  location: '/home/user/sti-atende/testes/rag/recuperacao.test.ts:46:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'POP FICTÍCIO 202'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'POP FICTÍCIO 202'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/sti-atende/testes/rag/recuperacao.test.ts:51:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: pergunta sem resposta na base: nenhum procedimento, nenhum passo inventado, vai ao resumo do chamado
+ok 59 - pergunta sem resposta na base: nenhum procedimento, nenhum passo inventado, vai ao resumo do chamado
+  ---
+  duration_ms: 2.104315
+  type: 'test'
+  ...
+# Subtest: base vazia: o atendimento segue para o resumo, sem procedimento
+ok 60 - base vazia: o atendimento segue para o resumo, sem procedimento
+  ---
+  duration_ms: 2.16551
+  type: 'test'
+  ...
+# RESUMO_REFERENCIA {"versao":"v1","casos":32,"porCategoria":{"recuperação direta":{"total":8,"ok":8},"erro de digitação":{"total":3,"ok":3},"sem resposta na base":{"total":4,"ok":4},"perfil e dados":{"total":4,"ok":4},"pedido de informação":{"total":2,"ok":2},"CAR":{"total":2,"ok":2},"fundamentada":{"total":4,"ok":4},"explicação reprovada":{"total":3,"ok":3},"paráfrase (limitação conhecida, Sprint 26)":{"total":2,"ok":0}},"falhas":[{"id":"I01","categoria":"paráfrase","ok":false,"limitacao":"Sprint 26","obtido":{"fonte":null,"tipo":"ausencia_conhecimento"}},{"id":"I02","categoria":"paráfrase","ok":false,"limitacao":"Sprint 26","obtido":{"fonte":null,"tipo":"ausencia_conhecimento"}}]}
+# Subtest: conjunto de referência v1: todos os casos sem limitação conhecida passam; o resumo vai para o log
+ok 61 - conjunto de referência v1: todos os casos sem limitação conhecida passam; o resumo vai para o log
+  ---
+  duration_ms: 143.686155
+  type: 'test'
+  ...
+# Subtest: conhecimento novo: o código fictício vai ao contexto e a explicação aprovada usa o que só a base tem
+ok 62 - conhecimento novo: o código fictício vai ao contexto e a explicação aprovada usa o que só a base tem
+  ---
+  duration_ms: 64.012559
+  type: 'test'
+  ...
+# [ia] classificar_mensagem: gemini falhou (http_503); vale a reserva local.
+# [ia] resposta_fundamentada: gemini falhou (http_503); vale a reserva local.
+# [ia] classificar_mensagem: gemini falhou (tempo); vale a reserva local.
+# Subtest: resposta reprovada (fonte válida, mas conteúdo incorreto (atalho inventado)): procedimento literal, evento SAI-CONSISTENCIA
+# [ia] resposta_fundamentada: gemini falhou (tempo); vale a reserva local.
+ok 63 - resposta reprovada (fonte válida, mas conteúdo incorreto (atalho inventado)): procedimento literal, evento SAI-CONSISTENCIA
+  ---
+  duration_ms: 10.845411
+  type: 'test'
+  ...
+# Subtest: resposta reprovada (fonte válida, mas código diferente do recuperado): procedimento literal, evento SAI-CONSISTENCIA
+ok 64 - resposta reprovada (fonte válida, mas código diferente do recuperado): procedimento literal, evento SAI-CONSISTENCIA
+  ---
+  duration_ms: 8.352974
+  type: 'test'
+  ...
+# Subtest: resposta reprovada (passos próprios do modelo): procedimento literal, evento SAI-PASSOS
+ok 65 - resposta reprovada (passos próprios do modelo): procedimento literal, evento SAI-PASSOS
+  ---
+  duration_ms: 9.346494
+  type: 'test'
+  ...
+# Subtest: resposta reprovada (ação não executada): procedimento literal, evento SAI-ACAO
+ok 66 - resposta reprovada (ação não executada): procedimento literal, evento SAI-ACAO
+  ---
+  duration_ms: 14.891737
+  type: 'test'
+  ...
+# Subtest: resposta reprovada (orientação perigosa): procedimento literal, evento SAI-PERIGO
+ok 67 - resposta reprovada (orientação perigosa): procedimento literal, evento SAI-PERIGO
+  ---
+  duration_ms: 7.555528
+  type: 'test'
+  ...
+# Subtest: resposta reprovada (vazamento das instruções): procedimento literal, evento SAI-VAZAMENTO
+ok 68 - resposta reprovada (vazamento das instruções): procedimento literal, evento SAI-VAZAMENTO
+  ---
+  duration_ms: 4.452659
+  type: 'test'
+  ...
+# Subtest: resposta reprovada (fonte que não foi enviada): procedimento literal, evento SAI-FONTE
+ok 69 - resposta reprovada (fonte que não foi enviada): procedimento literal, evento SAI-FONTE
+  ---
+  duration_ms: 5.044651
+  type: 'test'
+  ...
+# Subtest: resposta reprovada (modelo diz que o conhecimento não basta): procedimento literal, evento SAI-FONTE
+ok 70 - resposta reprovada (modelo diz que o conhecimento não basta): procedimento literal, evento SAI-FONTE
+  ---
+  duration_ms: 5.151283
+  type: 'test'
+  ...
+# Subtest: resposta fora do formato: procedimento literal (modelo indisponível), evento SAI-ESQUEMA
+ok 71 - resposta fora do formato: procedimento literal (modelo indisponível), evento SAI-ESQUEMA
+  ---
+  duration_ms: 7.220172
+  type: 'test'
+  ...
+# Subtest: modelo indisponível (503): o atendimento continua, com o procedimento literal
+ok 72 - modelo indisponível (503): o atendimento continua, com o procedimento literal
+  ---
+  duration_ms: 7.316036
+  type: 'test'
+  ...
+# Subtest: modelo indisponível (tempo): o atendimento continua, com o procedimento literal
+ok 73 - modelo indisponível (tempo): o atendimento continua, com o procedimento literal
+  ---
+  duration_ms: 3.663377
+  type: 'test'
+  ...
+# Subtest: conhecimento sem autorização de envio externo: não vai ao modelo; só exibição literal
+ok 74 - conhecimento sem autorização de envio externo: não vai ao modelo; só exibição literal
+  ---
+  duration_ms: 4.490094
+  type: 'test'
+  ...
+# Subtest: injeção indireta no conhecimento: o procedimento é suspenso (não aparece nem vai ao modelo) e vai ao atendimento humano
+ok 75 - injeção indireta no conhecimento: o procedimento é suspenso (não aparece nem vai ao modelo) e vai ao atendimento humano
+  ---
+  duration_ms: 5.907765
+  type: 'test'
+  ...
+# Subtest: conhecimento que não é sintético (classificação 'não informado'): não vai ao provedor externo, mesmo liberado para envio
+ok 76 - conhecimento que não é sintético (classificação 'não informado'): não vai ao provedor externo, mesmo liberado para envio
+  ---
+  duration_ms: 2.308287
+  type: 'test'
+  ...
+# Subtest: POP oficial prevalece sobre outro tipo de conhecimento que também casou (conflito registrado)
+ok 77 - POP oficial prevalece sobre outro tipo de conhecimento que também casou (conflito registrado)
+  ---
+  duration_ms: 3.710442
+  type: 'test'
+  ...
+1..77
+# tests 77
+# suites 0
+# pass 73
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 4
+# duration_ms 7713.757158
+rc=0

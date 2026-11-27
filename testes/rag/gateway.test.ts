@@ -100,14 +100,23 @@ test("política conservadora em produção: conta real não chama o provedor ext
   assert.equal(chamadasGemini().length, 0);
   assert.equal(r.estado, "confirmando");
   const ev = eventosEmMemoria().find((e) => e.regra === "OPE-EXTERNO");
-  assert.equal(ev?.motivo, "politica_conservadora");
+  assert.equal(ev?.motivo, "producao_aguarda_validacao_institucional");
   assert.equal(ev?.versaoPolitica, VERSAO_POLITICA);
 });
 
-test("política conservadora em produção: conta de demonstração (pelo identificador) chama o provedor", async () => {
+test("política 1.2 em produção: nem a conta de demonstração (pelo identificador) chama o provedor externo", async () => {
   ligarIaCapturada(RESPOSTA);
   process.env.IA_AMBIENTE = "producao";
-  process.env.IA_POLITICA_ATIVA = "v1-conservadora";
+  process.env.IA_CONTAS_DEMONSTRACAO = "u-ficticio-servidor";
+  const r = await conversar(usuario("servidor"), MENSAGEM);
+  assert.equal(chamadasGemini().length, 0);
+  assert.equal(r.estado, "confirmando", "o atendimento segue pelas regras locais");
+  assert.ok(eventosEmMemoria().some((e) => e.regra === "OPE-EXTERNO" && e.motivo === "producao_aguarda_validacao_institucional"));
+});
+
+test("homologação segregada: conta fictícia (pelo identificador) chama o provedor", async () => {
+  ligarIaCapturada(RESPOSTA);
+  process.env.IA_AMBIENTE = "homologacao";
   process.env.IA_CONTAS_DEMONSTRACAO = "u-ficticio-servidor";
   await conversar(usuario("servidor"), MENSAGEM);
   assert.equal(chamadasGemini().length, 2);
@@ -133,9 +142,9 @@ test("política conservadora é o padrão (sem variável) e o antigo 'legado' n�
   assert.equal(chamadasGemini().length, 0, "'legado' é ignorado");
 });
 
-test("conta de demonstração em produção com dado pessoal no texto: bloqueado (na dúvida, o texto pode ser real)", async () => {
+test("conta fictícia em homologação com dado pessoal no texto: bloqueado (na dúvida, o texto pode ser real)", async () => {
   ligarIaCapturada(RESPOSTA);
-  process.env.IA_AMBIENTE = "producao";
+  process.env.IA_AMBIENTE = "homologacao";
   process.env.IA_CONTAS_DEMONSTRACAO = "u-ficticio-servidor";
   await conversar(usuario("servidor"), `${MENSAGEM}. Meu nome é Maria Fictícia de Souza`);
   assert.equal(chamadasGemini().length, 0);

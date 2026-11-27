@@ -176,8 +176,18 @@ test("[LLM02] produção, conta real: nem a classificação nem a resposta funda
   assert.equal(r.procedimento?.fonte, TELA_BRANCA.fonte, "o procedimento literal continua");
 });
 
-test("[LLM02] na dúvida, bloqueia: conta de demonstração escrevendo dado que pode ser real (nome, endereço) não vai ao externo", async () => {
+test("[LLM02] política 1.2: em produção, conta de demonstração com texto e conhecimento sintéticos: nenhuma chamada externa", async () => {
   process.env.IA_AMBIENTE = "producao";
+  modelo();
+  await comModeloExterno([TELA_BRANCA]);
+  const r = await conversar(usuario("servidor"), MSG);
+  assert.equal(chamadasGemini().length, 0);
+  assert.equal(r.procedimento?.fonte, TELA_BRANCA.fonte, "o procedimento literal continua");
+  assert.ok(eventosEmMemoria().some((e) => e.motivo === "producao_aguarda_validacao_institucional"));
+});
+
+test("[LLM02] na dúvida, bloqueia: conta fictícia em homologação escrevendo dado que pode ser real (nome, endereço) não vai ao externo", async () => {
+  process.env.IA_AMBIENTE = "homologacao";
   modelo();
   await comModeloExterno([TELA_BRANCA]);
   await conversar(usuario("externo"), `${MSG}. Sou a Beatriz Fictícia e moro na rua das flores`);

@@ -1,0 +1,429 @@
+
+> sti-atende@1.18.0 test:banco
+> node --test "supabase/testes/*.test.ts"
+
+TAP version 13
+# (node:1906) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/sti-atende/supabase/testes/analise.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/sti-atende/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: total, situação e limites do período batem com o SQL de referência
+ok 1 - total, situação e limites do período batem com o SQL de referência
+  ---
+  duration_ms: 278.282529
+  type: 'test'
+  ...
+# Subtest: chamados por sistema (com 'não informado') batem com o SQL de referência
+ok 2 - chamados por sistema (com 'não informado') batem com o SQL de referência
+  ---
+  duration_ms: 4.207762
+  type: 'test'
+  ...
+# Subtest: tempo médio de resolução e SLA batem com o SQL de referência
+ok 3 - tempo médio de resolução e SLA batem com o SQL de referência
+  ---
+  duration_ms: 5.13553
+  type: 'test'
+  ...
+# Subtest: filtros combinados batem com o SQL de referência
+ok 4 - filtros combinados batem com o SQL de referência
+  ---
+  duration_ms: 1.721828
+  type: 'test'
+  ...
+# Subtest: categoria técnica (Sprint 19): contagem por categoria e recorrência por categoria batem com o SQL de referência
+ok 5 - categoria técnica (Sprint 19): contagem por categoria e recorrência por categoria batem com o SQL de referência
+  ---
+  duration_ms: 9.582769
+  type: 'test'
+  ...
+# Subtest: efetividade do agente (Sprint 21): desfechos, procedimentos e perguntas batem com o SQL de referência
+ok 6 - efetividade do agente (Sprint 21): desfechos, procedimentos e perguntas batem com o SQL de referência
+  ---
+  duration_ms: 13.542099
+  type: 'test'
+  ...
+# Subtest: o banco recusa tipo de erro e desfecho fora da lista; um chamado nasce de um atendimento só
+ok 7 - o banco recusa tipo de erro e desfecho fora da lista; um chamado nasce de um atendimento só
+  ---
+  duration_ms: 3.374195
+  type: 'test'
+  ...
+# Subtest: parâmetros das regras gravados com os padrões documentados
+ok 8 - parâmetros das regras gravados com os padrões documentados
+  ---
+  duration_ms: 0.878777
+  type: 'test'
+  ...
+# (node:1907) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/sti-atende/supabase/testes/busca.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/sti-atende/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: busca no banco ignora acentos e maiúsculas, como a busca antiga
+ok 9 - busca no banco ignora acentos e maiúsculas, como a busca antiga
+  ---
+  duration_ms: 233.556597
+  type: 'test'
+  ...
+# Subtest: a coluna acompanha as mudanças (é calculada pelo banco)
+ok 10 - a coluna acompanha as mudanças (é calculada pelo banco)
+  ---
+  duration_ms: 4.682925
+  type: 'test'
+  ...
+# (node:1913) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/sti-atende/supabase/testes/car.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/sti-atende/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 10 pedidos simultâneos do mesmo solicitante: só 1 aceito; os 9 recebem a mesma próxima liberação
+ok 11 - 10 pedidos simultâneos do mesmo solicitante: só 1 aceito; os 9 recebem a mesma próxima liberação
+  ---
+  duration_ms: 258.818918
+  type: 'test'
+  ...
+# Subtest: solicitantes diferentes não se bloqueiam
+ok 12 - solicitantes diferentes não se bloqueiam
+  ---
+  duration_ms: 2.617352
+  type: 'test'
+  ...
+# Subtest: passada a janela, um novo pedido é aceito
+ok 13 - passada a janela, um novo pedido é aceito
+  ---
+  duration_ms: 1107.781949
+  type: 'test'
+  ...
+# Subtest: pedido nasce como 'solicitada' e simulação; 'concluída' exige protocolo do serviço real
+ok 14 - pedido nasce como 'solicitada' e simulação; 'concluída' exige protocolo do serviço real
+  ---
+  duration_ms: 16.801422
+  type: 'test'
+  ...
+# Subtest: o navegador (anon e authenticated) não pode pedir sincronização direto no banco
+ok 15 - o navegador (anon e authenticated) não pode pedir sincronização direto no banco
+  ---
+  duration_ms: 2.874331
+  type: 'test'
+  ...
+# (node:1959) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/sti-atende/supabase/testes/catalogo.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/sti-atende/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: o catálogo gravado pela migração é igual ao catálogo padrão do código
+ok 16 - o catálogo gravado pela migração é igual ao catálogo padrão do código
+  ---
+  duration_ms: 220.497203
+  type: 'test'
+  ...
+# Subtest: todo serviço do catálogo inicial passa nas regras da tela de edição
+ok 17 - todo serviço do catálogo inicial passa nas regras da tela de edição
+  ---
+  duration_ms: 2.129678
+  type: 'test'
+  ...
+# Subtest: o banco recusa ação, perfil e dado obrigatório fora da lista
+ok 18 - o banco recusa ação, perfil e dado obrigatório fora da lista
+  ---
+  duration_ms: 3.370535
+  type: 'test'
+  ...
+# Subtest: módulo precisa de um sistema principal que exista; o principal com módulos não pode ser apagado
+ok 19 - módulo precisa de um sistema principal que exista; o principal com módulos não pode ser apagado
+  ---
+  duration_ms: 2.119202
+  type: 'test'
+  ...
+# (node:1966) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/sti-atende/supabase/testes/categorias.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/sti-atende/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: começa vazio: nenhuma categoria e nenhum chamado classificado por suposição
+ok 20 - começa vazio: nenhuma categoria e nenhum chamado classificado por suposição
+  ---
+  duration_ms: 224.63552
+  type: 'test'
+  ...
+# Subtest: categoria exige nome, gatilho e sistema do catálogo (ou nenhum = todos)
+ok 21 - categoria exige nome, gatilho e sistema do catálogo (ou nenhum = todos)
+  ---
+  duration_ms: 4.392148
+  type: 'test'
+  ...
+# Subtest: uma categoria atual por chamado, coerente com a situação
+ok 22 - uma categoria atual por chamado, coerente com a situação
+  ---
+  duration_ms: 3.95649
+  type: 'test'
+  ...
+# Subtest: histórico guarda sugestão e correção; apagar o chamado apaga o histórico; a categoria em uso não some do chamado sem querer
+ok 23 - histórico guarda sugestão e correção; apagar o chamado apaga o histórico; a categoria em uso não some do chamado sem querer
+  ---
+  duration_ms: 3.740785
+  type: 'test'
+  ...
+# (node:1989) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/sti-atende/supabase/testes/conhecimento.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/sti-atende/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a base de conhecimento começa vazia (nada inventado)
+ok 24 - a base de conhecimento começa vazia (nada inventado)
+  ---
+  duration_ms: 202.329345
+  type: 'test'
+  ...
+# Subtest: procedimento exige serviço do catálogo, gatilho, passo e fonte oficial
+ok 25 - procedimento exige serviço do catálogo, gatilho, passo e fonte oficial
+  ---
+  duration_ms: 8.54717
+  type: 'test'
+  ...
+# Subtest: serviço com procedimento não pode ser apagado do catálogo
+ok 26 - serviço com procedimento não pode ser apagado do catálogo
+  ---
+  duration_ms: 2.06464
+  type: 'test'
+  ...
+# Subtest: chamado guarda o sistema afetado (serviço do catálogo); chamados antigos ficam sem
+ok 27 - chamado guarda o sistema afetado (serviço do catálogo); chamados antigos ficam sem
+  ---
+  duration_ms: 3.086574
+  type: 'test'
+  ...
+# (node:1996) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/sti-atende/supabase/testes/consultas.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/sti-atende/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: registro das perguntas: começa vazio, sem coluna para o texto da pergunta
+ok 28 - registro das perguntas: começa vazio, sem coluna para o texto da pergunta
+  ---
+  duration_ms: 217.577958
+  type: 'test'
+  ...
+# Subtest: registro das perguntas: só origens e resultados da lista; interpretação é um objeto
+ok 29 - registro das perguntas: só origens e resultados da lista; interpretação é um objeto
+  ---
+  duration_ms: 7.243593
+  type: 'test'
+  ...
+# Subtest: registro das perguntas: RLS ligado e sem políticas (o navegador não lê nada)
+ok 30 - registro das perguntas: RLS ligado e sem políticas (o navegador não lê nada)
+  ---
+  duration_ms: 1.598588
+  type: 'test'
+  ...
+# (node:2019) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/sti-atende/supabase/testes/conversas.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/sti-atende/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: trava contra clique duplo: 10 cliques simultâneos, só 1 passa a conversa para 'processando'
+ok 31 - trava contra clique duplo: 10 cliques simultâneos, só 1 passa a conversa para 'processando'
+  ---
+  duration_ms: 276.183201
+  type: 'test'
+  ...
+# Subtest: auditoria aceita só os eventos previstos e continua se a conversa for apagada
+ok 32 - auditoria aceita só os eventos previstos e continua se a conversa for apagada
+  ---
+  duration_ms: 9.565789
+  type: 'test'
+  ...
+# (node:2026) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/sti-atende/supabase/testes/homologacao.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/sti-atende/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: base sintética: carrega os procedimentos fictícios do conjunto de referência, com versão 1
+ok 33 - base sintética: carrega os procedimentos fictícios do conjunto de referência, com versão 1
+  ---
+  duration_ms: 268.691938
+  type: 'test'
+  ...
+# Subtest: base sintética: recusa banco com conhecimento que não é sintético
+ok 34 - base sintética: recusa banco com conhecimento que não é sintético
+  ---
+  duration_ms: 3.276516
+  type: 'test'
+  ...
+# Subtest: base sintética: recusa banco que já tem chamados (proteção contra rodar na produção)
+ok 35 - base sintética: recusa banco que já tem chamados (proteção contra rodar na produção)
+  ---
+  duration_ms: 1.931679
+  type: 'test'
+  ...
+# (node:2059) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/sti-atende/supabase/testes/limites.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/sti-atende/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 20 requisições simultâneas com limite 5: exatamente 5 passam
+ok 36 - 20 requisições simultâneas com limite 5: exatamente 5 passam
+  ---
+  duration_ms: 324.652218
+  type: 'test'
+  ...
+# Subtest: chaves diferentes não se misturam
+ok 37 - chaves diferentes não se misturam
+  ---
+  duration_ms: 4.977052
+  type: 'test'
+  ...
+# Subtest: a janela vence e a contagem recomeça
+ok 38 - a janela vence e a contagem recomeça
+  ---
+  duration_ms: 1111.811931
+  type: 'test'
+  ...
+# Subtest: o navegador (anon e authenticated) não pode chamar a função; o servidor (service_role) pode
+ok 39 - o navegador (anon e authenticated) não pode chamar a função; o servidor (service_role) pode
+  ---
+  duration_ms: 7.387079
+  type: 'test'
+  ...
+# (node:2066) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/sti-atende/supabase/testes/migracoes.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/sti-atende/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: todas as migrações aplicam em ordem num banco vazio
+ok 40 - todas as migrações aplicam em ordem num banco vazio
+  ---
+  duration_ms: 294.343575
+  type: 'test'
+  ...
+# Subtest: toda tabela pública tem RLS ligado (o navegador não lê nada direto)
+ok 41 - toda tabela pública tem RLS ligado (o navegador não lê nada direto)
+  ---
+  duration_ms: 1.197589
+  type: 'test'
+  ...
+# Subtest: com as permissões padrão do Supabase, o navegador (anon) não lê nem grava nada: o RLS barra
+ok 42 - com as permissões padrão do Supabase, o navegador (anon) não lê nem grava nada: o RLS barra
+  ---
+  duration_ms: 12.101787
+  type: 'test'
+  ...
+# Subtest: bucket dos prints é privado e só aceita imagens
+ok 43 - bucket dos prints é privado e só aceita imagens
+  ---
+  duration_ms: 1.39759
+  type: 'test'
+  ...
+# Subtest: histórico inicial: abertura de todos os chamados e resolução dos resolvidos
+ok 44 - histórico inicial: abertura de todos os chamados e resolução dos resolvidos
+  ---
+  duration_ms: 0.872372
+  type: 'test'
+  ...
+# Subtest: RP aceita só números (regra também no banco)
+ok 45 - RP aceita só números (regra também no banco)
+  ---
+  duration_ms: 1.825936
+  type: 'test'
+  ...
+# (node:2078) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/sti-atende/supabase/testes/sprint24.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/sti-atende/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: procedimentos antigos: versão 1 no histórico, campos novos 'não informado' e sem envio externo
+ok 46 - procedimentos antigos: versão 1 no histórico, campos novos 'não informado' e sem envio externo
+  ---
+  duration_ms: 358.908758
+  type: 'test'
+  ...
+# Subtest: os 3 procedimentos fictícios da apresentação viram demonstração (versão 2, conteúdo igual)
+ok 47 - os 3 procedimentos fictícios da apresentação viram demonstração (versão 2, conteúdo igual)
+  ---
+  duration_ms: 1.853752
+  type: 'test'
+  ...
+# Subtest: versão: cada mudança de conteúdo gera N+1 no histórico; sem mudança, nada; o app não escolhe o número
+ok 48 - versão: cada mudança de conteúdo gera N+1 no histórico; sem mudança, nada; o app não escolhe o número
+  ---
+  duration_ms: 6.742383
+  type: 'test'
+  ...
+# Subtest: procedimento com histórico não pode ser apagado (só desativado)
+ok 49 - procedimento com histórico não pode ser apagado (só desativado)
+  ---
+  duration_ms: 1.360157
+  type: 'test'
+  ...
+# Subtest: auditoria do atendimento aceita chamada_ia e continua recusando evento fora da lista
+ok 50 - auditoria do atendimento aceita chamada_ia e continua recusando evento fora da lista
+  ---
+  duration_ms: 2.912762
+  type: 'test'
+  ...
+# Subtest: contexto dos dados: atendimentos e chamados antigos ficam 'não informado'; valor fora da lista é recusado
+ok 51 - contexto dos dados: atendimentos e chamados antigos ficam 'não informado'; valor fora da lista é recusado
+  ---
+  duration_ms: 6.157871
+  type: 'test'
+  ...
+# Subtest: eventos: regra no formato do catálogo; retenção excepcional exige motivo e data
+ok 52 - eventos: regra no formato do catálogo; retenção excepcional exige motivo e data
+  ---
+  duration_ms: 2.285802
+  type: 'test'
+  ...
+# Subtest: limpeza: apaga só o vencido e sem retenção excepcional, guarda os agregados e registra na auditoria
+ok 53 - limpeza: apaga só o vencido e sem retenção excepcional, guarda os agregados e registra na auditoria
+  ---
+  duration_ms: 40.250509
+  type: 'test'
+  ...
+# Subtest: retenção configurável: com 200 dias, nada do que sobrou é apagado
+ok 54 - retenção configurável: com 200 dias, nada do que sobrou é apagado
+  ---
+  duration_ms: 5.833775
+  type: 'test'
+  ...
+# Subtest: rastros do RAG: tipo de resposta fora da lista é recusado; vencidos viram agregado na limpeza
+ok 55 - rastros do RAG: tipo de resposta fora da lista é recusado; vencidos viram agregado na limpeza
+  ---
+  duration_ms: 3.973144
+  type: 'test'
+  ...
+# Subtest: limpeza simultânea: nenhum evento é contado duas vezes nos agregados
+ok 56 - limpeza simultânea: nenhum evento é contado duas vezes nos agregados
+  ---
+  duration_ms: 40.367164
+  type: 'test'
+  ...
+# Subtest: agregados: grupos que só diferem numa dimensão (ex.: camada) não colidem na chave
+ok 57 - agregados: grupos que só diferem numa dimensão (ex.: camada) não colidem na chave
+  ---
+  duration_ms: 3.76178
+  type: 'test'
+  ...
+# Subtest: bloqueio emergencial: ligar exige motivo; o banco audita responsável e motivo, também por comando direto
+ok 58 - bloqueio emergencial: ligar exige motivo; o banco audita responsável e motivo, também por comando direto
+  ---
+  duration_ms: 5.656205
+  type: 'test'
+  ...
+# Subtest: auditoria administrativa não pode ser alterada nem apagada
+ok 59 - auditoria administrativa não pode ser alterada nem apagada
+  ---
+  duration_ms: 1.784129
+  type: 'test'
+  ...
+# Subtest: versões gravadas em paralelo: números seguidos, sem repetição nem erro
+ok 60 - versões gravadas em paralelo: números seguidos, sem repetição nem erro
+  ---
+  duration_ms: 34.305658
+  type: 'test'
+  ...
+# Subtest: o navegador (anon e authenticated) não executa as funções nem lê as tabelas novas
+ok 61 - o navegador (anon e authenticated) não executa as funções nem lê as tabelas novas
+  ---
+  duration_ms: 8.605824
+  type: 'test'
+  ...
+1..61
+# tests 61
+# suites 0
+# pass 61
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3484.768489
+rc=0

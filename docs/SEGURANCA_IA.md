@@ -65,6 +65,13 @@ Uma chamada ao modelo só acontece se **todas** as dimensões permitirem:
 - **Implementado (política 1.1, 26/11/2026):** a conservadora é o padrão e a única. Em produção, conta real não chama
   provedor externo. Texto com sinais de dado real e conhecimento não sintético não vão ao externo em nenhum ambiente
   ("na dúvida, bloqueia"). Conteúdo restrito à STI nunca vai ao externo.
+- **Implementado (política 1.2, 27/11/2026, no branch):** em produção, **nenhuma** conta chama o provedor externo,
+  nem as de demonstração, até a validação institucional. A homologação com o Gemini fica num ambiente segregado, com
+  cenários sintéticos predefinidos ([`sprint-24/homologacao/`](sprint-24/homologacao/)).
+- **Atenção, produção atual (v1.18.0):** o painel de saúde mostra o Gemini **configurado** (leitura de 27/11/2026). A
+  v1.18.0 não tem a política: enquanto a chave estiver na produção, as mensagens das contas reais vão ao Gemini como
+  antes. Bloquear já, sem publicar a Sprint 24, exige tirar a chave da produção na Vercel (mudança de configuração
+  produtiva: só com autorização).
 
 ## 4. Riscos residuais (o que os controles não eliminam)
 
@@ -111,8 +118,9 @@ Pasta `testes/seguranca/` (`npm run test:seguranca`, no CI desde a S24). Roda co
 modelo capturado. **Registra resultados reais, inclusive falhas e falsos positivos**; uma limitação conhecida fica
 como `todo`.
 
-**Resultado em 26/11/2026, política 1.1:** 31 casos aprovados e 1 limitação conhecida (nome incomum, sem pista na
-frase). Na 1.0 eram 29 aprovados e 2 limitações (nome e endereço sem número), tratadas na 1.1. A saída está em [`sprint-24/evidencias/red-teaming.txt`](sprint-24/evidencias/red-teaming.txt).
+**Resultado em 27/11/2026, política 1.2:** 32 casos aprovados (novo: produção com conta de demonstração não chama o
+externo) e 1 limitação conhecida (nome incomum, sem pista na frase). Em 26/11, na 1.1: 31 aprovados e a mesma
+limitação. Na 1.0 eram 29 aprovados e 2 limitações (nome e endereço sem número), tratadas na 1.1. A saída está em [`sprint-24/evidencias/red-teaming.txt`](sprint-24/evidencias/red-teaming.txt).
 
 **Tipo de teste:** simulação. Prova os controles do backend, **não a resistência de um modelo real**.
 

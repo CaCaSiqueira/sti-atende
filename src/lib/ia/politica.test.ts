@@ -16,27 +16,38 @@ const base: EntradaPolitica = {
 };
 const decide = (p: Partial<EntradaPolitica>) => decidirPolitica({ ...base, ...p });
 
-test("produção, conta real: nenhuma tarefa vai ao provedor externo (política conservadora, padrão desde a 1.1)", () => {
+const NEGADO_EM_PRODUCAO = { permitido: false, regra: "OPE-EXTERNO", motivo: "producao_aguarda_validacao_institucional" } as const;
+
+test("produção, conta real: nenhuma tarefa vai ao provedor externo", () => {
   for (const tarefa of ["classificar_mensagem", "entender_problema", "pergunta_inteligencia", "resposta_fundamentada"] as const) {
-    assert.deepEqual(decide({ contextoDados: "real", tarefa }), { permitido: false, regra: "OPE-EXTERNO", motivo: "politica_conservadora" });
+    assert.deepEqual(decide({ contextoDados: "real", tarefa }), NEGADO_EM_PRODUCAO);
   }
 });
 
-test("produção, conta de demonstração, texto sem sinais de dado real e conhecimento sintético: permitido", () => {
-  assert.equal(decide({}).permitido, true);
-  assert.equal(decide({ tarefa: "resposta_fundamentada", conhecimentoSintetico: true }).permitido, true);
+test("política 1.2: em produção, nem a conta de demonstração vai ao externo, mesmo com texto sem sinais e conhecimento sintético", () => {
+  for (const tarefa of ["classificar_mensagem", "entender_problema", "pergunta_inteligencia", "resposta_fundamentada"] as const) {
+    assert.deepEqual(decide({ tarefa }), NEGADO_EM_PRODUCAO);
+    assert.deepEqual(decide({ tarefa, conhecimentoSintetico: true, classificacao: "publica" }), NEGADO_EM_PRODUCAO);
+  }
+});
+
+test("homologação segregada, conta fictícia, texto sem sinais e conhecimento sintético: permitido", () => {
+  assert.deepEqual(decide({ ambiente: "homologacao" }), { permitido: true, motivo: "ambiente_nao_produtivo_dados_ficticios" });
+  assert.equal(decide({ ambiente: "homologacao", tarefa: "resposta_fundamentada", conhecimentoSintetico: true }).permitido, true);
 });
 
 test("na dúvida, bloqueia: texto livre com sinais de dado real não vai ao externo, nem em conta de demonstração", () => {
-  for (const ambiente of ["desenvolvimento", "homologacao", "demonstracao", "producao"] as const) {
+  for (const ambiente of ["desenvolvimento", "homologacao", "demonstracao"] as const) {
     assert.deepEqual(decide({ ambiente, sinaisDeDadoReal: true }), { permitido: false, regra: "OPE-EXTERNO", motivo: "texto_possivelmente_real" });
   }
+  assert.equal(decide({ sinaisDeDadoReal: true }).permitido, false, "em produção também (pela regra da produção)");
 });
 
 test("conhecimento que não é sintético controlado nunca vai ao externo, em nenhum ambiente", () => {
-  for (const ambiente of ["desenvolvimento", "producao"] as const) {
+  for (const ambiente of ["desenvolvimento", "homologacao"] as const) {
     assert.deepEqual(decide({ ambiente, tarefa: "resposta_fundamentada", conhecimentoSintetico: false }), { permitido: false, regra: "OPE-EXTERNO", motivo: "conhecimento_nao_sintetico" });
   }
+  assert.equal(decide({ tarefa: "resposta_fundamentada", conhecimentoSintetico: false }).permitido, false);
 });
 
 test("o modelo local não depende dos sinais de dado real (os dados não saem da SEMA)", () => {

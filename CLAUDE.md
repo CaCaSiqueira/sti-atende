@@ -225,19 +225,27 @@ Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). 
   - testes controlados em produção com contas de demonstração.
 - **Sprint 24 implementada no branch `sprint-24`** (26/11/2026). **Não publicada.** A migração
   `20261126120000_sprint24.sql` foi testada só no Postgres local. Publicar exige autorização expressa depois do
-  Demoday, com a migração antes do código. A política conservadora (versão 1.1) é a única: em produção, conta real
-  não usa o Gemini.
+  Demoday, com a migração antes do código. A política conservadora (versão 1.2, de 27/11) é a única: **em produção,
+  nenhuma conta usa o Gemini**, nem as de demonstração, até a validação institucional.
   Evidências e impacto por etapa: `docs/sprint-24/IMPACTO_E_EVIDENCIAS.md`. Testes com modelo real ainda não foram
   feitos (sem chave no ambiente): **não declare o RAG homologado só com respostas simuladas**.
-  - **Estado em 27/11:** etapas 0 a 12 no branch.
+  - **Estado em 27/11:** etapas 0 a 13 no branch. Etapa 13 = homologação final, em
+    [`docs/sprint-24/homologacao/`](docs/sprint-24/homologacao/): plano, ambiente HML, UAT, rastreabilidade,
+    checklist, termo e parecer preliminar (**Reprovado, por homologação incompleta**).
+    - **Produção atual (v1.18.0) com o Gemini configurado** (risco R22): bloquear exige tirar a chave da produção ou
+      publicar a S24, as duas com autorização.
+    - HML proposto (Supabase gratuito novo, prévia do branch com variáveis só do branch, chave de teste sem
+      faturamento, ambiente de nuvem que só alcança o Gemini): `docs/sprint-24/homologacao/AMBIENTE_HML.md`.
     - Migração revisada: [`docs/sprint-24/REVISAO_MIGRACAO.md`](docs/sprint-24/REVISAO_MIGRACAO.md).
     - Bloqueio emergencial validado (até 3 s entre instâncias).
     - Matriz de riscos: `docs/MATRIZ_RISCOS_IA.md`.
     - PR em rascunho só depois do Demoday: `docs/sprint-24/PROPOSTA_PR.md`.
-    - **Falta a homologação com modelo real.** A chave de teste é cadastrada pela responsável como segredo de rede do
-      ambiente (host `generativelanguage.googleapis.com`, cabeçalho `x-goog-api-key`). Depois:
-      `MODELO_REAL=sim npm run homologar:modelo-real`.
-    - Sprint 25: só planejar depois da homologação da 24.
+    - **Falta a homologação com modelo real e o UAT por pessoas.** A chave de teste (só de homologação, nunca a de
+      produção) é cadastrada pela responsável como segredo de rede do ambiente HML (host
+      `generativelanguage.googleapis.com`, cabeçalho `x-goog-api-key`). Depois:
+      `MODELO_REAL=sim npm run homologar:modelo-real` (casos críticos ×3, evolução em 10 passos, comparativo).
+    - Sprint 25 (Central de Governança de IA): só planejar depois da homologação da 24. Roteiro S30 a S32 proposto
+      em 27/11, a priorizar.
   - A Vercel cria uma prévia a cada envio do branch. Sem `IA_AMBIENTE`, o código trata toda implantação na Vercel como
     produção.
 - **AI Guardrails são requisito permanente** (26/11/2026): controles determinísticos no backend, independentes do

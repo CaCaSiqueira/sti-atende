@@ -1,0 +1,11 @@
+
+> sti-atende@1.18.0 lint
+> eslint
+
+
+/home/user/sti-atende/src/lib/ia/politica.ts
+  35:31  warning  '_env' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)
+
+rc=0

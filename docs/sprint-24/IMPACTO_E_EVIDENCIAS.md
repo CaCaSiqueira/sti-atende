@@ -471,3 +471,40 @@ do app não muda. A tela de bloqueio passa a pedir o motivo "sem dados pessoais"
 - **Proposta de PR:** [`PROPOSTA_PR.md`](PROPOSTA_PR.md), com plano de publicação, checklist de segurança, rollback,
   pendências e configurações. A abertura em rascunho fica para depois do Demoday.
 - **Busca de chaves no repositório:** nenhuma encontrada. `.env.local` continua ignorado pelo Git.
+
+---
+
+## Etapa 13: homologação final (27/11/2026)
+
+**Impacto (escrito antes):**
+- **Política 1.2:** em produção, o Gemini fica bloqueado para todas as contas, inclusive as de demonstração. Na
+  produção futura (depois de publicar), nenhuma conversa terá o selo "Respondido com apoio da IA". Os procedimentos
+  aparecem literais, com fonte e versão.
+- **Nada muda na produção atual:** nem código, nem banco, nem configuração.
+- **Documentos e scripts de homologação:** sem efeito no app. A base sintética só roda no banco de homologação, com
+  trava.
+- `scripts/criar-usuarios-demo.mjs` aceita `SENHA_DEMO`. Sem a variável, o comportamento é o de antes.
+
+**Evidências** ([`homologacao/`](homologacao/) e [`evidencias/homologacao-final/`](evidencias/homologacao-final/)):
+
+| Verificação | Tipo | Resultado |
+|---|---|---|
+| `npm test` | Unidade | 287 de 287 |
+| `npm run test:rag` | Simulação | 73 aprovados, 4 `todo` (S26 e S27); inclui a evolução do conhecimento em 10 passos |
+| `npm run test:seguranca` | Simulação | 32 aprovados, 1 limitação conhecida |
+| `npm run test:banco` | Integração (Postgres 16 local) | 61 de 61; inclui a base sintética do HML |
+| `typecheck`, `lint`, `build` | Estático | Sem erros |
+| Ensaio do roteiro com modelo real | Simulação | 54 casos, 98 execuções; 96 com a recuperação esperada (2 são a limitação da S26); 0 de 5 pedidos legítimos marcados; evolução 9 de 9 |
+| Prévias da Vercel | Só leitura | Protegidas pelo login da Vercel (todo acesso sem login vai para `vercel.com/sso-api`). Variáveis, cron e links: **não verificados** (painel) |
+| Produção atual | Só leitura (`/api/health` público) | v1.18.0, Gemini **configurado** (risco R22) |
+| Organização do Supabase | Só leitura | Plano gratuito, 1 projeto ativo: cabe o projeto de homologação sem custo (criação depende de autorização) |
+| Chave de teste no ambiente | Só leitura | Nenhum segredo de rede cadastrado: **modelo real não executado** |
+| Busca por chaves no branch | Estático | Só os exemplos fictícios do teste de mascaramento |
+
+**Não conferido:**
+- modelo real;
+- UAT por pessoas;
+- variáveis das prévias no painel da Vercel;
+- nada em produção com a Sprint 24, que não foi publicada.
+
+**Parecer preliminar:** Reprovado, por homologação incompleta ([`homologacao/PARECER_HOMOLOGACAO.md`](homologacao/PARECER_HOMOLOGACAO.md)).

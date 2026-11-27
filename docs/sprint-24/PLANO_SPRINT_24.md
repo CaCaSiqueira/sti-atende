@@ -16,6 +16,12 @@ Histórico:
   - Revisão da migração e validação do bloqueio emergencial.
   - Matriz de riscos, avaliação da skill e PR em rascunho depois do Demoday.
   - **Homologação com modelo real pendente** (chave de teste).
+- **27/11/2026, v5:** homologação final ([registro](../decisoes/REGISTRO_DE_DECISOES.md), entrada de 27/11).
+  - Política 1.2: em produção, nenhuma conta usa o Gemini.
+  - Ambiente HML proposto.
+  - Roteiros de testes automatizados e de UAT, matriz de rastreabilidade, checklist e termo de aceite em
+    [`homologacao/`](homologacao/).
+  - Parecer preliminar: **Reprovado, por homologação incompleta**.
 
 **Situação em 26/11/2026:**
 - implementada no branch `sprint-24`, com testes de simulação e integração e homologação no navegador (modo

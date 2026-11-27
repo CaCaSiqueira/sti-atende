@@ -1,6 +1,7 @@
 # Proposta de pull request: Sprint 24 (não aberto)
 
-**Situação em 27/11/2026:** preparada.
+**Situação em 27/11/2026:** preparada. Homologação final em andamento: [`homologacao/`](homologacao/) (checklist em
+[`homologacao/CHECKLIST_PUBLICACAO.md`](homologacao/CHECKLIST_PUBLICACAO.md)).
 - O PR será aberto **como rascunho, depois do Demoday**, conforme a autorização de 26/11. Antes de abrir, conferir que a
   `main` remota está contida no branch (`git merge-base --is-ancestor origin/main HEAD`).
 - **Merge, publicação, migração em produção e mudança de configuração produtiva:** só com autorização expressa.
@@ -38,13 +39,14 @@
 3. **Configuração da Vercel** (ambiente de produção):
    - `IA_CONTAS_DEMONSTRACAO` = ids das 3 contas de demonstração;
    - `IA_AMBIENTE` vazio ou `producao`;
-   - manter `GEMINI_API_KEY` (só contas de demonstração e dado sintético a usarão);
+   - `GEMINI_API_KEY`: na política 1.2, produção não chama o Gemini para nenhuma conta. **Recomendado tirar a chave da
+     produção** (menos superfície); a decisão é dela;
    - **não** definir `IA_PROVEDOR`, `OLLAMA_*` nem `IA_OLLAMA_PRODUCAO_AUTORIZADO`.
 4. **Merge do PR.** A Vercel publica.
 5. **Conferência em produção, sem abrir chamados:**
    - `/api/health` com a versão nova;
-   - conta real: atendimento sem IA externa (regras e procedimento literal);
-   - conta de demonstração: resposta fundamentada com procedimento de demonstração;
+   - conta real e conta de demonstração: atendimento sem IA externa (política 1.2: regras e procedimento literal,
+     com fonte e versão);
    - cartão "Segurança da IA": ligar o bloqueio, conferir, desligar;
    - eventos, rastros e auditoria no banco, com consultas só de leitura.
 6. **Tag** pelo Codespaces.
@@ -90,7 +92,8 @@
 
 ## Descrição proposta para o PR (rascunho)
 
-Sprint 24: RAG fundamentado, AI Gateway e AI Guardrails (política 1.1). Toda chamada de IA passa pelo Gateway:
+Sprint 24: RAG fundamentado, AI Gateway e AI Guardrails (política 1.2: em produção, o Gemini fica bloqueado para
+todas as contas). Toda chamada de IA passa pelo Gateway:
 - política conservadora única;
 - bloqueio emergencial;
 - mascaramento;
