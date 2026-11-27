@@ -1,0 +1,48 @@
+
+     __      __               .__  __  .__________
+    /  \    /  \_____  ______ |__|/  |_|__\_____  \
+    \   \/\/   /\__  \ \____ \|  \   __\  | _(__  <
+     \        /  / __ \|  |_> >  ||  | |  |/       \
+      \__/\  /  (____  /   __/|__||__| |__/______  /
+           \/        \/|__|                      \/
+Wapiti 3.3.5 (wapiti-scanner.github.io)
+X-Frame-Options is not set on http://localhost:4801/
+X-Content-Type-Options is not set on http://localhost:4801/
+Host localhost:4801 serves HTTP content without redirecting to HTTPS.
+CSP attribute "default-src" is missing for URL: http://localhost:4801/assistente
+CSP attribute "script-src" is missing for URL: http://localhost:4801/assistente
+Sensitive data (GET parameters) was sent over an unencrypted HTTP connection to http://localhost:4801/apple-icon.png?apple-icon.2sw4u6fq10as8.png. The server did not enforce HTTPS.
+GET http://localhost:4801/_next/static/chunks/2tuatmuzps-rq.js (3) generated an exception: ValueError
+
+[*] Some similar passive alerts were suppressed to keep the report readable:
+    https_redirect: 4 similar alert(s) suppressed
+    csp: 4 similar alert(s) suppressed
+[*] Saving scan state, please wait...
+This scan has been saved in the file /root/.wapiti/scans/localhost_4801_domain_25426a47.db
+[*] Wapiti found 19 URLs and forms during the scan
+
+[*] Launching module upload
+
+[*] Launching module xss
+
+[*] Launching module ssl
+sslscan is not installed or not found in PATH, module will be skipped
+
+[*] Launching module file
+
+[*] Launching module exec
+
+[*] Launching module redirect
+
+[*] Launching module sql
+
+[*] Launching module ssrf
+[*] Asking endpoint URL https://wapiti3.ovh/get_ssrf.php?session_id=we65wy for results, please wait...
+[!] Unable to request endpoint URL 'https://wapiti3.ovh/'
+1 requests were skipped due to network issues
+
+[*] Launching module permanentxss
+
+[*] Generating report...
+A report has been generated in the file /home/user/sti-atende/docs/sprint-24/appsec/evidencias/wapiti/wapiti.json
+rc=0

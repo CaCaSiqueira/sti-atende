@@ -5,6 +5,23 @@ o que ela muda. Quando uma decisão substituir outra, a antiga fica aqui, marcad
 
 ---
 
+## 27/11/2026: Plano das Sprints 24.1 a 24.5 aprovado; Sprint 24.1 executada
+
+- **"Plano aprovado, pode iniciar a Sprint 24.1."** A auditoria foi feita no mesmo dia. Resultado em
+  [`../sprint-24/appsec/`](../sprint-24/appsec/): 25 achados, sendo 1 crítico, 1 alto, 6 médios, 12 baixos,
+  4 informativos e 1 a confirmar.
+- **O que a aprovação cobriu:** o início da 24.1 e o uso das ferramentas gratuitas do plano no ambiente de trabalho.
+- **O que continua pendente** (§8 do plano, não presumido):
+  - versão do ASVS: a 5.0 foi usada como proposto;
+  - MFA, regras de sessão e troca de senha: são decisões da 24.2;
+  - o que fazer com as contas de demonstração na produção (A-01);
+  - a chave do Gemini na produção atual (A-23);
+  - Dependabot;
+  - revisão humana independente;
+  - migrações e base sintética no banco de homologação.
+
+---
+
 ## 27/11/2026: Auditoria AppSec obrigatória e Sprints 24.1 a 24.5
 
 Antes de concluir a homologação da Sprint 24, passa a existir uma **etapa obrigatória de auditoria de segurança da

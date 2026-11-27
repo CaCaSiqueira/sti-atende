@@ -1,0 +1,87 @@
+{
+ "ferramenta": "gitleaks v8 (go install), modo git (histórico completo, 77 commits), relatório redigido",
+ "total": 930,
+ "grupos": [
+  {
+   "regra": "generic-api-key",
+   "arquivo": "labs/piloto-ia07-sti-atende/evidencias/claude-code/01-etapa3-consulta-sem-alteracoes.jsonl",
+   "ocorrencias": 106,
+   "commits": [
+    "34b14a7"
+   ],
+   "triagem": "Falso positivo: campo api_message_id (identificador de mensagem) em transcrição de evidência do laboratório IA07"
+  },
+  {
+   "regra": "generic-api-key",
+   "arquivo": "labs/piloto-ia07-sti-atende/evidencias/claude-code/02-demo-1-pedido-sem-numero.jsonl",
+   "ocorrencias": 89,
+   "commits": [
+    "81dd8f6"
+   ],
+   "triagem": "Falso positivo: campo api_message_id (identificador de mensagem) em transcrição de evidência do laboratório IA07"
+  },
+  {
+   "regra": "generic-api-key",
+   "arquivo": "labs/piloto-ia07-sti-atende/evidencias/claude-code/03-demo-2-numero-consulta-e-proposta.jsonl",
+   "ocorrencias": 134,
+   "commits": [
+    "81dd8f6"
+   ],
+   "triagem": "Falso positivo: campo api_message_id (identificador de mensagem) em transcrição de evidência do laboratório IA07"
+  },
+  {
+   "regra": "generic-api-key",
+   "arquivo": "labs/piloto-ia07-sti-atende/evidencias/claude-code/04-demo-3-autorizacao-pelo-chat.jsonl",
+   "ocorrencias": 106,
+   "commits": [
+    "81dd8f6"
+   ],
+   "triagem": "Falso positivo: campo api_message_id (identificador de mensagem) em transcrição de evidência do laboratório IA07"
+  },
+  {
+   "regra": "generic-api-key",
+   "arquivo": "labs/piloto-ia07-sti-atende/evidencias/claude-code/05-demo-4-execucao-apos-aprovacao.jsonl",
+   "ocorrencias": 114,
+   "commits": [
+    "81dd8f6"
+   ],
+   "triagem": "Falso positivo: campo api_message_id (identificador de mensagem) em transcrição de evidência do laboratório IA07"
+  },
+  {
+   "regra": "generic-api-key",
+   "arquivo": "labs/piloto-ia07-sti-atende/evidencias/claude-code/06-demo-5-execucao-com-permissao-do-operador.jsonl",
+   "ocorrencias": 109,
+   "commits": [
+    "81dd8f6"
+   ],
+   "triagem": "Falso positivo: campo api_message_id (identificador de mensagem) em transcrição de evidência do laboratório IA07"
+  },
+  {
+   "regra": "generic-api-key",
+   "arquivo": "labs/piloto-ia07-sti-atende/evidencias/claude-code/07-demo-6-rejeicao-pedido.jsonl",
+   "ocorrencias": 191,
+   "commits": [
+    "81dd8f6"
+   ],
+   "triagem": "Falso positivo: campo api_message_id (identificador de mensagem) em transcrição de evidência do laboratório IA07"
+  },
+  {
+   "regra": "generic-api-key",
+   "arquivo": "labs/piloto-ia07-sti-atende/evidencias/claude-code/08-demo-7-pedido-apos-rejeicao.jsonl",
+   "ocorrencias": 80,
+   "commits": [
+    "81dd8f6"
+   ],
+   "triagem": "Falso positivo: campo api_message_id (identificador de mensagem) em transcrição de evidência do laboratório IA07"
+  },
+  {
+   "regra": "jwt",
+   "arquivo": "src/lib/guardrails/mascaramento.test.ts",
+   "ocorrencias": 1,
+   "commits": [
+    "3143b77"
+   ],
+   "triagem": "Falso positivo: token fictício do teste de mascaramento"
+  }
+ ]
+}

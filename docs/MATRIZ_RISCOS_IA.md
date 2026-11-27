@@ -83,6 +83,9 @@ Documentos de detalhe (reaproveitados, sem duplicar):
    - **Segurança da aplicação fora da IA** (autenticação, sessão, APIs, configuração): esta matriz cobre a IA. A
      aplicação inteira passa pela auditoria AppSec da Sprint 24.1 (OWASP ASVS Nível 2), com os achados registrados
      em `sprint-24/appsec/` ([`sprint-24/PLANO_SPRINTS_24_1_A_24_5.md`](sprint-24/PLANO_SPRINTS_24_1_A_24_5.md)).
+   - **Achado A-01 da auditoria (27/11), que afeta a IA:** com a conta STI de demonstração pública, qualquer pessoa
+     poderia mexer no bloqueio emergencial e na base de conhecimento. Os controles da IA dependem do perfil STI ser
+     de verdade ([`sprint-24/appsec/ACHADOS.md`](sprint-24/appsec/ACHADOS.md)).
 6. **R11 e R18:** limites de consumo e testes reais com modelo local (Sprint 25).
 7. **Governança (42001 A.2 e A.5):**
    - aprovação institucional da política;

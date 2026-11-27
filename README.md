@@ -521,7 +521,7 @@ src/types/       tipos compartilhados
 | 22 | App no celular: instalável, barra de abas e tela "Sem conexão" | 1.17.0 | ✅ |
 | 23 | Auditoria do RAG: testes de fluxo, homologação, produção controlada e arquitetura revisada | 1.18.0 | ✅ |
 | 24 | RAG funcional com AI Guardrails e AI Gateway (consistência, mascaramento, bloqueio emergencial, versões, eventos de segurança; política 1.2) | — | Implementação concluída no branch `sprint-24`; segue nas 24.1 a 24.5 |
-| 24.1 | Auditoria AppSec (OWASP ASVS Nível 2, API Security Top 10, Top 10 for LLM, NIST SSDF) | — | Planejada; aguarda autorização ([plano](docs/sprint-24/PLANO_SPRINTS_24_1_A_24_5.md)) |
+| 24.1 | Auditoria AppSec (OWASP ASVS Nível 2, API Security Top 10, Top 10 for LLM, NIST SSDF) | — | ✅ Feita em 27/11 no branch: 25 achados, 1 crítico e 1 alto ([relatório](docs/sprint-24/appsec/RELATORIO_APPSEC.md)) |
 | 24.2 | Tratamento das vulnerabilidades (críticas e altas antes da publicação) e verificações contínuas no GitHub ([DevSecOps](docs/DEVSECOPS.md)) | — | Planejada |
 | 24.3 | Ambiente segregado de homologação | — | Em andamento (banco de homologação criado em 27/11) |
 | 24.4 | Homologação técnica, funcional, de segurança e da IA ([`docs/sprint-24/homologacao/`](docs/sprint-24/homologacao/)) | — | Planejada |

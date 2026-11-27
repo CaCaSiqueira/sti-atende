@@ -1,0 +1,67 @@
+### API5 / V8.2.1: funções da STI chamadas pelo perfil externo
+OK     | API5 externo GET /api/catalogo                                                               | esperado 403         | obtido 403
+FALHA  | API5 externo POST /api/catalogo                                                              | esperado 403         | obtido 400
+FALHA  | API5 externo PUT /api/catalogo/simlam                                                        | esperado 403         | obtido 400
+FALHA  | API5 externo POST /api/catalogo/testar                                                       | esperado 403         | obtido 400
+OK     | API5 externo GET /api/conhecimento                                                           | esperado 403         | obtido 403
+FALHA  | API5 externo POST /api/conhecimento                                                          | esperado 403         | obtido 400
+FALHA  | API5 externo PUT /api/conhecimento/x                                                         | esperado 403         | obtido 400
+FALHA  | API5 externo POST /api/conhecimento/testar                                                   | esperado 403         | obtido 400
+OK     | API5 externo GET /api/categorias                                                             | esperado 403         | obtido 403
+FALHA  | API5 externo POST /api/categorias                                                            | esperado 403         | obtido 400
+FALHA  | API5 externo PUT /api/categorias/x                                                           | esperado 403         | obtido 400
+OK     | API5 externo POST /api/categorias/sugerir                                                    | esperado 403         | obtido 403
+FALHA  | API5 externo POST /api/categorias/testar                                                     | esperado 403         | obtido 400
+FALHA  | API5 externo PUT /api/chamados/INC-0492/categoria                                            | esperado 403         | obtido 400
+OK     | API5 externo GET /api/inteligencia/opcoes                                                    | esperado 403         | obtido 403
+FALHA  | API5 externo POST /api/inteligencia/consulta                                                 | esperado 403         | obtido 400
+FALHA  | API5 externo POST /api/inteligencia/pergunta                                                 | esperado 403         | obtido 400
+FALHA  | API5 externo POST /api/inteligencia/agente                                                   | esperado 403         | obtido 400
+OK     | API5 externo GET /api/orquestracao                                                           | esperado 403         | obtido 403
+FALHA  | API5 externo POST /api/orquestracao/simular                                                  | esperado 403         | obtido 400
+OK     | API5 externo GET /api/ia/seguranca                                                           | esperado 403         | obtido 403
+FALHA  | API5 externo POST /api/ia/seguranca                                                          | esperado 403         | obtido 400
+### API1 / V8.2.2: objetos de outra pessoa (perfil externo)
+OK     | API1 externo PATCH chamado de outra pessoa (INC-0508) com status                             | esperado 404         | obtido 404
+OK     | API1 externo PATCH chamado de outra pessoa (INC-0508) com RP                                 | esperado 404         | obtido 404
+OK     | API1 externo POST print em chamado de outra pessoa                                           | esperado 404         | obtido 404
+OK     | API1 externo GET anexo inexistente/alheio                                                    | esperado 404         | obtido 404
+OK     | API1 externo lista de chamados só traz os próprios (0 antes de abrir)                      | esperado 0           | obtido 0
+### API3 / V8.2.3 / V15.3.3: campos que o cliente não pode definir (atribuição em massa)
+OK     | API3 externo abre chamado com campos extras (aceito, extras ignorados)                       | esperado INC-[0-9]+|REQ-[0-9]+ | obtido INC-0500
+OK     | API3 chamado aparece na lista do próprio externo (solicitante não foi trocado)             | esperado proprio     | obtido proprio
+OK     | API3 status do chamado novo não veio do cliente                                             | esperado aberto      | obtido aberto
+OK     | API5 externo muda status do próprio chamado                                                 | esperado 403         | obtido 403
+OK     | API5 externo assume o próprio chamado                                                       | esperado 403         | obtido 403
+OK     | Regra externo informa RP no próprio chamado                                                 | esperado 403         | obtido 403
+OK     | API3 PATCH só com campo não permitido (responsavel)                                        | esperado 400         | obtido 400
+### V5 arquivos: tipo pelos bytes, tamanho
+OK     | V5.2.2 print SVG com script recusado                                                         | esperado 415         | obtido 415
+OK     | V5.2.2 HTML disfarçado de .png recusado                                                     | esperado 415         | obtido 415
+OK     | V5.2.1 arquivo de 6 MB recusado                                                              | esperado 413         | obtido 413
+OK     | V5 PNG válido aceito                                                                        | esperado [0-9a-f-]{36} | obtido 378a3d99-44d1-4a39-a10d-ecf72f31bd59
+FALHA  | V3.2.1 anexo servido com CSP sandbox                                                         | esperado 1           | obtido 0
+OK     | V14.3.2 anexo com no-store                                                                   | esperado 1           | obtido 1
+OK     | API1 STI vê o anexo do chamado (outra instância não tem o dado: 404 esperado em memória) | esperado 404|200     | obtido 404
+### API4 / V2.4.1: limites e tamanho
+OK     | API4 mensagem com 1001 caracteres                                                            | esperado 400         | obtido 400
+OK     | API4 JSON malformado                                                                         | esperado 400         | obtido 400
+OK     | API4 busca com 101 caracteres                                                                | esperado 400         | obtido 400
+OK     | API4 página fora do limite                                                                  | esperado 400         | obtido 400
+OK     | API4 17 mensagens no chat em menos de 1 minuto: a última é barrada                         | esperado 429         | obtido 429
+### API6 / V2.3.1: fluxo sensível (abrir chamado só depois de confirmar)
+FALHA  | API6 confirmar chamado sem resumo oferecido                                                  | esperado 409|400|422 | obtido 200
+OK     | API6 ação em conversa inexistente                                                          | esperado 404|409|400 | obtido 404
+OK     | API6 ação fora da lista                                                                    | esperado 400         | obtido 400
+### V3/V13: métodos e cabeçalhos
+OK     | V13.4.4 TRACE não suportado (não pode responder 200)                                       | esperado 4[0-9][0-9]|5[0-9][0-9] | obtido 500
+OK     | V3.4.2 sem CORS aberto (sem Access-Control-Allow-Origin para outra origem)                   | esperado 0           | obtido 0
+RESUMO: 34 OK, 17 FALHA
+
+### Reteste (27/11): pedidos com formato válido e fluxo sem confirmação oferecida
+API5 externo PUT categoria de chamado com corpo válido -> 403 (esperado 403)
+API5 externo POST bloqueio emergencial com corpo válido -> 403 (esperado 403)
+conversa STI 'Estou com erro no SIGA' -> ações oferecidas: ['escolher_servico', 'escolher_servico', 'escolher_servico', 'escolher_servico', 'escolher_servico', 'escolher_servico']
+API6 confirmar_chamado NÃO oferecido -> 409 | Essa ação não está disponível nesta etapa da conversa. (esperado recusa)
+NOTA: as 15 rotas da STI que deram 400 com corpo vazio no app local validam o formato antes do perfil. Em produção, o proxy (src/proxy.ts, ROTAS_STI) responde 403 antes de chegar à rota; com corpo válido, a própria rota responde 403 (acima). A única rota da STI fora do prefixo protegido pelo proxy é /api/chamados/[id]/categoria (403 com corpo válido).
+NOTA: o caso 'confirmar chamado sem resumo oferecido' da primeira rodada tinha premissa errada: no perfil STI, 'oi' já leva ao resumo do chamado de triagem e oferece 'confirmar'. Refeito acima com ação de fato não oferecida.

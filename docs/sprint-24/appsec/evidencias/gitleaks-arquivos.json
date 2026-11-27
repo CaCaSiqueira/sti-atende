@@ -1,0 +1,114 @@
+[
+{
+"RuleID": "generic-api-key",
+"File": ".next/cache/.rscinfo",
+"StartLine": 1,
+"Commit": "",
+"Fingerprint": ".next/cache/.rscinfo:generic-api-key:1"
+},
+{
+"RuleID": "generic-api-key",
+"File": ".next/cache/.previewinfo",
+"StartLine": 1,
+"Commit": "",
+"Fingerprint": ".next/cache/.previewinfo:generic-api-key:1"
+},
+{
+"RuleID": "generic-api-key",
+"File": ".next/cache/.previewinfo",
+"StartLine": 1,
+"Commit": "",
+"Fingerprint": ".next/cache/.previewinfo:generic-api-key:1"
+},
+{
+"RuleID": "generic-api-key",
+"File": ".next/dev/cache/.rscinfo",
+"StartLine": 1,
+"Commit": "",
+"Fingerprint": ".next/dev/cache/.rscinfo:generic-api-key:1"
+},
+{
+"RuleID": "generic-api-key",
+"File": ".next/dev/server/server-reference-manifest.json",
+"StartLine": 4,
+"Commit": "",
+"Fingerprint": ".next/dev/server/server-reference-manifest.json:generic-api-key:4"
+},
+{
+"RuleID": "generic-api-key",
+"File": ".next/dev/server/preview-props.json",
+"StartLine": 3,
+"Commit": "",
+"Fingerprint": ".next/dev/server/preview-props.json:generic-api-key:3"
+},
+{
+"RuleID": "generic-api-key",
+"File": ".next/dev/server/preview-props.json",
+"StartLine": 4,
+"Commit": "",
+"Fingerprint": ".next/dev/server/preview-props.json:generic-api-key:4"
+},
+{
+"RuleID": "generic-api-key",
+"File": ".next/prerender-manifest.json",
+"StartLine": 613,
+"Commit": "",
+"Fingerprint": ".next/prerender-manifest.json:generic-api-key:613"
+},
+{
+"RuleID": "generic-api-key",
+"File": ".next/prerender-manifest.json",
+"StartLine": 614,
+"Commit": "",
+"Fingerprint": ".next/prerender-manifest.json:generic-api-key:614"
+},
+{
+"RuleID": "generic-api-key",
+"File": ".next/server/chunks/[root-of-the-server]__0f3os7mz825-t._.js",
+"StartLine": 14,
+"Commit": "",
+"Fingerprint": ".next/server/chunks/[root-of-the-server]__0f3os7mz825-t._.js:generic-api-key:14"
+},
+{
+"RuleID": "generic-api-key",
+"File": ".next/server/preview-props.json",
+"StartLine": 3,
+"Commit": "",
+"Fingerprint": ".next/server/preview-props.json:generic-api-key:3"
+},
+{
+"RuleID": "generic-api-key",
+"File": ".next/server/preview-props.json",
+"StartLine": 4,
+"Commit": "",
+"Fingerprint": ".next/server/preview-props.json:generic-api-key:4"
+},
+{
+"RuleID": "generic-api-key",
+"File": ".next/server/server-reference-manifest.json",
+"StartLine": 4,
+"Commit": "",
+"Fingerprint": ".next/server/server-reference-manifest.json:generic-api-key:4"
+},
+{
+"RuleID": "generic-api-key",
+"File": ".next/server/chunks/[root-of-the-server]__0f3os7mz825-t._.js.map",
+"StartLine": 1,
+"Commit": "",
+"Fingerprint": ".next/server/chunks/[root-of-the-server]__0f3os7mz825-t._.js.map:generic-api-key:1"
+},
+{
+"RuleID": "generic-api-key",
+"File": "labs/piloto-ia07-sti-atende/dados/estado/clientes.json",
+"StartLine": 10,
+"Commit": "",
+"Fingerprint": "labs/piloto-ia07-sti-atende/dados/estado/clientes.json:generic-api-key:10"
+},
+{
+"RuleID": "jwt",
+"File": "src/lib/guardrails/mascaramento.test.ts",
+"StartLine": 28,
+"Commit": "",
+"Fingerprint": "src/lib/guardrails/mascaramento.test.ts:jwt:28"
+}
+]

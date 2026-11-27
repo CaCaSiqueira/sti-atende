@@ -163,8 +163,8 @@ export const SPRINTS: Sprint[] = [
   {
     numero: 24.1,
     titulo: "Auditoria AppSec",
-    entrega: "Auditoria de segurança da aplicação pelo OWASP ASVS Nível 2, com API Security Top 10, Top 10 for LLM e NIST SSDF, usando ferramentas gratuitas e independentes. Aguarda autorização para iniciar.",
-    status: "pendente",
+    entrega: "Auditoria de segurança da aplicação pelo OWASP ASVS Nível 2 (253 requisitos), com API Security Top 10, Top 10 for LLM e NIST SSDF, usando ferramentas gratuitas e independentes. Feita em 27/11: 25 achados (1 crítico, 1 alto, 6 médios), sem injeção nem acesso a dados de outro usuário.",
+    status: "concluida",
   },
   {
     numero: 24.2,

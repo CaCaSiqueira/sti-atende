@@ -531,3 +531,33 @@ do app não muda. A tela de bloqueio passa a pedir o motivo "sem dados pessoais"
 
 **Não feito:** a auditoria (24.1) **não começou**, porque aguarda aprovação. As migrações no HML também não, porque
 aguardam o ok dela.
+
+---
+
+## Etapa 15: Sprint 24.1, auditoria AppSec (27/11/2026)
+
+**Impacto:**
+- **No aplicativo:** nenhum. Só leitura do código, varreduras no app **local** (modo de demonstração) e documentação.
+- **Produção:** nada testado nem alterado.
+- **Arquivos novos:** um gerador do checklist do ASVS (`scripts/appsec/avaliacao_asvs.py`) e evidências.
+
+**Evidências** ([`appsec/`](appsec/)):
+
+| Verificação | Tipo | Resultado |
+|---|---|---|
+| Semgrep CE (regras públicas) | Análise do código | 372 apontamentos (355 de estilo, 17 triados); 0 vulnerabilidades confirmadas |
+| Gitleaks (77 commits e arquivos) | Segredos | 0 segredos reais (946 falsos positivos, triados) |
+| npm audit | Bibliotecas | Produção 0; desenvolvimento 7 moderadas |
+| CycloneDX | SBOM | 79 componentes |
+| OWASP ZAP (básico e completo) | App local | 113 aprovadas; 1 alerta (CSP) |
+| Wapiti | App local | CSP; o resto é falso positivo do `localhost` |
+| Testes manuais das APIs | App local | Autorização, atribuição em massa, arquivos, limites e fluxo do chat OK; 1 achado (A-08) |
+| Checklist ASVS L2 | Código, testes e ferramentas | 253 requisitos: Atende 85, N/A 81, Parcial 37, Não atende 27, Plataforma 19, A verificar 4 |
+
+**Achados:** 25 ([`appsec/ACHADOS.md`](appsec/ACHADOS.md)): 1 crítico (A-01), 1 alto (A-23), 6 médios, 12 baixos,
+4 informativos e 1 a confirmar (A-20).
+
+**Não conferido:**
+- login real do Supabase, porque o app local rodou sem banco: A-20 e os itens "A verificar" ficam para a 24.4 no HML;
+- produção;
+- revisão humana independente dos achados.

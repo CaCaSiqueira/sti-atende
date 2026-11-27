@@ -1,0 +1,2609 @@
+{
+"versao": "1.187.0",
+"achados": [
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "scripts/apresentacao/gerar.ts",
+"linha": 274,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "scripts/apresentacao/gerar.ts",
+"linha": 375,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "scripts/apresentacao/gerar.ts",
+"linha": 375,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "scripts/apresentacao/validar.ts",
+"linha": 15,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "scripts/apresentacao/validar.ts",
+"linha": 15,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "scripts/apresentacao/validar.ts",
+"linha": 20,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "scripts/apresentacao/validar.ts",
+"linha": 20,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "scripts/apresentacao/validar.ts",
+"linha": 23,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "scripts/apresentacao/validar.ts",
+"linha": 23,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "scripts/apresentacao/validar.ts",
+"linha": 25,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "scripts/apresentacao/validar.ts",
+"linha": 25,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.security.audit.unsafe-formatstring",
+"severidade": "INFO",
+"arquivo": "scripts/apresentacao/validar.ts",
+"linha": 96,
+"mensagem": "Detected string concatenation with a non-literal variable in a util.format / console.log function. If an attacker injects a format specifier in the string, it will forge the log message. Try to use co"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.security.audit.unsafe-formatstring",
+"severidade": "INFO",
+"arquivo": "scripts/desempenho/validar.ts",
+"linha": 20,
+"mensagem": "Detected string concatenation with a non-literal variable in a util.format / console.log function. If an attacker injects a format specifier in the string, it will forge the log message. Try to use co"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.security.html-in-template-string",
+"severidade": "WARNING",
+"arquivo": "scripts/gerar-icones.mjs",
+"linha": 19,
+"mensagem": "This template literal looks like HTML and has interpolated variables. These variables are not HTML-encoded by default. If the variables contain HTML tags, these may be interpreted by the browser, resu"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/chamados/[id]/not-found.tsx",
+"linha": 9,
+"mensagem": "JSX element not internationalized: 'Chamado não encontrado'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/chamados/[id]/not-found.tsx",
+"linha": 10,
+"mensagem": "JSX element not internationalized: 'Confira o número. Só aparecem aqui os chamados que você pode acompanhar.'.  You should support different languages in your website or app with internationalization."
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/chamados/[id]/not-found.tsx",
+"linha": 11,
+"mensagem": "JSX element not internationalized: '\n          Ver chamados\n        '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next`"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/chamados/[id]/page.tsx",
+"linha": 101,
+"mensagem": "JSX element not internationalized: 'Nenhum chamado parecido encontrado.'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18ne"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/chamados/[id]/page.tsx",
+"linha": 131,
+"mensagem": "JSX element not internationalized: 'Reaberto'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internation"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/chamados/[id]/page.tsx",
+"linha": 175,
+"mensagem": "JSX element not internationalized: 'Prioridade '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internat"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/chamados/[id]/page.tsx",
+"linha": 185,
+"mensagem": "JSX element not internationalized: 'Dados do chamado'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to int"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/chamados/[id]/page.tsx",
+"linha": 195,
+"mensagem": "JSX element not internationalized: 'Na fila'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/chamados/[id]/page.tsx",
+"linha": 203,
+"mensagem": "JSX element not internationalized: 'Descrição'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internatio"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/chamados/[id]/page.tsx",
+"linha": 204,
+"mensagem": "JSX element not internationalized: 'Sem descrição.'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to inter"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/chamados/[id]/page.tsx",
+"linha": 210,
+"mensagem": "JSX element not internationalized: '\n              Prints do erro '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` i"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/chamados/[id]/page.tsx",
+"linha": 220,
+"mensagem": "JSX element not internationalized: 'Sem registros ainda.'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/chamados/[id]/page.tsx",
+"linha": 241,
+"mensagem": "JSX element not internationalized: '\n              Este chamado está resolvido. Se o problema voltar, abra um novo chamado e cite o número #'.  You should support different languages in your website o"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/configuracoes/page.tsx",
+"linha": 24,
+"mensagem": "JSX element not internationalized: '\n            Ver JSON da API de saúde\n          '.  You should support different languages in your website or app with internationalization. Instead, use packages s"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/configuracoes/page.tsx",
+"linha": 39,
+"mensagem": "JSX element not internationalized: 'Como ler o painel de saúde'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in or"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/configuracoes/page.tsx",
+"linha": 48,
+"mensagem": "JSX element not internationalized: '\n              Os dados vêm de '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/configuracoes/page.tsx",
+"linha": 49,
+"mensagem": "JSX element not internationalized: 'GET /api/health'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to inte"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/(app)/visao-geral/page.tsx",
+"linha": 36,
+"mensagem": "JSX element not internationalized: 'Volume por setor'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to int"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/login/page.tsx",
+"linha": 15,
+"mensagem": "JSX element not internationalized: 'STI Atende'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internati"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/app/login/page.tsx",
+"linha": 16,
+"mensagem": "JSX element not internationalized: 'SEMA-MT · Suporte de TI com assistente de IA'.  You should support different languages in your website or app with internationalization. Instead, use packages such "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/auth/FormLogin.tsx",
+"linha": 82,
+"mensagem": "JSX element not internationalized: 'Senha'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationali"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/auth/FormLogin.tsx",
+"linha": 92,
+"mensagem": "JSX element not internationalized: 'Acesso de demonstração (avaliação)'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18nex"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 125,
+"mensagem": "JSX element not internationalized: 'Desativado'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internati"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 212,
+"mensagem": "JSX element not internationalized: 'Nome'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationaliz"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 216,
+"mensagem": "JSX element not internationalized: 'Tipo de serviço'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to inte"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 227,
+"mensagem": "JSX element not internationalized: 'Nenhum (é um sistema principal)'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 235,
+"mensagem": "JSX element not internationalized: 'Sinônimos e siglas'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to i"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 237,
+"mensagem": "JSX element not internationalized: 'Um por linha. Inclua o próprio nome. Acento e maiúscula não importam; erros de digitação são tolerados.'.  You should support different languages in your website or"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 240,
+"mensagem": "JSX element not internationalized: 'Expressões populares'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 242,
+"mensagem": "JSX element not internationalized: 'Como o usuário fala sem citar o nome. Ex.: emitir licença, guia florestal.'.  You should support different languages in your website or app with internationalizatio"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 247,
+"mensagem": "JSX element not internationalized: 'Pergunta de esclarecimento'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in or"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 249,
+"mensagem": "JSX element not internationalized: 'Feita quando o usuário cita este sistema sem dizer o módulo. Sem texto, o agente usa “Em qual módulo do (nome)?”.'.  You should support different languages in your "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 267,
+"mensagem": "JSX element not internationalized: 'Dados obrigatórios'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to i"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 284,
+"mensagem": "JSX element not internationalized: 'O RP em equipamento da SEMA é regra do sistema: continua obrigatório mesmo se desmarcado aqui.'.  You should support different languages in your website or app with"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 289,
+"mensagem": "JSX element not internationalized: 'Setor responsável'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to in"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 295,
+"mensagem": "JSX element not internationalized: 'Equipe (opcional)'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to in"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 299,
+"mensagem": "JSX element not internationalized: 'Prioridade (SLA)'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to int"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 310,
+"mensagem": "JSX element not internationalized: 'Integração'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internati"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 314,
+"mensagem": "JSX element not internationalized: 'Nenhuma integração está conectada ainda: fica registrado para as próximas etapas.'.  You should support different languages in your website or app with internationa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 317,
+"mensagem": "JSX element not internationalized: 'Ordem nos botões'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to int"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 323,
+"mensagem": "JSX element not internationalized: 'Aparece como opção para'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 332,
+"mensagem": "JSX element not internationalized: 'Vale para os botões de “Em qual sistema?”. O agente reconhece o serviço para qualquer perfil.'.  You should support different languages in your website or app with "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 350,
+"mensagem": "JSX element not internationalized: '\n          Cancelar\n        '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 387,
+"mensagem": "JSX element not internationalized: 'Frase do usuário'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to int"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 392,
+"mensagem": "JSX element not internationalized: 'Como'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationaliz"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 401,
+"mensagem": "JSX element not internationalized: 'Usa o catálogo salvo e as regras, sem a IA. Não cria chamado.'.  You should support different languages in your website or app with internationalization. Instead, u"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 407,
+"mensagem": "JSX element not internationalized: 'Serviço reconhecido'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 419,
+"mensagem": "JSX element not internationalized: 'O que o atendimento faz'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 424,
+"mensagem": "JSX element not internationalized: 'Pergunta ao usuário'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 484,
+"mensagem": "JSX element not internationalized: 'O agente reconhece o serviço pelos '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18ne"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 484,
+"mensagem": "JSX element not internationalized: 'sinônimos'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internatio"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 484,
+"mensagem": "JSX element not internationalized: 'expressões'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internati"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 485,
+"mensagem": "JSX element not internationalized: 'Quando o usuário fala de um sistema sem dizer qual, ele pergunta '.  You should support different languages in your website or app with internationalization. Instea"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 486,
+"mensagem": "JSX element not internationalized: 'Num sistema com módulos (como o SIGA), pergunta o módulo com a '.  You should support different languages in your website or app with internationalization. Instead,"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 486,
+"mensagem": "JSX element not internationalized: 'pergunta de esclarecimento'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in or"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 487,
+"mensagem": "JSX element not internationalized: 'setor'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationali"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 487,
+"mensagem": "JSX element not internationalized: 'prioridade'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internati"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 488,
+"mensagem": "JSX element not internationalized: 'desative'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internation"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/catalogo/EditorCatalogo.tsx",
+"linha": 490,
+"mensagem": "JSX element not internationalized: 'Escolha um serviço na lista para editar.'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 100,
+"mensagem": "JSX element not internationalized: 'Nome da categoria'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to in"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 105,
+"mensagem": "JSX element not internationalized: 'Sistema'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 112,
+"mensagem": "JSX element not internationalized: 'Gatilhos'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internation"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 114,
+"mensagem": "JSX element not internationalized: '\n          Um por linha: palavras ou a mensagem de erro que indicam esta categoria (até '.  You should support different languages in your website or app with inter"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 121,
+"mensagem": "JSX element not internationalized: 'Descrição (opcional)'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 140,
+"mensagem": "JSX element not internationalized: '\n          Cancelar\n        '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 177,
+"mensagem": "JSX element not internationalized: 'Sistema do chamado'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to i"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 181,
+"mensagem": "JSX element not internationalized: 'Relato (título, descrição ou mensagem de erro)'.  You should support different languages in your website or app with internationalization. Instead, use packages suc"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 193,
+"mensagem": "JSX element not internationalized: 'Sugeriria: '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internat"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 194,
+"mensagem": "JSX element not internationalized: '\n                Gatilho “'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in or"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 198,
+"mensagem": "JSX element not internationalized: 'Nenhuma categoria: o chamado ficaria “não classificado” até alguém da STI classificar.'.  You should support different languages in your website or app with interna"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 234,
+"mensagem": "JSX element not internationalized: 'sugerida'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internation"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 285,
+"mensagem": "JSX element not internationalized: '\n              Nenhuma categoria cadastrada ainda. Enquanto não houver categorias, os erros recorrentes são agrupados por sistema e tipo de erro, como antes.\n      "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 306,
+"mensagem": "JSX element not internationalized: 'Desativada'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internati"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 331,
+"mensagem": "JSX element not internationalized: '\n                A '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 332,
+"mensagem": "JSX element not internationalized: 'categoria técnica'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to in"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 335,
+"mensagem": "JSX element not internationalized: '\n                Ao abrir um chamado, as regras procuram os '.  You should support different languages in your website or app with internationalization. Instead, us"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 336,
+"mensagem": "JSX element not internationalized: 'gatilhos'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internation"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 336,
+"mensagem": "JSX element not internationalized: 'sugerem'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 339,
+"mensagem": "JSX element not internationalized: '\n                Na página do chamado, a STI '.  You should support different languages in your website or app with internationalization. Instead, use packages such"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 340,
+"mensagem": "JSX element not internationalized: 'confirma'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internation"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 340,
+"mensagem": "JSX element not internationalized: 'corrige'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 340,
+"mensagem": "JSX element not internationalized: 'tira'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationaliz"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 343,
+"mensagem": "JSX element not internationalized: 'Na Inteligência de Chamados, “Só classificações validadas” conta apenas o que a STI confirmou.'.  You should support different languages in your website or app with"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 344,
+"mensagem": "JSX element not internationalized: 'Semelhança de texto não é causa confirmada: a categoria só vale como causa quando validada.'.  You should support different languages in your website or app with in"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/categorias/EditorCategorias.tsx",
+"linha": 345,
+"mensagem": "JSX element not internationalized: 'desative'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internation"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.no-stringify-keys",
+"severidade": "WARNING",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 80,
+"mensagem": "JSON stringify does not produce a stable key ordering, and should not be relied on for producing object keys. Consider using json-stable-stringify instead."
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.no-stringify-keys",
+"severidade": "WARNING",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 80,
+"mensagem": "JSON stringify does not produce a stable key ordering, and should not be relied on for producing object keys. Consider using json-stable-stringify instead."
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 114,
+"mensagem": "JSX element not internationalized: 'Chamado aberto'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to inter"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 115,
+"mensagem": "JSX element not internationalized: 'Protocolo: #'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to interna"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 116,
+"mensagem": "JSX element not internationalized: '\n          Encaminhado para '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 135,
+"mensagem": "JSX element not internationalized: '\n            Ver chamado\n          '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18ne"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 138,
+"mensagem": "JSX element not internationalized: '\n            Abrir outro chamado\n          '.  You should support different languages in your website or app with internationalization. Instead, use packages such a"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 151,
+"mensagem": "JSX element not internationalized: 'Assunto / resumo'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to int"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 164,
+"mensagem": "JSX element not internationalized: '\n          Categoria '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order t"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 168,
+"mensagem": "JSX element not internationalized: 'Deixar a IA classificar'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 169,
+"mensagem": "JSX element not internationalized: 'Sistemas (CSTI)'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to inte"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 171,
+"mensagem": "JSX element not internationalized: 'Equipamentos / hardware (GATI)'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` i"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 172,
+"mensagem": "JSX element not internationalized: 'Rede / infraestrutura'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order t"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 178,
+"mensagem": "JSX element not internationalized: '\n            Sistema afetado '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 189,
+"mensagem": "JSX element not internationalized: 'Descrição detalhada'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 204,
+"mensagem": "JSX element not internationalized: '\n            RP do equipamento '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 229,
+"mensagem": "JSX element not internationalized: '\n          Print do erro '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in ord"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/FormNovoChamado.tsx",
+"linha": 237,
+"mensagem": "JSX element not internationalized: 'Nenhum chamado foi aberto.'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in or"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 41,
+"mensagem": "JSX element not internationalized: 'Status'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to international"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 45,
+"mensagem": "JSX element not internationalized: 'Setor'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationali"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 49,
+"mensagem": "JSX element not internationalized: 'Sistema afetado'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to inte"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 51,
+"mensagem": "JSX element not internationalized: 'Todos os sistemas'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to in"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 52,
+"mensagem": "JSX element not internationalized: 'Sistema não informado'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order t"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 61,
+"mensagem": "JSX element not internationalized: '\n          Limpar filtros\n        '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18nex"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 74,
+"mensagem": "JSX element not internationalized: 'Urgente'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 89,
+"mensagem": "JSX element not internationalized: ' print(s) anexado(s)'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 94,
+"mensagem": "JSX element not internationalized: 'Interno'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.best-practice.react-props-in-state",
+"severidade": "WARNING",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 103,
+"mensagem": "Copying a prop into state in React -- this is bad practice as all updates to it are ignored. Instead, read props directly in your component and avoid copying props into state."
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 158,
+"mensagem": "JSX element not internationalized: 'Buscar chamados'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to inte"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 190,
+"mensagem": "JSX element not internationalized: '\n                  Limpar filtros\n                '.  You should support different languages in your website or app with internationalization. Instead, use packages"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 199,
+"mensagem": "JSX element not internationalized: 'Abrir um chamado'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to int"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 216,
+"mensagem": "JSX element not internationalized: '\n            Próxima '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order t"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 253,
+"mensagem": "JSX element not internationalized: 'Assunto'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 254,
+"mensagem": "JSX element not internationalized: 'Solicitante'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internat"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 255,
+"mensagem": "JSX element not internationalized: 'Status'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to international"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 279,
+"mensagem": "JSX element not internationalized: 'Na fila'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 290,
+"mensagem": "JSX element not internationalized: 'Sistema: '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internatio"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 310,
+"mensagem": "JSX element not internationalized: 'Solicitante'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internat"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 312,
+"mensagem": "JSX element not internationalized: 'Responsável'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internat"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 333,
+"mensagem": "JSX element not internationalized: 'Assunto'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 334,
+"mensagem": "JSX element not internationalized: 'Solicitante'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internat"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 335,
+"mensagem": "JSX element not internationalized: 'Setor resp.'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internat"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 336,
+"mensagem": "JSX element not internationalized: 'Responsável'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internat"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/ListaChamados.tsx",
+"linha": 337,
+"mensagem": "JSX element not internationalized: 'Status'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to international"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/PainelAtualizacao.tsx",
+"linha": 114,
+"mensagem": "JSX element not internationalized: 'Responsável'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internat"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/PainelAtualizacao.tsx",
+"linha": 132,
+"mensagem": "JSX element not internationalized: 'Status'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to international"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/PainelAtualizacao.tsx",
+"linha": 143,
+"mensagem": "JSX element not internationalized: '\n              Nota de solução '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/PainelAtualizacao.tsx",
+"linha": 156,
+"mensagem": "JSX element not internationalized: '\n              O solicitante vai ler esta nota. Diga o que foi feito'.  You should support different languages in your website or app with internationalization. Ins"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/PainelAtualizacao.tsx",
+"linha": 164,
+"mensagem": "JSX element not internationalized: '\n              RP do equipamento '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/PainelAtualizacao.tsx",
+"linha": 187,
+"mensagem": "JSX element not internationalized: 'Print do erro'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to intern"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/PainelAtualizacao.tsx",
+"linha": 190,
+"mensagem": "JSX element not internationalized: 'Este chamado já tem o máximo de '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next`"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/PainelClassificacao.tsx",
+"linha": 82,
+"mensagem": "JSX element not internationalized: '\n              Confirmar sugestão\n            '.  You should support different languages in your website or app with internationalization. Instead, use packages suc"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/PainelClassificacao.tsx",
+"linha": 92,
+"mensagem": "JSX element not internationalized: '\n          Nenhuma categoria ativa. Cadastre em '.  You should support different languages in your website or app with internationalization. Instead, use packages s"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/PainelClassificacao.tsx",
+"linha": 94,
+"mensagem": "JSX element not internationalized: 'Categorias Técnicas'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/PainelClassificacao.tsx",
+"linha": 103,
+"mensagem": "JSX element not internationalized: 'Escolha a categoria'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/PainelClassificacao.tsx",
+"linha": 111,
+"mensagem": "JSX element not internationalized: '\n              Salvar\n            '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18nex"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/PainelClassificacao.tsx",
+"linha": 118,
+"mensagem": "JSX element not internationalized: '\n          Tirar a categoria deste chamado\n        '.  You should support different languages in your website or app with internationalization. Instead, use package"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/PainelClassificacao.tsx",
+"linha": 129,
+"mensagem": "JSX element not internationalized: 'Histórico de classificação ('.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/SeletorPrints.tsx",
+"linha": 89,
+"mensagem": "JSX element not internationalized: 'Limite de '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internati"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/SeletorPrints.tsx",
+"linha": 91,
+"mensagem": "JSX element not internationalized: '\n            Arraste a imagem, cole com '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/SeletorPrints.tsx",
+"linha": 93,
+"mensagem": "JSX element not internationalized: 'Ctrl+V'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to international"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/SeletorPrints.tsx",
+"linha": 94,
+"mensagem": "JSX element not internationalized: '\n              escolha um arquivo\n            '.  You should support different languages in your website or app with internationalization. Instead, use packages suc"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/SeletorPrints.tsx",
+"linha": 104,
+"mensagem": "JSX element not internationalized: 'PNG, JPG ou WebP · até '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chamados/SeletorPrints.tsx",
+"linha": 105,
+"mensagem": "JSX element not internationalized: 'Preparando imagem...'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 46,
+"mensagem": "JSX element not internationalized: '\n        Fonte oficial: '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in orde"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 130,
+"mensagem": "JSX element not internationalized: 'Protocolo gerado: #'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 139,
+"mensagem": "JSX element not internationalized: '\n        Ver chamado #'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 174,
+"mensagem": "JSX element not internationalized: 'RP do equipamento (nº de patrimônio)'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18n"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 192,
+"mensagem": "JSX element not internationalized: '\n          Continuar\n        '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 216,
+"mensagem": "JSX element not internationalized: 'Simulação'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internatio"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 217,
+"mensagem": "JSX element not internationalized: '\n          Pedido de sincronização '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18ne"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 218,
+"mensagem": "JSX element not internationalized: 'registrado'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internati"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 219,
+"mensagem": "JSX element not internationalized: 'nenhum dado do CAR foi atualizado'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 221,
+"mensagem": "JSX element not internationalized: '\n          O próximo pedido fica liberado em '.  You should support different languages in your website or app with internationalization. Instead, use packages such"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 230,
+"mensagem": "JSX element not internationalized: 'Sincronização '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to inter"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 230,
+"mensagem": "JSX element not internationalized: 'concluída'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internatio"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 238,
+"mensagem": "JSX element not internationalized: 'Pedido enviado ao CAR e '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in orde"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 238,
+"mensagem": "JSX element not internationalized: 'em processamento'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to int"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 243,
+"mensagem": "JSX element not internationalized: 'O serviço do CAR não confirmou a sincronização. Posso encaminhar para um analista da CSTI.'.  You should support different languages in your website or app with int"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 312,
+"mensagem": "JSX element not internationalized: 'Print do erro (opcional)'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in orde"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 316,
+"mensagem": "JSX element not internationalized: 'Prioridade de SLA: '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 316,
+"mensagem": "JSX element not internationalized: 'Urgente'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 317,
+"mensagem": "JSX element not internationalized: '\n          Sistema: '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 445,
+"mensagem": "JSX element not internationalized: 'Raciocínio aprimorado e atendimento humanizado'.  You should support different languages in your website or app with internationalization. Instead, use packages suc"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 452,
+"mensagem": "JSX element not internationalized: 'Online'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to international"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 467,
+"mensagem": "JSX element not internationalized: 'Descreva seu problema ou peça a abertura de um chamado.'.  You should support different languages in your website or app with internationalization. Instead, use pac"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 526,
+"mensagem": "JSX element not internationalized: 'Descreva seu problema'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order t"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/chat/Chat.tsx",
+"linha": 553,
+"mensagem": "JSX element not internationalized: '\n          A IA pode cometer erros. Em casos complexos, o chamado é roteado para GATI, CSTI ou Infra.\n        '.  You should support different languages in your web"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 50,
+"mensagem": "JSX element not internationalized: 'Escolha o serviço'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to in"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 110,
+"mensagem": "JSX element not internationalized: 'Serviço do catálogo'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 112,
+"mensagem": "JSX element not internationalized: 'Vale para todos os módulos do '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` i"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 121,
+"mensagem": "JSX element not internationalized: 'Gatilhos'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internation"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 123,
+"mensagem": "JSX element not internationalized: 'Um por linha: a mensagem de erro, ou as palavras que o usuário escreve. Acento e maiúscula não importam; erros de digitação são tolerados.'.  You should support dif"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 127,
+"mensagem": "JSX element not internationalized: 'Passos'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to international"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 129,
+"mensagem": "JSX element not internationalized: 'Um por linha, na ordem, em linguagem simples (até '.  You should support different languages in your website or app with internationalization. Instead, use packages"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 133,
+"mensagem": "JSX element not internationalized: 'Fonte oficial'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to intern"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 135,
+"mensagem": "JSX element not internationalized: 'Obrigatória: o agente só orienta com procedimento oficial, e mostra a fonte ao usuário.'.  You should support different languages in your website or app with intern"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 139,
+"mensagem": "JSX element not internationalized: 'Vale para'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internatio"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 165,
+"mensagem": "JSX element not internationalized: '\n          Cancelar\n        '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 203,
+"mensagem": "JSX element not internationalized: 'Serviço'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 207,
+"mensagem": "JSX element not internationalized: 'O que o usuário escreveu (relato ou mensagem de erro)'.  You should support different languages in your website or app with internationalization. Instead, use packa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 212,
+"mensagem": "JSX element not internationalized: 'Como'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationaliz"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 227,
+"mensagem": "JSX element not internationalized: '\n                  Encontrou “'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` i"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 235,
+"mensagem": "JSX element not internationalized: '\n                Gatilho “'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in or"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 239,
+"mensagem": "JSX element not internationalized: 'Nenhum procedimento: o agente vai direto ao resumo do chamado.'.  You should support different languages in your website or app with internationalization. Instead, "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 278,
+"mensagem": "JSX element not internationalized: '\n              Nenhum procedimento cadastrado ainda. Enquanto a base estiver vazia, o agente pergunta a mensagem de erro e vai direto ao resumo do chamado.\n        "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 296,
+"mensagem": "JSX element not internationalized: 'Desativado'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internati"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 297,
+"mensagem": "JSX element not internationalized: 'Em revisão: conteúdo suspeito'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 320,
+"mensagem": "JSX element not internationalized: '\n                Antes de abrir o chamado de um sistema, o agente pergunta a '.  You should support different languages in your website or app with internationaliza"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 321,
+"mensagem": "JSX element not internationalized: 'mensagem de erro'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to int"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 321,
+"mensagem": "JSX element not internationalized: 'gatilho'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 322,
+"mensagem": "JSX element not internationalized: 'passos'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to international"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 322,
+"mensagem": "JSX element not internationalized: 'fonte oficial'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to intern"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 325,
+"mensagem": "JSX element not internationalized: 'Procedimento do sistema principal (ex.: SIGA) vale para todos os módulos.'.  You should support different languages in your website or app with internationalization"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 326,
+"mensagem": "JSX element not internationalized: 'O agente nunca inventa passos: sem procedimento cadastrado, vai direto ao resumo do chamado.'.  You should support different languages in your website or app with i"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/conhecimento/EditorConhecimento.tsx",
+"linha": 327,
+"mensagem": "JSX element not internationalized: 'desative'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internation"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 44,
+"mensagem": "JSX element not internationalized: 'Como é calculado: '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to i"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 83,
+"mensagem": "JSX element not internationalized: 'Calculando a efetividade do agente...'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 130,
+"mensagem": "JSX element not internationalized: 'Nenhuma sugestão automática nos chamados filtrados.'.  You should support different languages in your website or app with internationalization. Instead, use package"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 135,
+"mensagem": "JSX element not internationalized: 'Procedimentos oficiais oferecidos'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 136,
+"mensagem": "JSX element not internationalized: 'Taxa = resolveu ÷ (resolveu + não resolveu). “Sem resposta”: o usuário cancelou ou abandonou antes de responder.'.  You should support different languages in your w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 137,
+"mensagem": "JSX element not internationalized: 'Nenhum procedimento foi oferecido no período.'.  You should support different languages in your website or app with internationalization. Instead, use packages such"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 144,
+"mensagem": "JSX element not internationalized: 'Procedimento'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to interna"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 145,
+"mensagem": "JSX element not internationalized: 'Oferecido'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internatio"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 146,
+"mensagem": "JSX element not internationalized: 'Resolveu'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internation"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 148,
+"mensagem": "JSX element not internationalized: 'Sem resposta'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to interna"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 149,
+"mensagem": "JSX element not internationalized: 'Taxa'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationaliz"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 173,
+"mensagem": "JSX element not internationalized: 'Perguntas em linguagem natural (Inteligência de Chamados)'.  You should support different languages in your website or app with internationalization. Instead, use p"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 181,
+"mensagem": "JSX element not internationalized: 'Por que valeram as regras e não a IA'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18n"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 195,
+"mensagem": "JSX element not internationalized: 'Como os números do agente são calculados (regras versão '.  You should support different languages in your website or app with internationalization. Instead, use pa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 197,
+"mensagem": "JSX element not internationalized: 'Atendimento = cada assunto tratado numa conversa do Assistente IA, pela data de início (horário de Cuiabá).'.  You should support different languages in your websit"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 198,
+"mensagem": "JSX element not internationalized: 'Cada atendimento tem um desfecho só. Em andamento parado há mais de '.  You should support different languages in your website or app with internationalization. Ins"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 199,
+"mensagem": "JSX element not internationalized: 'Resolvido pela IA = o usuário tocou em “Resolveu” num procedimento oficial. Orientação ao cidadão conta à parte.'.  You should support different languages in your w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 200,
+"mensagem": "JSX element not internationalized: 'Procedimento: “não resolveu” quando o atendimento seguiu para o chamado depois de oferecido.'.  You should support different languages in your website or app with i"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 201,
+"mensagem": "JSX element not internationalized: 'Acerto da sugestão = confirmadas ÷ (confirmadas + corrigidas + retiradas); as que aguardam a STI não entram.'.  You should support different languages in your websi"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelAgente.tsx",
+"linha": 202,
+"mensagem": "JSX element not internationalized: 'Perguntas da Inteligência: do registro (sem o texto das perguntas).'.  You should support different languages in your website or app with internationalization. Inst"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 59,
+"mensagem": "JSX element not internationalized: 'Como é calculado: '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to i"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 139,
+"mensagem": "JSX element not internationalized: 'Carregando os filtros...'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in orde"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 197,
+"mensagem": "JSX element not internationalized: '\n            Período\n            '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 205,
+"mensagem": "JSX element not internationalized: '\n                De\n                '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18n"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 209,
+"mensagem": "JSX element not internationalized: '\n                Até\n                '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 228,
+"mensagem": "JSX element not internationalized: '\n            Pesquisar no título, descrição ou mensagem de erro\n            '.  You should support different languages in your website or app with internationalizat"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 247,
+"mensagem": "JSX element not internationalized: 'Limpar filtros'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to inter"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 289,
+"mensagem": "JSX element not internationalized: 'Calculando os indicadores...'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 294,
+"mensagem": "JSX element not internationalized: '\n              Nenhum chamado com esses filtros. '.  You should support different languages in your website or app with internationalization. Instead, use packages "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 296,
+"mensagem": "JSX element not internationalized: 'Limpar filtros'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to inter"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 384,
+"mensagem": "JSX element not internationalized: 'Gerenciar categorias'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 448,
+"mensagem": "JSX element not internationalized: 'Nenhum problema recorrente com a regra atual.'.  You should support different languages in your website or app with internationalization. Instead, use packages such"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 496,
+"mensagem": "JSX element not internationalized: 'Como os números são calculados (regras versão '.  You should support different languages in your website or app with internationalization. Instead, use packages suc"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 498,
+"mensagem": "JSX element not internationalized: 'Período pela data de abertura, no horário de Cuiabá; início e fim incluídos. Os filtros valem para cartões, gráficos e tabela ao mesmo tempo.'.  You should support "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 499,
+"mensagem": "JSX element not internationalized: 'Chamado sem sistema ou sem tipo de erro aparece como “Não informado”: nunca é descartado.'.  You should support different languages in your website or app with inte"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 500,
+"mensagem": "JSX element not internationalized: '\n                Categoria técnica: cadastrada pela STI. As regras sugerem uma categoria ao abrir o chamado (fica “sugerida”); a STI confirma ou corrige (fica “vali"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 504,
+"mensagem": "JSX element not internationalized: 'Tempo de resolução e SLA em horas corridas. Prazos: urgente 4h, alta 8h, média 24h, baixa 72h.'.  You should support different languages in your website or app with"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 505,
+"mensagem": "JSX element not internationalized: 'Reaberto conta uma vez. Cancelar no chat acontece antes de existir chamado: não entra aqui.'.  You should support different languages in your website or app with in"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 506,
+"mensagem": "JSX element not internationalized: '\n                Atendimentos do agente são contados à parte dos chamados: o que virou chamado aponta para ele, sem contar duas vezes. Parado há mais de '.  You sho"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 510,
+"mensagem": "JSX element not internationalized: 'Os números foram conferidos com consultas diretas ao banco (testes de referência). Detalhes no README do projeto.'.  You should support different languages in your "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 538,
+"mensagem": "JSX element not internationalized: 'Todos'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationali"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PainelInteligencia.tsx",
+"linha": 549,
+"mensagem": "JSX element not internationalized: '\n          Tentar de novo\n        '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18nex"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PerguntaInteligencia.tsx",
+"linha": 99,
+"mensagem": "JSX element not internationalized: '\n          Sua pergunta sobre os chamados\n        '.  You should support different languages in your website or app with internationalization. Instead, use packages"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PerguntaInteligencia.tsx",
+"linha": 115,
+"mensagem": "JSX element not internationalized: 'Exemplos:'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internatio"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PerguntaInteligencia.tsx",
+"linha": 135,
+"mensagem": "JSX element not internationalized: 'Tente perguntar de outro jeito, por exemplo:'.  You should support different languages in your website or app with internationalization. Instead, use packages such "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/PerguntaInteligencia.tsx",
+"linha": 185,
+"mensagem": "JSX element not internationalized: 'Como entendi a pergunta'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/graficos.tsx",
+"linha": 28,
+"mensagem": "JSX element not internationalized: 'Ver dados em tabela'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/periodo.ts",
+"linha": 62,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/periodo.ts",
+"linha": 62,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/periodo.ts",
+"linha": 64,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/periodo.ts",
+"linha": 64,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/tabela.tsx",
+"linha": 74,
+"mensagem": "JSX element not internationalized: 'Chamados ('.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internati"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/tabela.tsx",
+"linha": 75,
+"mensagem": "JSX element not internationalized: 'Clique no título de uma coluna para ordenar. O número abre o chamado.'.  You should support different languages in your website or app with internationalization. In"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/tabela.tsx",
+"linha": 100,
+"mensagem": "JSX element not internationalized: 'Assunto'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationa"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/inteligencia/tabela.tsx",
+"linha": 139,
+"mensagem": "JSX element not internationalized: '\n          Próxima '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/layout/AppShell.tsx",
+"linha": 36,
+"mensagem": "JSX element not internationalized: 'STI Atende'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internati"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/layout/AppShell.tsx",
+"linha": 37,
+"mensagem": "JSX element not internationalized: '\n          SEMA-MT · '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order t"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/layout/AppShell.tsx",
+"linha": 60,
+"mensagem": "JSX element not internationalized: 'Administração'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to intern"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.best-practice.react-props-spreading",
+"severidade": "INFO",
+"arquivo": "src/components/layout/AppShell.tsx",
+"linha": 74,
+"mensagem": "It's best practice to explicitly pass props to an HTML component rather than use the spread operator. The spread operator risks passing invalid HTML props to an HTML element, which can cause console w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/layout/AppShell.tsx",
+"linha": 141,
+"mensagem": "JSX element not internationalized: 'Menu'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internationaliz"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.best-practice.react-props-spreading",
+"severidade": "INFO",
+"arquivo": "src/components/layout/AppShell.tsx",
+"linha": 151,
+"mensagem": "It's best practice to explicitly pass props to an HTML component rather than use the spread operator. The spread operator risks passing invalid HTML props to an HTML element, which can cause console w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/layout/AppShell.tsx",
+"linha": 205,
+"mensagem": "JSX element not internationalized: 'Modo demonstração:'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to i"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/layout/AvisoApresentacao.tsx",
+"linha": 10,
+"mensagem": "JSX element not internationalized: 'Dados fictícios para apresentação:'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18nex"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/pwa/DicaInstalar.tsx",
+"linha": 10,
+"mensagem": "JSX element not internationalized: 'Compartilhar'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to interna"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/pwa/DicaInstalar.tsx",
+"linha": 26,
+"mensagem": "JSX element not internationalized: 'Use o STI Atende como app'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in ord"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/pwa/DicaInstalar.tsx",
+"linha": 31,
+"mensagem": "JSX element not internationalized: 'Abra direto da tela inicial, em tela cheia.'.  You should support different languages in your website or app with internationalization. Instead, use packages such a"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.best-practice.react-props-spreading",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 139,
+"mensagem": "It's best practice to explicitly pass props to an HTML component rather than use the spread operator. The spread operator risks passing invalid HTML props to an HTML element, which can cause console w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.best-practice.react-props-spreading",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 144,
+"mensagem": "It's best practice to explicitly pass props to an HTML component rather than use the spread operator. The spread operator risks passing invalid HTML props to an HTML element, which can cause console w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.best-practice.react-props-spreading",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 145,
+"mensagem": "It's best practice to explicitly pass props to an HTML component rather than use the spread operator. The spread operator risks passing invalid HTML props to an HTML element, which can cause console w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.best-practice.react-props-spreading",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 150,
+"mensagem": "It's best practice to explicitly pass props to an HTML component rather than use the spread operator. The spread operator risks passing invalid HTML props to an HTML element, which can cause console w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.best-practice.react-props-spreading",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 154,
+"mensagem": "It's best practice to explicitly pass props to an HTML component rather than use the spread operator. The spread operator risks passing invalid HTML props to an HTML element, which can cause console w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.best-practice.react-props-spreading",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 159,
+"mensagem": "It's best practice to explicitly pass props to an HTML component rather than use the spread operator. The spread operator risks passing invalid HTML props to an HTML element, which can cause console w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.best-practice.react-props-spreading",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 160,
+"mensagem": "It's best practice to explicitly pass props to an HTML component rather than use the spread operator. The spread operator risks passing invalid HTML props to an HTML element, which can cause console w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.best-practice.react-props-spreading",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 161,
+"mensagem": "It's best practice to explicitly pass props to an HTML component rather than use the spread operator. The spread operator risks passing invalid HTML props to an HTML element, which can cause console w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.best-practice.react-props-spreading",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 162,
+"mensagem": "It's best practice to explicitly pass props to an HTML component rather than use the spread operator. The spread operator risks passing invalid HTML props to an HTML element, which can cause console w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.best-practice.react-props-spreading",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 163,
+"mensagem": "It's best practice to explicitly pass props to an HTML component rather than use the spread operator. The spread operator risks passing invalid HTML props to an HTML element, which can cause console w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.best-practice.react-props-spreading",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 169,
+"mensagem": "It's best practice to explicitly pass props to an HTML component rather than use the spread operator. The spread operator risks passing invalid HTML props to an HTML element, which can cause console w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.best-practice.react-props-spreading",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 170,
+"mensagem": "It's best practice to explicitly pass props to an HTML component rather than use the spread operator. The spread operator risks passing invalid HTML props to an HTML element, which can cause console w"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 250,
+"mensagem": "JSX element not internationalized: 'Agentes e orquestração'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 251,
+"mensagem": "JSX element not internationalized: 'Como uma mensagem do Assistente IA vira atendimento: quem participa, em que ordem, e o estado de cada um agora.'.  You should support different languages in your we"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 263,
+"mensagem": "JSX element not internationalized: 'Consultando os agentes...'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in ord"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 297,
+"mensagem": "JSX element not internationalized: 'Mensagem'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internation"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 309,
+"mensagem": "JSX element not internationalized: 'Simular como'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to interna"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 331,
+"mensagem": "JSX element not internationalized: 'O teste usa a IA de verdade e passa pelo mesmo caminho do chat, mas '.  You should support different languages in your website or app with internationalization. Ins"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 355,
+"mensagem": "JSX element not internationalized: 'O usuário veria'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to inte"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 366,
+"mensagem": "JSX element not internationalized: 'Nenhum chamado aberto pelo chat nos últimos '.  You should support different languages in your website or app with internationalization. Instead, use packages such "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 373,
+"mensagem": "JSX element not internationalized: '\n              Interpretados pela '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18nex"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/Orquestracao.tsx",
+"linha": 374,
+"mensagem": "JSX element not internationalized: 'regras locais'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to intern"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/PainelSaude.tsx",
+"linha": 92,
+"mensagem": "JSX element not internationalized: '\n          Status: '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/PainelSaude.tsx",
+"linha": 119,
+"mensagem": "JSX element not internationalized: 'Verificando serviços...'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/PlanoEntrega.tsx",
+"linha": 36,
+"mensagem": "JSX element not internationalized: '\n                Sprint '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in orde"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/SegurancaIa.tsx",
+"linha": 71,
+"mensagem": "JSX element not internationalized: 'Carregando…'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internat"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/SegurancaIa.tsx",
+"linha": 78,
+"mensagem": "JSX element not internationalized: 'Motivo: '.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in order to internation"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/SegurancaIa.tsx",
+"linha": 80,
+"mensagem": "JSX element not internationalized: '\n            Bloqueada, nenhuma chamada a modelo de IA sai: o atendimento continua pelas regras e pelos procedimentos oficiais\n            exibidos literalmente.\n  "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/SegurancaIa.tsx",
+"linha": 88,
+"mensagem": "JSX element not internationalized: '\n                Motivo do bloqueio\n              '.  You should support different languages in your website or app with internationalization. Instead, use packages"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/SegurancaIa.tsx",
+"linha": 99,
+"mensagem": "JSX element not internationalized: '\n                Bloquear a IA agora\n              '.  You should support different languages in your website or app with internationalization. Instead, use package"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/SegurancaIa.tsx",
+"linha": 109,
+"mensagem": "JSX element not internationalized: '\n                Liberar a IA\n              '.  You should support different languages in your website or app with internationalization. Instead, use packages such "
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/SegurancaIa.tsx",
+"linha": 115,
+"mensagem": "JSX element not internationalized: 'Eventos de segurança nas últimas 24 horas: '.  You should support different languages in your website or app with internationalization. Instead, use packages such a"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/SegurancaIa.tsx",
+"linha": 116,
+"mensagem": "JSX element not internationalized: 'Nenhum evento registrado.'.  You should support different languages in your website or app with internationalization. Instead, use packages such as `i18next` in ord"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.react.portability.i18next.jsx-not-internationalized",
+"severidade": "INFO",
+"arquivo": "src/components/saude/SegurancaIa.tsx",
+"linha": 129,
+"mensagem": "JSX element not internationalized: 'Os registros não guardam o texto das mensagens. O painel completo (Guardrails Monitor) vem na Sprint 25.'.  You should support different languages in your website o"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.security.audit.detect-non-literal-regexp",
+"severidade": "WARNING",
+"arquivo": "src/lib/analise/apelidos.ts",
+"linha": 49,
+"mensagem": "RegExp() called with a `analistas` function argument, this might allow an attacker to cause a Regular Expression Denial-of-Service (ReDoS) within your application as RegExP blocks the main thread. For"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/analise/apelidos.ts",
+"linha": 49,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/analise/apelidos.ts",
+"linha": 49,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/analise/apelidos.ts",
+"linha": 49,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/analise/apelidos.ts",
+"linha": 49,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/analise/apelidos.ts",
+"linha": 49,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.security.audit.unsafe-formatstring",
+"severidade": "INFO",
+"arquivo": "src/lib/analise/classificar.ts",
+"linha": 34,
+"mensagem": "Detected string concatenation with a non-literal variable in a util.format / console.log function. If an attacker injects a format specifier in the string, it will forge the log message. Try to use co"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.security.audit.detect-non-literal-regexp",
+"severidade": "WARNING",
+"arquivo": "src/lib/analise/pergunta.ts",
+"linha": 394,
+"mensagem": "RegExp() called with a `x` function argument, this might allow an attacker to cause a Regular Expression Denial-of-Service (ReDoS) within your application as RegExP blocks the main thread. For this re"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/analise/pergunta.ts",
+"linha": 434,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/analise/pergunta.ts",
+"linha": 434,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.typescript.lang.correctness.useless-ternary",
+"severidade": "ERROR",
+"arquivo": "src/lib/analise/pergunta.ts",
+"linha": 542,
+"mensagem": "It looks like no matter how g.evolucao.granularidade === \"mes\" is evaluated, this expression returns \"em\". This is probably a copy-paste error."
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.no-stringify-keys",
+"severidade": "WARNING",
+"arquivo": "src/lib/conhecimento-repo.ts",
+"linha": 114,
+"mensagem": "JSON stringify does not produce a stable key ordering, and should not be relied on for producing object keys. Consider using json-stable-stringify instead."
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.no-stringify-keys",
+"severidade": "WARNING",
+"arquivo": "src/lib/conhecimento-repo.ts",
+"linha": 114,
+"mensagem": "JSON stringify does not produce a stable key ordering, and should not be relied on for producing object keys. Consider using json-stable-stringify instead."
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.generic.secrets.security.detected-jwt-token",
+"severidade": "ERROR",
+"arquivo": "src/lib/guardrails/mascaramento.test.ts",
+"linha": 28,
+"mensagem": "JWT token detected"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.generic.secrets.gitleaks.jwt",
+"severidade": "INFO",
+"arquivo": "src/lib/guardrails/mascaramento.test.ts",
+"linha": 28,
+"mensagem": "A gitleaks jwt was detected which attempts to identify hard-coded credentials. It is not recommended to store credentials in source-code, as this risks secrets being leaked and used by either an inter"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.generic.secrets.gitleaks.github-pat",
+"severidade": "INFO",
+"arquivo": "src/lib/guardrails/mascaramento.test.ts",
+"linha": 29,
+"mensagem": "A gitleaks github-pat was detected which attempts to identify hard-coded credentials. It is not recommended to store credentials in source-code, as this risks secrets being leaked and used by either a"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/guardrails/mascaramento.ts",
+"linha": 121,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/guardrails/mascaramento.ts",
+"linha": 121,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/guardrails/mascaramento.ts",
+"linha": 122,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/guardrails/mascaramento.ts",
+"linha": 122,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/guardrails/mascaramento.ts",
+"linha": 122,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/guardrails/mascaramento.ts",
+"linha": 210,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/guardrails/mascaramento.ts",
+"linha": 210,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/guardrails/mascaramento.ts",
+"linha": 210,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/guardrails/mascaramento.ts",
+"linha": 224,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/guardrails/mascaramento.ts",
+"linha": 224,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "src/lib/guardrails/mascaramento.ts",
+"linha": 224,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.security.audit.detect-non-literal-regexp",
+"severidade": "WARNING",
+"arquivo": "src/lib/roteamento.ts",
+"linha": 117,
+"mensagem": "RegExp() called with a `termo` function argument, this might allow an attacker to cause a Regular Expression Denial-of-Service (ReDoS) within your application as RegExP blocks the main thread. For thi"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.security.html-in-template-string",
+"severidade": "WARNING",
+"arquivo": "src/proxy.ts",
+"linha": 66,
+"mensagem": "This template literal looks like HTML and has interpolated variables. These variables are not HTML-encoded by default. If the variables contain HTML tags, these may be interpreted by the browser, resu"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/analise.test.ts",
+"linha": 118,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/analise.test.ts",
+"linha": 118,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/analise.test.ts",
+"linha": 154,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/analise.test.ts",
+"linha": 154,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/analise.test.ts",
+"linha": 164,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/analise.test.ts",
+"linha": 164,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/categorias.test.ts",
+"linha": 30,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/categorias.test.ts",
+"linha": 30,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/consultas.test.ts",
+"linha": 28,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/consultas.test.ts",
+"linha": 28,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 30,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 30,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 74,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 74,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 125,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 125,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 129,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 129,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 171,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 171,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 174,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 174,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 175,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 175,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 181,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 181,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 184,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+},
+{
+"regra": "tmp.claude-0.-home-user-sti-atende.259bc932-e303-5de0-af7e-5ea90b4e704a.scratchpad.ferramentas.regras.javascript.lang.correctness.missing-template-string-indicator",
+"severidade": "INFO",
+"arquivo": "supabase/testes/sprint24.test.ts",
+"linha": 184,
+"mensagem": "This looks like a JavaScript template string. Are you missing a '$' in front of '{...}'?"
+}
+]
+}

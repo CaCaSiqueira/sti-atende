@@ -1,6 +1,8 @@
 # Sprints 24.1 a 24.5: auditoria AppSec, tratamento, HML, homologação e Security Gate
 
-**Versão:** 27/11/2026, proposta. **Aguarda a sua aprovação para iniciar a Sprint 24.1** (regra 1 do CLAUDE.md).
+**Versão:** 27/11/2026. **Aprovado em 27/11/2026.**
+- **24.1 feita no mesmo dia:** resultado em [`appsec/RELATORIO_APPSEC.md`](appsec/RELATORIO_APPSEC.md).
+- **24.2 aguarda as decisões dela.**
 A Sprint 24.3 já começou com autorização própria: o projeto de homologação no Supabase foi criado em 27/11.
 Decisão de origem: [registro de decisões](../decisoes/REGISTRO_DE_DECISOES.md), entrada "Auditoria AppSec obrigatória".
 

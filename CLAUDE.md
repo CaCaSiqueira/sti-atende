@@ -254,7 +254,14 @@ Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). 
   - **Reorganização de 27/11 (auditoria AppSec obrigatória):** o caminho até a publicação é 24.1 Auditoria AppSec
     (ASVS L2, API Security Top 10, LLM Top 10, NIST SSDF) → 24.2 Tratamento (críticas e altas antes de publicar) →
     24.4 Homologação → 24.5 Security Gate, aceite e publicação. A 24.3 (HML) corre em paralelo.
-    - Plano: `docs/sprint-24/PLANO_SPRINTS_24_1_A_24_5.md`, **aguardando aprovação para iniciar a 24.1**.
+    - Plano: `docs/sprint-24/PLANO_SPRINTS_24_1_A_24_5.md` (aprovado em 27/11).
+    - **24.1 feita em 27/11** (`docs/sprint-24/appsec/`): 25 achados.
+      - **A-01, crítico:** contas de demonstração com senha no código do navegador e acesso rápido, inclusive
+        STI. Na produção, qualquer visitante entra como STI.
+      - **A-23, alto:** Gemini ligado na produção v1.18.0 (R22).
+      - Médios: A-02, A-03, A-04, A-05, A-07 e A-10.
+      - Checklist ASVS L2 gerado por `scripts/appsec/avaliacao_asvs.py`.
+      - A 24.2 depende das decisões dela.
     - 24.3 em andamento: **projeto Supabase de homologação criado** (vazio). Migrações e base sintética lá só com o ok
       dela.
     - Testes controlados em paralelo não são interrompidos pela auditoria.
