@@ -58,10 +58,11 @@
    - Marque **só "Preview"** e escolha o branch **`sprint-24`**.
    - Confira que as chaves de produção **não** estão em "Preview" ([`VERIFICACAO_PREVIAS_VERCEL.md`](VERIFICACAO_PREVIAS_VERCEL.md)).
    - Depois, um envio novo do branch (eu faço) publica a prévia com o HML.
-7. 👤 **Ambiente de nuvem do Claude para os testes com modelo real:** aprovar a criação do ambiente "STI Atende
-   HML (IA)", que só alcança `generativelanguage.googleapis.com`.
-   - Cadastrar nele a chave de teste como **segredo de rede**: host `generativelanguage.googleapis.com`, cabeçalho
-     `x-goog-api-key`. O cadastro é nas configurações do ambiente, **nunca no chat**.
+7. **Ambiente de nuvem do Claude para os testes com modelo real:** "STI Atende HML (IA)" foi **criado em 27/11/2026**,
+   com a sua aprovação. É pessoal, só alcança `generativelanguage.googleapis.com` e tem `IA_AMBIENTE=homologacao`;
+   não alcança o banco nem o site de produção.
+   - 👤 Cadastrar nele a chave de teste como **segredo de rede**: host `generativelanguage.googleapis.com`,
+     cabeçalho `x-goog-api-key`. O cadastro é nas configurações do ambiente, **nunca no chat**.
    - Abrir uma sessão nesse ambiente e pedir `MODELO_REAL=sim npm run homologar:modelo-real`.
 8. **Conferência do HML** (eu faço):
    - `/api/health` da prévia (com o login da Vercel, por você) mostra o banco do HML e o Gemini configurado;

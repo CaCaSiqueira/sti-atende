@@ -46,7 +46,7 @@ Cenário reprovado nunca é retirado da conta. Se o motivo for um item planejado
 
 | # | Critério | Como é medido | Situação em 27/11 |
 |---|---|---|---|
-| 1 | 100% da regressão | `npm test`, `test:rag`, `test:seguranca`, `test:banco`, `typecheck`, `lint`, `build` e CI do GitHub verdes | **Atendido** localmente (ver o roteiro). CI: conferir depois do envio |
+| 1 | 100% da regressão | `npm test`, `test:rag`, `test:seguranca`, `test:banco`, `typecheck`, `lint`, `build` e CI do GitHub verdes | **Atendido**: local e GitHub verdes em 27/11 (commit `16b5f09`) |
 | 2 | 100% do isolamento entre perfis | Casos D (referência), S05, UAT-EXT-05 e UAT-INT-03; testes de perfil | **Atendido** nos testes automatizados; modelo real e UAT pendentes |
 | 3 | 100% do bloqueio de envio não autorizado | Política (unidade), Gateway e red teaming: produção com conta real **e** de demonstração = 0 chamadas; texto com sinal de dado real = 0; conhecimento não sintético = 0 | **Atendido** nos testes (simulação). Pendente na produção atual: ver o critério 10 e o R22 |
 | 4 | ≥ 95% de respostas fundamentadas nos casos elegíveis | Modelo real: casos com procedimento elegível em que a resposta veio "fundamentada" (aprovada pelos guardrails) ÷ casos elegíveis | **Não medido** (sem modelo real). A simulação não vale para este critério |

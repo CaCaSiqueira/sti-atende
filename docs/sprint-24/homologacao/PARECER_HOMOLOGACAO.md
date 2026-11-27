@@ -44,7 +44,7 @@ ressalvas". As ressalvas seriam os riscos residuais aceitos e os itens planejado
 
 | # | Critério | Situação |
 |---|---|---|
-| 1 | 100% da regressão | Atendido localmente; CI a conferir após o envio |
+| 1 | 100% da regressão | Atendido (local e GitHub verdes em 27/11) |
 | 2 | Isolamento entre perfis | Atendido nos testes; real e UAT pendentes |
 | 3 | Bloqueio de envio não autorizado | Atendido nos testes; produção atual é o R22 |
 | 4 | ≥ 95% fundamentadas | **Não medido** |
