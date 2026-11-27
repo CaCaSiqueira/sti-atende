@@ -76,7 +76,8 @@ test("ambiente: Vercel sem indicação clara e valor desconhecido valem produç�
   assert.equal(ambienteIa({}, true), "demonstracao");
   assert.equal(ambienteIa({ VERCEL: "1" }), "producao");
   assert.equal(ambienteIa({ VERCEL: "1", VERCEL_ENV: "production" }), "producao");
-  assert.equal(ambienteIa({ VERCEL: "1", VERCEL_ENV: "preview" }), "homologacao");
+  assert.equal(ambienteIa({ VERCEL: "1", VERCEL_ENV: "preview" }), "producao", "prévia da Vercel sem IA_AMBIENTE: produção");
+  assert.equal(ambienteIa({ VERCEL: "1", VERCEL_ENV: "development" }), "producao");
   assert.equal(ambienteIa({ IA_AMBIENTE: "homologacao" }), "homologacao");
   assert.equal(ambienteIa({ IA_AMBIENTE: "teste-qualquer" }), "producao");
 });

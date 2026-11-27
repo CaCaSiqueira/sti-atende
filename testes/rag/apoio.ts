@@ -87,6 +87,16 @@ export function falharIa(falha: number | "tempo"): ChamadaGemini[] {
   return chamadas;
 }
 
+/** Atrasa as respostas do modelo (já ligado por ligarIaCapturada), para simular uma chamada em andamento. */
+export function atrasarIa(ms: number): void {
+  const anterior = globalThis.fetch;
+  globalThis.fetch = async (entrada: string | URL | Request, init?: RequestInit) => {
+    const url = typeof entrada === "string" || entrada instanceof URL ? String(entrada) : entrada.url;
+    if (url.includes("googleapis.com")) await new Promise((r) => setTimeout(r, ms));
+    return anterior(entrada, init);
+  };
+}
+
 /** IA desligada (sem chave): o app usa as regras locais e não chama o Gemini. */
 export function desligarIa(): void {
   delete process.env.GEMINI_API_KEY;

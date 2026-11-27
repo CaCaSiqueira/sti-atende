@@ -238,6 +238,19 @@ export async function gerar<T>(p: PedidoIa<T>): Promise<ResultadoIa<T>> {
   }
   meta.tokensEntrada = resposta.tokensEntrada;
   meta.tokensSaida = resposta.tokensSaida;
+
+  // O bloqueio pode ter sido ligado enquanto o modelo respondia: a resposta é descartada (o que já foi enviado não
+  // tem como voltar; por isso o envio só acontece com tudo autorizado). Falha nesta conferência também descarta.
+  try {
+    const depois = await estadoBloqueio();
+    if (depois.ativo) {
+      eventos.push({ ...base, regra: "OPE-BLOQUEIO", motivo: "ligado_durante_a_chamada" });
+      return terminar({ ok: false, motivo: "bloqueio_emergencial", regra: "OPE-BLOQUEIO", detalhe: "ligado_durante_a_chamada" });
+    }
+  } catch {
+    eventos.push({ ...base, regra: "OPE-FALHA-CONTROLE", motivo: "conferencia_pos_chamada" });
+    return terminar({ ok: false, motivo: "falha_controle", regra: "OPE-FALHA-CONTROLE", detalhe: "falha_controle" });
+  }
   escopo.__stiAtendeUltimaIa = { ok: true, ms: Math.round(performance.now() - inicioModelo), em: new Date().toISOString() };
 
   // 3) Saída: JSON, esquema e dados pessoais mascarados.

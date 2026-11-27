@@ -36,11 +36,14 @@ export function politicaAtiva(_env: Ambiente): NomePolitica {
   return "v1-conservadora";
 }
 
-/** Ambiente da IA. Na Vercel sem indicação clara, e com valor desconhecido: produção (o mais restritivo). */
+/**
+ * Ambiente da IA. Valor desconhecido: produção (o mais restritivo). **Na Vercel, sem `IA_AMBIENTE`, é sempre produção,
+ * inclusive nas prévias**: uma prévia pode usar as chaves e o banco de produção (revisão de 27/11/2026).
+ */
 export function ambienteIa(env: Ambiente, modoDemonstracao = false): AmbienteIa {
   const v = env.IA_AMBIENTE?.trim();
   if (v) return (["desenvolvimento", "homologacao", "demonstracao", "producao"] as const).find((a) => a === v) ?? "producao";
-  if (env.VERCEL) return env.VERCEL_ENV === "preview" ? "homologacao" : env.VERCEL_ENV === "development" ? "desenvolvimento" : "producao";
+  if (env.VERCEL) return "producao";
   return modoDemonstracao ? "demonstracao" : "desenvolvimento";
 }
 
