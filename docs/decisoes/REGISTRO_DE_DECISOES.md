@@ -34,7 +34,8 @@ o que ela muda. Quando uma decisão substituir outra, a antiga fica aqui, marcad
   - Arquivo: `.github/workflows/producao-no-ar.yml`. Só esse arquivo: o app não mudou.
   - A produção foi publicada de novo com o mesmo código (v1.18.0) e o banco OK.
   - A verificação está ativa no GitHub; as duas execuções da `main` passaram.
-  - Falta o teste do e-mail de aviso ("Simular falha"), feito pela responsável.
+  - Teste do aviso em 16/12 ("Simular falha", [execução 49916710104](https://github.com/CaCaSiqueira/sti-atende/actions/runs/49916710104)):
+    falhou de propósito, sem consultar a produção, e **o e-mail do GitHub chegou** (confirmado pela responsável).
 - **Opções que foram apresentadas:**
   - **A (recomendada):** verificação agendada no GitHub a cada 6 h, chamando `/api/health`.
     - Faz 4 consultas por dia, e o GitHub manda e-mail automático quando o site ou o banco falhar.
