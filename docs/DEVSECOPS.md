@@ -29,6 +29,7 @@ requisitos, mais o OWASP API Security Top 10 e o OWASP Top 10 for LLM Applicatio
 | Bibliotecas de produção | `npm audit --omit=dev --audit-level=high` (o OSV-Scanner não alcança a base dele daqui) | Falha alta ou crítica | ✅ Sprint 24.2 |
 | Análise do código | Semgrep CE 1.187 com as regras públicas (TypeScript, JavaScript, segredos) | Achado de severidade alta | ✅ Sprint 24.2 |
 | SBOM | CycloneDX | Não barra: gera o arquivo (artefato `sbom-cyclonedx`) | ✅ Sprint 24.2 |
+| Produção no ar (a cada 6 h) | `curl` na página pública de saúde (`producao-no-ar.yml`) | Não barra envio: falha e avisa por e-mail se a produção não responder 200; mantém o banco ativo | ✅ 16/12/2026 |
 | Teste do app rodando | OWASP ZAP e Wapiti, contra o app local | — | Manual a cada sprint de segurança (no GitHub, fica para avaliar o tempo de execução) |
 
 O repositório é privado: CodeQL e a busca de segredos do GitHub são pagas, por isso usamos Semgrep e Gitleaks. Os

@@ -511,7 +511,10 @@ Em Configurações (só STI), a seção "Agentes e orquestração" mostra como u
 
 A Vercel chama essa rota uma vez por dia (cron em `vercel.json`). A consulta real ao banco conta como uso, mas **uma
 consulta por dia não basta**: em 16/12/2026 o Supabase pausou o projeto mesmo assim (registro de decisões, entrada de
-16/12). Projeto pausado volta pelo painel do Supabase (*Resume project*) em até 90 dias, com os dados preservados.
+16/12). Por isso, desde 16/12 a verificação **"Produção no ar"** do GitHub (`.github/workflows/producao-no-ar.yml`)
+chama a mesma rota a cada 6 horas e falha, com e-mail do GitHub, se ela não responder 200. Para testar o aviso: *Actions →
+Produção no ar → Run workflow*, com "Simular falha". Projeto pausado volta pelo painel do Supabase (*Resume project*)
+em até 90 dias, com os dados preservados.
 
 ## Estrutura
 

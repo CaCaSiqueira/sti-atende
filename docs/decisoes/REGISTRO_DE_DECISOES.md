@@ -29,7 +29,13 @@ o que ela muda. Quando uma decisão substituir outra, a antiga fica aqui, marcad
   leve por dia. Segundo a documentação do Supabase, o normal é precisar de "algumas consultas por dia" ao longo de 7
   dias. Ainda não se sabe se o agendamento rodou, porque não há acesso aos registros da Vercel. Há uma conferência
   marcada para 17/12 nos registros do Supabase.
-- **Decisão pendente: como evitar nova pausa.**
+- **Decisão (16/12): "Verificar a cada 6h"** (opção A), e depois **"Juntar à main"**.
+  - [Pull request 1](https://github.com/CaCaSiqueira/sti-atende/pull/1) juntado à `main` (commit `e56f1e6`).
+  - Arquivo: `.github/workflows/producao-no-ar.yml`. Só esse arquivo: o app não mudou.
+  - A produção foi publicada de novo com o mesmo código (v1.18.0) e o banco OK.
+  - A verificação está ativa no GitHub; as duas execuções da `main` passaram.
+  - Falta o teste do e-mail de aviso ("Simular falha"), feito pela responsável.
+- **Opções que foram apresentadas:**
   - **A (recomendada):** verificação agendada no GitHub a cada 6 h, chamando `/api/health`.
     - Faz 4 consultas por dia, e o GitHub manda e-mail automático quando o site ou o banco falhar.
     - É gratuita: cerca de 120 dos 2.000 minutos mensais do plano gratuito.
