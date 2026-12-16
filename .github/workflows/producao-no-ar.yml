@@ -1,0 +1,56 @@
+# Verificação da produção a cada 6 horas (decisão de 16/12/2026; ver o registro de decisões).
+# 1. Mantém o banco do Supabase ativo: cada chamada à página de saúde faz uma consulta real ao banco. O plano gratuito
+#    pausa o projeto com pouca atividade, e só o agendamento diário da Vercel (uma consulta por dia) não bastou: o
+#    banco ficou pausado entre 02/12 e 16/12/2026.
+# 2. Avisa: se o site ou o banco falharem, esta verificação falha e o GitHub manda e-mail para quem cuida dela.
+# Só lê a página pública de saúde: não usa segredo, não grava nada e não abre chamados.
+name: Produção no ar
+
+on:
+  schedule:
+    # 00:23, 06:23, 12:23 e 18:23 UTC (20:23, 02:23, 08:23 e 14:23 em Cuiabá).
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      simular_falha:
+        description: "Simular uma falha para testar o e-mail de aviso (a produção não é consultada)"
+        type: boolean
+        default: false
+  push:
+    paths:
+      - .github/workflows/producao-no-ar.yml
+
+permissions: {}
+
+concurrency:
+  group: producao-no-ar
+  cancel-in-progress: false
+
+jobs:
+  saude:
+    name: Página de saúde da produção
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Simular falha (só no teste manual)
+        if: ${{ inputs.simular_falha }}
+        run: |
+          echo "::error::Falha simulada a pedido, para testar o e-mail de aviso. A produção não foi consultada."
+          exit 1
+
+      - name: Consultar a página de saúde
+        env:
+          URL: https://sti-atende.vercel.app/api/health
+        run: |
+          rm -f saude.json
+          # Tenta até 4 vezes, com 30 s entre as tentativas: um banco recém-reativado demora para responder.
+          codigo=$(curl -sS -o saude.json -w '%{http_code}' --max-time 30 --retry 3 --retry-delay 30 --retry-all-errors "$URL") || codigo="000"
+          echo "Resposta HTTP: $codigo"
+          if [ -s saude.json ]; then
+            jq -r '"Situação: \(.status) | versão \(.versao)", ((.verificacoes // [])[] | "- \(.nome): \(.status)")' saude.json 2>/dev/null || true
+          fi
+          # A página responde 503 quando o banco (ou outro serviço configurado) falha.
+          if [ "$codigo" != "200" ]; then
+            echo "::error::A produção não está saudável (HTTP $codigo). Se o banco estiver pausado, reative o projeto no painel do Supabase (Resume project)."
+            exit 1
+          fi
