@@ -509,7 +509,9 @@ Em Configurações (só STI), a seção "Agentes e orquestração" mostra como u
 
 `GET /api/health` devolve o status da aplicação, do banco e da IA, com latência, versão, commit e ambiente. Responde 503 quando algum serviço configurado falha.
 
-A Vercel chama essa rota uma vez por dia (cron em `vercel.json`). A consulta real ao banco conta como uso e impede que o Supabase pause o projeto por inatividade no plano gratuito.
+A Vercel chama essa rota uma vez por dia (cron em `vercel.json`). A consulta real ao banco conta como uso, mas **uma
+consulta por dia não basta**: em 16/12/2026 o Supabase pausou o projeto mesmo assim (registro de decisões, entrada de
+16/12). Projeto pausado volta pelo painel do Supabase (*Resume project*) em até 90 dias, com os dados preservados.
 
 ## Estrutura
 

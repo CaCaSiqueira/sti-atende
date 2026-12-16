@@ -219,6 +219,9 @@ npm run test:seguranca  # red teaming da IA (guardrails, OWASP Top 10 para LLM),
 ## 9. Estado e próximos passos
 
 Confira o estado atual em `src/lib/sprints.ts` e no README (tabela de Sprints). Em 24/11/2026:
+- **16/12/2026:** o Supabase pausou o banco de produção por pouca atividade (o agendamento diário não bastou);
+  reativado com autorização dela, sem perda de dados. A prevenção (verificação no GitHub a cada 6 h, recomendada)
+  aguarda decisão: registro de decisões, entrada de 16/12. O HML também pausa: reativar só na hora de testar.
 - Publicado até a v1.17.0 (Sprint 22: app no celular, instalável, com barra de abas e tela "Sem conexão"; ver a
   seção "App no celular" do README). A v1.16.1 (Sprint 21) trouxe a aba Assistente IA, a busca no banco em páginas,
   a revisão de segurança e o teste com 5.000 chamados. O plano da Inteligência de Chamados (Sprints 17 a 21) está

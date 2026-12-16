@@ -26,8 +26,8 @@ async function stiAutenticada(): Promise<boolean> {
 }
 
 // Route Handlers não são cacheados por padrão no Next.js 16: cada chamada mede o estado atual.
-// Também é chamada todo dia pelo cron da Vercel (vercel.json): a consulta real ao banco conta como uso
-// e impede que o Supabase pause o projeto por inatividade no plano gratuito.
+// Também é chamada todo dia pelo cron da Vercel (vercel.json): a consulta real ao banco conta como uso, mas uma
+// por dia não impediu a pausa do Supabase em 16/12/2026 (registro de decisões).
 // Sprint 24.2 (A-11): o público vê só status, versão e hora; a limpeza, com CRON_SECRET, só pelo agendamento.
 export async function GET(req: Request) {
   const segredo = process.env.CRON_SECRET;

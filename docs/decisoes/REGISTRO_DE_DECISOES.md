@@ -5,6 +5,43 @@ o que ela muda. Quando uma decisão substituir outra, a antiga fica aqui, marcad
 
 ---
 
+## 16/12/2026: Banco de produção pausado pelo Supabase; reativação autorizada
+
+- **O que aconteceu:** na verificação do git, a página de saúde da produção mostrou "Banco de dados: falha". O projeto
+  `sti-atende` no Supabase estava **pausado** por pouca atividade (plano gratuito). O projeto de homologação e os
+  outros dois projetos da organização também estavam pausados.
+- **Impacto:** o site abria, mas login, abertura e consulta de chamados ficaram fora do ar enquanto durou a pausa.
+- **Linha do tempo:**
+  - 25/11: último chamado registrado;
+  - 02/12: página de saúde respondeu 200, ou seja, banco OK (com o banco em falha ela responde 503);
+  - entre 02/12 e 16/12: pausa (a data exata está no e-mail de confirmação do Supabase);
+  - 16/12, às 21:36 UTC: **"Reativar banco produção"**, com a autorização da responsável. Reativado pelo Supabase MCP;
+  - às 21:40 UTC: banco OK na página de saúde.
+- **Conferido depois da reativação** (consultas só de leitura, sem dado pessoal):
+  - projeto ativo e saudável;
+  - 14 tabelas, todas com RLS;
+  - 217 chamados (208 fictícios), 3 procedimentos, 12 serviços e 8 categorias;
+  - último chamado de 25/11, sem perda de dados;
+  - login abrindo.
+- **O teste da responsável no chat** (17:41, horário de Cuiabá) foi enviado ao Gemini: a v1.18.0 ainda tem a chave, e
+  o A-23 continua aberto.
+- **Causa provável (não confirmada):** o agendamento diário da Vercel (`vercel.json`, 10:17 UTC) faz **uma** consulta
+  leve por dia. Segundo a documentação do Supabase, o normal é precisar de "algumas consultas por dia" ao longo de 7
+  dias. Ainda não se sabe se o agendamento rodou, porque não há acesso aos registros da Vercel. Há uma conferência
+  marcada para 17/12 nos registros do Supabase.
+- **Decisão pendente: como evitar nova pausa.**
+  - **A (recomendada):** verificação agendada no GitHub a cada 6 h, chamando `/api/health`.
+    - Faz 4 consultas por dia, e o GitHub manda e-mail automático quando o site ou o banco falhar.
+    - É gratuita: cerca de 120 dos 2.000 minutos mensais do plano gratuito.
+    - Os agendamentos do GitHub só rodam na `main`: exige PR autorizado. A Vercel publica de novo o mesmo código.
+  - **B:** abrir o painel do Supabase uma vez por semana (manual).
+  - **C:** plano pago do Supabase. Contraria a meta de R$ 0.
+  - Em qualquer opção, o Supabase avisa por e-mail cerca de uma semana antes de pausar. Projeto pausado pode ser
+    reativado em até 90 dias, com os dados preservados.
+- **HML:** continua pausado. Reativar só na hora de testar (ele pausa de novo depois de uns 7 dias sem uso).
+
+---
+
 ## 27/11/2026: Sprint 24.2 autorizada "com as recomendações" e executada
 
 - **"Pode iniciar a Sprint 24.2 com as recomendações."** As recomendações do relatório da 24.1 passaram a ser as
